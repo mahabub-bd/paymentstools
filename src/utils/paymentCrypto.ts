@@ -96,11 +96,17 @@ export function adjustOddParity(keyHex: string): string {
 }
 
 /**
- * Generate cryptographically secure random hex of `byteLength` bytes
+ * Generate random hex of `byteLength` bytes (uses WebCrypto when available, Hermes-safe fallback)
  */
 export function generateRandomHex(byteLength: number, oddParity = false): string {
   const bytes = new Uint8Array(byteLength);
-  crypto.getRandomValues(bytes);
+  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < byteLength; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
   const hex = bytesToHex(bytes);
   return oddParity ? adjustOddParity(hex) : hex;
 }

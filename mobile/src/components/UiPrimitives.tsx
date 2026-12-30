@@ -1,0 +1,798 @@
+import * as Clipboard from 'expo-clipboard';
+import React, { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
+import { triggerHaptic, useAppTheme } from '../theme';
+import { CheckIcon, ContactlessIcon, CopyIcon } from './AppIcons';
+
+export const MONO_FONT = Platform.select({
+  ios: 'Menlo',
+  android: 'monospace',
+  default: 'monospace',
+});
+
+export const ScreenScroll = ({ children }: { children: React.ReactNode }) => {
+  const { colors } = useAppTheme();
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.bg }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 14 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+};
+
+export const ScreenCard = ({
+  children,
+  style,
+}: {
+  children: React.ReactNode;
+  style?: object;
+}) => {
+  const { colors, isDark } = useAppTheme();
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderWidth: 1,
+          borderRadius: 16,
+          padding: 16,
+          elevation: isDark ? 0 : 1,
+          shadowColor: '#0F172A',
+          shadowOpacity: isDark ? 0 : 0.04,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 2 },
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+};
+
+export const SectionTitle = ({
+  title,
+  subtitle,
+  right,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: React.ReactNode;
+}) => {
+  const { colors } = useAppTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text, letterSpacing: 0.1 }}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: 2, lineHeight: 16 }}>{subtitle}</Text>
+        ) : null}
+      </View>
+      {right}
+    </View>
+  );
+};
+
+export const MonoInput = ({
+  label,
+  badge,
+  value,
+  onChangeText,
+  placeholder,
+  multiline = false,
+  ...rest
+}: {
+  label: string;
+  badge?: string;
+  value: string;
+  onChangeText: (v: string) => void;
+  placeholder?: string;
+  multiline?: boolean;
+} & Omit<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'multiline'>) => {
+  const { colors, showToast } = useAppTheme();
+  const [focused, setFocused] = useState(false);
+
+  const handlePaste = async () => {
+    const text = await Clipboard.getStringAsync();
+    if (text) {
+      triggerHaptic(6);
+      onChangeText(text.trim());
+      showToast('Pasted from clipboard');
+    }
+  };
+
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, gap: 8 }}>
+        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textSecondary, flex: 1 }} numberOfLines={1}>
+          {label}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {badge ? (
+            <View
+              style={{
+                paddingHorizontal: 7,
+                paddingVertical: 2,
+                borderRadius: 6,
+                backgroundColor: colors.successSoft,
+              }}
+            >
+              <Text style={{ fontSize: 10, fontFamily: MONO_FONT, fontWeight: '700', color: colors.success }}>
+                {badge}
+              </Text>
+            </View>
+          ) : null}
+          {value ? (
+            <Pressable
+              onPress={() => {
+                triggerHaptic(5);
+                onChangeText('');
+              }}
+              hitSlop={6}
+              style={{
+                paddingHorizontal: 7,
+                paddingVertical: 2,
+                borderRadius: 6,
+                backgroundColor: colors.surfaceAlt,
+              }}
+            >
+              <Text style={{ fontSize: 10, fontWeight: '600', color: colors.textMuted }}>Clear</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={handlePaste}
+              hitSlop={6}
+              style={{
+                paddingHorizontal: 7,
+                paddingVertical: 2,
+                borderRadius: 6,
+                backgroundColor: colors.accentSoft,
+              }}
+            >
+              <Text style={{ fontSize: 10, fontWeight: '600', color: colors.accent }}>Paste</Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        multiline={multiline}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        onFocus={(e) => {
+          setFocused(true);
+          rest.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          rest.onBlur?.(e);
+        }}
+        style={[
+          {
+            fontFamily: MONO_FONT,
+            fontSize: 13.5,
+            color: colors.text,
+            backgroundColor: colors.surfaceAlt,
+            borderColor: focused ? colors.accent : colors.border,
+            borderWidth: focused ? 1.5 : 1,
+            borderRadius: 12,
+            paddingHorizontal: 13,
+            paddingVertical: multiline ? 11 : 10,
+            minHeight: multiline ? 84 : 46,
+            textAlignVertical: multiline ? 'top' : 'center',
+          },
+        ]}
+        {...rest}
+      />
+    </View>
+  );
+};
+
+export const ActionButton = ({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'danger';
+  disabled?: boolean;
+  style?: object;
+}) => {
+  const { colors } = useAppTheme();
+  const bg =
+    variant === 'primary'
+      ? colors.primaryBg
+      : variant === 'danger'
+        ? colors.danger
+        : colors.surfaceAlt;
+  const fg =
+    variant === 'primary'
+      ? colors.primaryText
+      : variant === 'danger'
+        ? '#FFFFFF'
+        : colors.text;
+
+  return (
+    <View style={[{ borderRadius: 12, overflow: 'hidden' }, style]}>
+      <Pressable
+        onPress={() => {
+          triggerHaptic(8);
+          onPress();
+        }}
+        disabled={disabled}
+        android_ripple={{ color: variant === 'secondary' ? colors.ripple : 'rgba(255,255,255,0.22)' }}
+        style={({ pressed }) => ({
+          backgroundColor: bg,
+          borderColor: variant === 'secondary' ? colors.borderStrong : bg,
+          borderWidth: 1,
+          borderRadius: 12,
+          minHeight: 46,
+          paddingVertical: 12,
+          paddingHorizontal: 16,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
+          elevation: variant === 'primary' && !disabled ? 2 : 0,
+        })}
+      >
+        <Text style={{ color: fg, fontSize: 13.5, fontWeight: '700', letterSpacing: 0.2 }}>{label}</Text>
+      </Pressable>
+    </View>
+  );
+};
+
+export const PillTabs = <T extends string>({
+  items,
+  active,
+  onChange,
+}: {
+  items: { id: T; label: string }[];
+  active: T;
+  onChange: (id: T) => void;
+}) => {
+  const { colors } = useAppTheme();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
+    >
+      {items.map((item) => {
+        const isActive = item.id === active;
+        return (
+          <View key={item.id} style={{ borderRadius: 999, overflow: 'hidden' }}>
+            <Pressable
+              onPress={() => {
+                triggerHaptic(5);
+                onChange(item.id);
+              }}
+              android_ripple={{ color: colors.ripple }}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 8,
+                borderRadius: 999,
+                borderWidth: 1,
+                borderColor: isActive ? colors.primaryBg : colors.border,
+                backgroundColor: isActive ? colors.primaryBg : colors.surface,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: '600',
+                  color: isActive ? colors.primaryText : colors.textSecondary,
+                }}
+              >
+                {item.label}
+              </Text>
+            </Pressable>
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+};
+
+export const CopyResultBox = ({
+  label,
+  value,
+  subtext,
+  accent,
+}: {
+  label: string;
+  value: string;
+  subtext?: string;
+  accent?: boolean;
+}) => {
+  const { colors, showToast } = useAppTheme();
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(value);
+    triggerHaptic(10);
+    setCopied(true);
+    showToast(`Copied ${label}`, 'success');
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <View style={{ borderRadius: 14, overflow: 'hidden', marginTop: 4 }}>
+      <Pressable
+        onPress={handleCopy}
+        android_ripple={{ color: accent ? 'rgba(52,211,153,0.16)' : colors.ripple }}
+        style={{
+          backgroundColor: accent ? colors.codeBg : colors.surface,
+          borderColor: accent ? '#1E293B' : colors.border,
+          borderWidth: 1,
+          borderLeftWidth: 4,
+          borderLeftColor: accent ? colors.codeText : colors.accent,
+          borderRadius: 14,
+          padding: 14,
+        }}
+      >
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+          <Text
+            style={{
+              fontSize: 10.5,
+              fontWeight: '700',
+              textTransform: 'uppercase',
+              letterSpacing: 0.9,
+              color: accent ? '#94A3B8' : colors.textMuted,
+              flex: 1,
+            }}
+          >
+            {label}
+          </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 5,
+              paddingHorizontal: 9,
+              paddingVertical: 4,
+              borderRadius: 999,
+              backgroundColor: copied
+                ? accent
+                  ? '#064E3B'
+                  : colors.successSoft
+                : accent
+                  ? '#1E293B'
+                  : colors.surfaceAlt,
+            }}
+          >
+            {copied ? (
+              <CheckIcon size={12} color={accent ? '#34D399' : colors.success} />
+            ) : (
+              <CopyIcon size={12} color={accent ? '#CBD5E1' : colors.textSecondary} />
+            )}
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: '700',
+                color: copied
+                  ? accent
+                    ? '#34D399'
+                    : colors.success
+                  : accent
+                    ? '#E2E8F0'
+                    : colors.textSecondary,
+              }}
+            >
+              {copied ? 'Copied' : 'Copy'}
+            </Text>
+          </View>
+        </View>
+        <Text
+          selectable
+          style={{
+            fontFamily: MONO_FONT,
+            fontSize: 14.5,
+            fontWeight: '700',
+            color: accent ? colors.codeText : colors.text,
+            lineHeight: 22,
+            letterSpacing: 0.4,
+          }}
+        >
+          {value}
+        </Text>
+        {subtext ? (
+          <Text style={{ fontSize: 11.5, fontFamily: MONO_FONT, color: accent ? '#94A3B8' : colors.textMuted, marginTop: 6 }}>
+            {subtext}
+          </Text>
+        ) : null}
+      </Pressable>
+    </View>
+  );
+};
+
+export const ErrorBanner = ({ message }: { message: string }) => {
+  const { colors } = useAppTheme();
+  if (!message) return null;
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        backgroundColor: colors.dangerSoft,
+        borderColor: colors.danger,
+        borderWidth: 1,
+        borderLeftWidth: 4,
+        borderRadius: 12,
+        padding: 12,
+      }}
+    >
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          backgroundColor: colors.danger,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>!</Text>
+      </View>
+      <Text style={{ color: colors.danger, fontSize: 12.5, fontWeight: '600', flex: 1, lineHeight: 18 }}>
+        {message}
+      </Text>
+    </View>
+  );
+};
+
+export const KeyValueRow = ({
+  k,
+  v,
+  mono = true,
+  highlight = false,
+}: {
+  k: string;
+  v: string;
+  mono?: boolean;
+  highlight?: boolean;
+}) => {
+  const { colors, showToast } = useAppTheme();
+  return (
+    <Pressable
+      onLongPress={async () => {
+        await Clipboard.setStringAsync(v);
+        triggerHaptic(8);
+        showToast(`Copied ${k}`, 'success');
+      }}
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 9,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: colors.border,
+      }}
+    >
+      <Text style={{ fontSize: 12.5, color: colors.textMuted, flexShrink: 0 }}>{k}</Text>
+      <Text
+        selectable
+        style={{
+          fontSize: 12.5,
+          fontFamily: mono ? MONO_FONT : undefined,
+          fontWeight: highlight ? '700' : '600',
+          color: highlight ? colors.accent : colors.text,
+          flex: 1,
+          textAlign: 'right',
+        }}
+      >
+        {v}
+      </Text>
+    </Pressable>
+  );
+};
+
+export const SwitchRow = ({
+  label,
+  hint,
+  value,
+  onToggle,
+}: {
+  label: string;
+  hint?: string;
+  value: boolean;
+  onToggle: () => void;
+}) => {
+  const { colors } = useAppTheme();
+  return (
+    <View style={{ borderRadius: 12, overflow: 'hidden' }}>
+      <Pressable
+        onPress={() => {
+          triggerHaptic(6);
+          onToggle();
+        }}
+        android_ripple={{ color: colors.ripple }}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          minHeight: 52,
+          paddingVertical: 10,
+          paddingHorizontal: 13,
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: value ? colors.accent : colors.border,
+          backgroundColor: value ? colors.accentSoft : colors.surfaceAlt,
+        }}
+      >
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{label}</Text>
+          {hint ? <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>{hint}</Text> : null}
+        </View>
+        <View
+          style={{
+            width: 44,
+            height: 26,
+            borderRadius: 13,
+            backgroundColor: value ? colors.accent : colors.borderStrong,
+            padding: 3,
+            justifyContent: 'center',
+            alignItems: value ? 'flex-end' : 'flex-start',
+          }}
+        >
+          <View
+            style={{
+              width: 20,
+              height: 20,
+              borderRadius: 10,
+              backgroundColor: '#FFFFFF',
+              elevation: 2,
+            }}
+          />
+        </View>
+      </Pressable>
+    </View>
+  );
+};
+
+export type NativeNetworkId = 'visa' | 'mastercard' | 'amex' | 'discover' | 'jcb' | 'unionpay' | 'takapay';
+
+const NETWORK_BG: Record<NativeNetworkId, { bg: string; sheen: string; badge: string; label: string }> = {
+  visa: { bg: '#102152', sheen: 'rgba(56, 189, 248, 0.14)', badge: '#38BDF8', label: 'VISA' },
+  mastercard: { bg: '#161922', sheen: 'rgba(239, 68, 68, 0.13)', badge: '#F87171', label: 'MASTERCARD' },
+  amex: { bg: '#0E355C', sheen: 'rgba(125, 211, 252, 0.16)', badge: '#7DD3FC', label: 'AMEX' },
+  discover: { bg: '#2F190D', sheen: 'rgba(251, 146, 60, 0.15)', badge: '#FB923C', label: 'DISCOVER' },
+  jcb: { bg: '#1E1642', sheen: 'rgba(167, 139, 250, 0.16)', badge: '#C4B5FD', label: 'JCB' },
+  unionpay: { bg: '#09343D', sheen: 'rgba(45, 212, 191, 0.15)', badge: '#2DD4BF', label: 'UNIONPAY' },
+  takapay: { bg: '#073524', sheen: 'rgba(52, 211, 153, 0.16)', badge: '#FCA5A5', label: 'TAKAPAY' },
+};
+
+export const NativePaymentCard = ({
+  network,
+  pan,
+  holder,
+  expiry,
+  cvv,
+  serviceCode,
+  pvv,
+  flipped,
+  onFlip,
+}: {
+  network: NativeNetworkId;
+  pan: string;
+  holder: string;
+  expiry: string;
+  cvv: string;
+  serviceCode?: string;
+  pvv?: string;
+  flipped: boolean;
+  onFlip: () => void;
+}) => {
+  const theme = NETWORK_BG[network] || NETWORK_BG.visa;
+  const digits = pan.replace(/\D/g, '');
+  const formattedPan =
+    network === 'amex' && digits.length === 15
+      ? `${digits.slice(0, 4)} ${digits.slice(4, 10)} ${digits.slice(10, 15)}`
+      : (digits || '••••••••••••••••').replace(/(.{4})/g, '$1 ').trim();
+
+  return (
+    <Pressable
+      onPress={() => {
+        triggerHaptic(8);
+        onFlip();
+      }}
+      style={{
+        width: '100%',
+        maxWidth: 334,
+        aspectRatio: 85.6 / 53.98,
+        alignSelf: 'center',
+        borderRadius: 16,
+        backgroundColor: theme.bg,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.18)',
+        overflow: 'hidden',
+        justifyContent: 'space-between',
+        padding: flipped ? 0 : 16,
+        elevation: 6,
+        shadowColor: '#000',
+        shadowOpacity: 0.28,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 6 },
+      }}
+    >
+      {/* Decorative Ambient Glow */}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: -48,
+          right: -36,
+          width: 170,
+          height: 170,
+          borderRadius: 85,
+          backgroundColor: theme.sheen,
+        }}
+      />
+
+      {!flipped ? (
+        <>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+              <View style={{ paddingHorizontal: 7, paddingVertical: 2.5, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.14)' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 9, fontWeight: '700', color: '#F1F5F9', letterSpacing: 0.6 }}>
+                  TEST CARD
+                </Text>
+              </View>
+              {serviceCode ? (
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 9.5, color: 'rgba(255,255,255,0.72)' }}>
+                  SC {serviceCode}
+                </Text>
+              ) : null}
+            </View>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 13, fontWeight: '800', color: theme.badge, letterSpacing: 1.6 }}>
+              {theme.label}
+            </Text>
+          </View>
+
+          {/* Realistic EMV Chip + Contactless */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View
+                style={{
+                  width: 42,
+                  height: 31,
+                  borderRadius: 6,
+                  backgroundColor: '#E5B94C',
+                  borderWidth: 1,
+                  borderColor: 'rgba(255,255,255,0.5)',
+                  overflow: 'hidden',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, top: 10, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, bottom: 10, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, left: 13, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, right: 13, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ width: 16, height: 11, borderWidth: 1, borderColor: 'rgba(0,0,0,0.35)', borderRadius: 2, backgroundColor: '#F3D27A' }} />
+              </View>
+              <ContactlessIcon size={20} color="rgba(255,255,255,0.72)" />
+            </View>
+            <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(16,185,129,0.16)' }}>
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 9, fontWeight: '700', color: '#6EE7B7' }}>
+                LUHN OK · Flip ↻
+              </Text>
+            </View>
+          </View>
+
+          {/* PAN & Footer */}
+          <View>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{ fontFamily: MONO_FONT, fontSize: 16, fontWeight: '700', color: '#FFFFFF', letterSpacing: 2 }}
+            >
+              {formattedPan}
+            </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                marginTop: 10,
+                paddingTop: 7,
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderTopColor: 'rgba(255,255,255,0.18)',
+              }}
+            >
+              <View style={{ flex: 1, paddingRight: 8 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                  CARD HOLDER
+                </Text>
+                <Text numberOfLines={1} style={{ fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1.5 }}>
+                  {holder || 'TEST CARDHOLDER'}
+                </Text>
+              </View>
+              <View style={{ alignItems: 'flex-end', marginRight: 14 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                  VALID THRU
+                </Text>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1.5 }}>
+                  {expiry}
+                </Text>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                  CVV
+                </Text>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1.5 }}>
+                  {cvv}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </>
+      ) : (
+        <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 13 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, color: 'rgba(255,255,255,0.6)' }}>
+              ISO 7813 MAGNETIC STRIPE
+            </Text>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 9.5, fontWeight: '700', color: '#E2E8F0' }}>
+              Front ↻
+            </Text>
+          </View>
+          <View style={{ height: 36, backgroundColor: '#050608', justifyContent: 'center', alignItems: 'flex-end', paddingHorizontal: 16 }}>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: '#64748B', letterSpacing: 1 }}>
+              TRACK 1 · TRACK 2
+            </Text>
+          </View>
+          <View style={{ paddingHorizontal: 16 }}>
+            <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 6, overflow: 'hidden' }}>
+              <View style={{ flex: 1, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: '#F1F5F9', justifyContent: 'center' }}>
+                <Text numberOfLines={1} style={{ fontSize: 11.5, fontStyle: 'italic', color: '#475569' }}>
+                  {holder || 'Authorized Signature'}
+                </Text>
+              </View>
+              <View style={{ paddingHorizontal: 12, paddingVertical: 5, backgroundColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: '#64748B' }}>CVV</Text>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 12.5, fontWeight: '800', color: '#0F172A' }}>{cvv}</Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 9 }}>
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 9.5, color: 'rgba(255,255,255,0.78)' }}>
+                {serviceCode ? `SC: ${serviceCode}` : ''} {pvv ? ` · PVV: ${pvv}` : ''}
+              </Text>
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, color: 'rgba(255,255,255,0.52)' }}>
+                85.6 × 53.98 MM
+              </Text>
+            </View>
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+};

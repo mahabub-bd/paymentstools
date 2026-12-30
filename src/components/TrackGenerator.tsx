@@ -1,601 +1,578 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  CARD_NETWORK_THEMES,
+  PaymentCardVisual,
+  formatCardPan,
+  type CardNetworkId,
+} from './PaymentCardVisual';
 
-// Card brand definitions with BIN ranges, logos and modern color schemes
-const CARD_BRANDS = {
-  visa: {
-    name: 'Visa',
-    bins: ['4'],
-    logo: '/images/visa.png',
-    cvvLength: 3,
-    gradient: 'from-violet-600 via-purple-600 to-indigo-800',
-    accent: '#1A1F71'
-  },
-  mastercard: {
-    name: 'Mastercard',
-    bins: ['51', '52', '53', '54', '55'],
-    logo: '/images/mastercard.png',
-    cvvLength: 3,
-    gradient: 'from-rose-500 via-pink-600 to-red-700',
-    accent: '#EB001B'
-  },
-  amex: {
-    name: 'American Express',
-    bins: ['34', '37'],
-    logo: '/images/amex.png',
-    cvvLength: 4,
-    gradient: 'from-sky-400 via-blue-500 to-blue-700',
-    accent: '#006FCF'
-  },
-  discover: {
-    name: 'Discover',
-    bins: ['6011', '622126', '622925', '644', '65'],
-    logo: '/images/Discover-Logo.jpg',
-    cvvLength: 3,
-    gradient: 'from-orange-400 via-amber-500 to-orange-600',
-    accent: '#FF6000'
-  },
-  jcb: {
-    name: 'JCB',
-    bins: ['35'],
-    logo: '/images/jcb.jpg',
-    cvvLength: 3,
-    gradient: 'from-green-400 via-emerald-500 to-teal-600',
-    accent: '#00873F'
-  },
-  unionpay: {
-    name: 'UnionPay',
-    bins: ['62'],
-    logo: '/images/unionpay.png',
-    cvvLength: 3,
-    gradient: 'from-red-500 via-rose-600 to-pink-700',
-    accent: '#CC0000'
-  },
-  takapay: {
-    name: 'TakaPay',
-    bins: ['98'],
-    logo: '/images/takapay.png',
-    cvvLength: 3,
-    gradient: 'from-emerald-400 via-green-500 to-lime-600',
-    accent: '#00A651'
-  }
+interface BrandTrackConfig {
+  name: string;
+  bins: string[];
+  panLength: number;
+  cvvLength: number;
+}
+
+const CARD_BRANDS: Record<CardNetworkId, BrandTrackConfig> = {
+  visa: { name: 'Visa', bins: ['480177', '411111'], panLength: 16, cvvLength: 3 },
+  mastercard: { name: 'Mastercard', bins: ['512345', '555555'], panLength: 16, cvvLength: 3 },
+  amex: { name: 'American Express', bins: ['378282', '340000'], panLength: 15, cvvLength: 4 },
+  discover: { name: 'Discover', bins: ['601100', '650000'], panLength: 16, cvvLength: 3 },
+  jcb: { name: 'JCB', bins: ['353011', '356600'], panLength: 16, cvvLength: 3 },
+  unionpay: { name: 'UnionPay', bins: ['620000', '622126'], panLength: 16, cvvLength: 3 },
+  takapay: { name: 'TakaPay', bins: ['500000', '980000'], panLength: 16, cvvLength: 3 },
 };
 
-// Service codes
 const SERVICE_CODES = [
-  { code: '101', description: 'No restrictions, PIN required' },
-  { code: '120', description: 'No restrictions, no PIN required' },
-  { code: '200', description: 'Valid for goods and services only' },
-  { code: '201', description: 'Valid for goods and services only, PIN required' },
-  { code: '220', description: 'Valid for goods and services only, no PIN' },
-  { code: '000', description: 'No restrictions, international use' }
+  { code: '101', label: '101 — International, no restrictions' },
+  { code: '120', label: '120 — International, online auth' },
+  { code: '201', label: '201 — International IC (EMV), no restrictions' },
+  { code: '220', label: '220 — International IC (EMV), online auth' },
+  { code: '221', label: '221 — International IC (EMV), PIN required' },
+  { code: '501', label: '501 — National use only' },
 ];
 
-// Calculate Luhn check digit
-const calculateLuhn = (pan: string): string => {
-  const digits = pan.split('').map(Number);
+// Standard ISO/IEC 7812 Luhn check digit (fixed parity!)
+const calculateLuhnCheckDigit = (partialPan: string): string => {
   let sum = 0;
-  for (let i = digits.length - 1; i >= 0; i--) {
-    let digit = digits[i];
-    if ((digits.length - i) % 2 === 0) {
+  for (let i = partialPan.length - 1; i >= 0; i--) {
+    let digit = parseInt(partialPan[i], 10);
+    const shouldDouble = (partialPan.length - 1 - i) % 2 === 0;
+    if (shouldDouble) {
       digit *= 2;
       if (digit > 9) digit -= 9;
     }
     sum += digit;
   }
-  const checkDigit = (10 - (sum % 10)) % 10;
-  return checkDigit.toString();
+  return String((10 - (sum % 10)) % 10);
 };
 
-// Generate PAN from BIN
-const generatePanFromBin = (bin: string): string => {
-  const cleanBin = bin.replace(/\s/g, '');
-  let pan = cleanBin;
+const verifyLuhn = (pan: string): boolean => {
+  const digits = pan.replace(/\D/g, '');
+  if (digits.length < 13) return false;
+  return calculateLuhnCheckDigit(digits.slice(0, -1)) === digits.slice(-1);
+};
 
-  // Ensure minimum 16 digits (including check digit)
-  while (pan.length < 15) {
-    pan += Math.floor(Math.random() * 10).toString();
+const generatePanFromBin = (bin: string, targetLength: number): string => {
+  const cleanBin = bin.replace(/\D/g, '');
+  let partial = cleanBin;
+  if (partial.length >= targetLength) {
+    partial = partial.slice(0, targetLength - 1);
   }
-
-  // Add Luhn check digit
-  pan += calculateLuhn(pan);
-  return pan;
+  while (partial.length < targetLength - 1) {
+    partial += Math.floor(Math.random() * 10).toString();
+  }
+  return partial + calculateLuhnCheckDigit(partial);
 };
 
-// Format name for Track 1 (LASTNAME/FIRSTNAME)
-const formatName = (firstName: string, lastName: string): string => {
-  const formatted = `${lastName.toUpperCase()}/${firstName.toUpperCase()}`;
-  return formatted.padEnd(26, ' ').substring(0, 26);
+const formatTrack1Name = (rawName: string): string => {
+  const trimmed = rawName.trim().toUpperCase();
+  if (!trimmed) return 'USER/TEST';
+  if (trimmed.includes('/')) {
+    return trimmed.substring(0, 26);
+  }
+  const parts = trimmed.split(/\s+/);
+  if (parts.length === 1) return `${parts[0]}/`;
+  const last = parts[parts.length - 1];
+  const first = parts.slice(0, -1).join(' ');
+  return `${last}/${first}`.substring(0, 26);
 };
 
-// Calculate LRC (Longitudinal Redundancy Check) for Track 2
-const calculateLRC = (data: string): string => {
+const calculateLrcHex = (data: string): string => {
   let lrc = 0;
   for (let i = 0; i < data.length; i++) {
     lrc ^= data.charCodeAt(i);
   }
-  return String.fromCharCode(lrc);
+  return lrc.toString(16).toUpperCase().padStart(2, '0');
 };
 
-const TrackGenerator = ({ className = '' }) => {
-  // Input fields
-  const [selectedBrand, setSelectedBrand] = useState('visa');
-  const [cardBin, setCardBin] = useState('4');
-  const [cardholderName, setCardholderName] = useState('BD USER');
-  const [expiration, setExpiration] = useState('2512');
-  const [serviceCode, setServiceCode] = useState('101');
-  const [cvv, setCvv] = useState('123');
-  const [pvv, setPvv] = useState('1234');
-  const [discretionaryData, setDiscretionaryData] = useState('0000000000000000000');
+const formatExpiryMMYY = (yymm: string): string => {
+  const digits = yymm.replace(/\D/g, '');
+  if (digits.length < 4) return '12/28';
+  const yy = digits.substring(0, 2);
+  const mm = digits.substring(2, 4);
+  return `${mm}/${yy}`;
+};
 
-  // Generated tracks
+const TrackGenerator = ({ className = '' }: { className?: string }) => {
+  const [selectedBrand, setSelectedBrand] = useState<CardNetworkId>('visa');
+  const [cardBin, setCardBin] = useState('480177');
+  const [cardholderName, setCardholderName] = useState('BD USER');
+  const [expiration, setExpiration] = useState('2812'); // YYMM
+  const [serviceCode, setServiceCode] = useState('201');
+  const [cvv, setCvv] = useState('123');
+  const [pvv, setPvv] = useState('2460');
+  const [pvki, setPvki] = useState('1');
+  const [discretionaryData, setDiscretionaryData] = useState('1246012300000');
+
+  const [generatedPan, setGeneratedPan] = useState('');
   const [track1, setTrack1] = useState('');
   const [track2, setTrack2] = useState('');
-  const [generatedPan, setGeneratedPan] = useState('');
+  const [track2LrcHex, setTrack2LrcHex] = useState('');
+  const [error, setError] = useState('');
+  const [flipped, setFlipped] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Get CVV length and gradient for selected brand
-  const { cvvLength, gradient, accent } = useMemo(() => {
-    return CARD_BRANDS[selectedBrand as keyof typeof CARD_BRANDS] || { cvvLength: 3, gradient: 'from-slate-600 to-slate-800', accent: '#64748B' };
-  }, [selectedBrand]);
+  const brandConfig = useMemo(() => CARD_BRANDS[selectedBrand], [selectedBrand]);
 
-  // Get brand logo
-  const brandLogo = useMemo(() => {
-    return CARD_BRANDS[selectedBrand as keyof typeof CARD_BRANDS]?.logo || '';
-  }, [selectedBrand]);
-
-  // Update BIN when brand changes
-  const handleBrandChange = useCallback((brand: string) => {
+  const handleBrandChange = useCallback((brand: CardNetworkId) => {
     setSelectedBrand(brand);
-    const brandConfig = CARD_BRANDS[brand as keyof typeof CARD_BRANDS];
-    if (brandConfig) {
-      setCardBin(brandConfig.bins[0]);
+    const cfg = CARD_BRANDS[brand];
+    setCardBin(cfg.bins[0]);
+    if (cfg.cvvLength === 4 && cvv.length === 3) {
+      setCvv('1234');
+    } else if (cfg.cvvLength === 3 && cvv.length > 3) {
+      setCvv(cvv.slice(0, 3));
     }
+  }, [cvv]);
+
+  const buildTracks = useCallback(
+    (panOverride?: string) => {
+      setError('');
+      const cleanBin = cardBin.replace(/\D/g, '');
+      if (!cleanBin) {
+        setError('Enter a numeric BIN (e.g. 480177).');
+        return;
+      }
+      if (!/^\d{4}$/.test(expiration)) {
+        setError('Expiration must be 4 digits in YYMM format (e.g. 2812 = Dec 2028).');
+        return;
+      }
+      const mm = parseInt(expiration.substring(2, 4), 10);
+      if (mm < 1 || mm > 12) {
+        setError('Expiration month (last 2 digits of YYMM) must be between 01 and 12.');
+        return;
+      }
+      if (!/^\d{3}$/.test(serviceCode)) {
+        setError('Service Code must be exactly 3 digits (e.g. 201).');
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cvv)) {
+        setError(`CVV/CVC must be ${brandConfig.cvvLength} digits.`);
+        return;
+      }
+
+      const pan = panOverride || generatePanFromBin(cleanBin, brandConfig.panLength);
+      setGeneratedPan(pan);
+
+      const cleanDisc = discretionaryData.replace(/\s+/g, '');
+      const formattedName = formatTrack1Name(cardholderName);
+
+      // ISO/IEC 7813 Track 1 (max 79 chars): %B PAN ^ NAME ^ YYMM SC DISC ?
+      const t1 = `%B${pan}^${formattedName}^${expiration}${serviceCode}${cleanDisc}?`;
+      // ISO/IEC 7813 Track 2 (max 40 chars): ; PAN = YYMM SC DISC ?
+      const t2Disc = cleanDisc.substring(0, Math.max(0, 37 - pan.length - 8));
+      const t2 = `;${pan}=${expiration}${serviceCode}${t2Disc}?`;
+
+      setTrack1(t1);
+      setTrack2(t2);
+      setTrack2LrcHex(calculateLrcHex(t2));
+    },
+    [cardBin, expiration, serviceCode, cvv, discretionaryData, cardholderName, brandConfig]
+  );
+
+  // Generate an initial card + tracks on mount so the card preview is alive immediately
+  useEffect(() => {
+    buildTracks();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Generate tracks
-  const handleGenerate = useCallback(() => {
-    // Validate inputs
-    if (!cardBin || !/^\d+$/.test(cardBin.replace(/\s/g, ''))) {
-      alert('Please enter a valid BIN (numbers only)');
-      return;
-    }
+  const handleEmbedPvvCvv = () => {
+    const cleanPvki = pvki.replace(/\D/g, '').slice(0, 1) || '1';
+    const cleanPvv = pvv.replace(/\D/g, '').padStart(4, '0').slice(0, 4);
+    const cleanCvv = cvv.replace(/\D/g, '').padStart(3, '0').slice(0, 4);
+    setDiscretionaryData(`${cleanPvki}${cleanPvv}${cleanCvv}00000`);
+  };
 
-    if (!cardholderName) {
-      alert('Please enter cardholder name');
-      return;
-    }
-
-    if (!expiration || !/^\d{4}$/.test(expiration)) {
-      alert('Please enter a valid expiration date (YYMM)');
-      return;
-    }
-
-    if (!serviceCode || !/^\d{3}$/.test(serviceCode)) {
-      alert('Please enter a valid service code (3 digits)');
-      return;
-    }
-
-    if (!cvv || !/^\d+$/.test(cvv)) {
-      alert('Please enter a valid CVV');
-      return;
-    }
-
-    // Generate PAN from BIN
-    const pan = generatePanFromBin(cardBin);
-    setGeneratedPan(pan);
-
-    // Parse cardholder name (assume "FIRSTNAME LASTNAME" or "LASTNAME/FIRSTNAME")
-    let firstName = 'BD';
-    let lastName = 'USER';
-    if (cardholderName.includes('/')) {
-      const parts = cardholderName.split('/');
-      lastName = parts[0]?.trim() || 'USER';
-      firstName = parts[1]?.trim() || 'BD';
-    } else if (cardholderName.includes(' ')) {
-      const parts = cardholderName.split(' ');
-      firstName = parts[0]?.trim() || 'BD';
-      lastName = parts.slice(1).join(' ').trim() || 'USER';
-    } else {
-      firstName = cardholderName.trim() || 'BD';
-      lastName = 'USER';
-    }
-
-    // Build Track 1
-    // Format: %B PAN^LASTNAME/FIRSTNAME^YYMMServiceCodeDiscretionary?
-    const discretionaryT1 = discretionaryData.padEnd(40, '0').substring(0, 40);
-    const track1Data = `%B${pan}^${formatName(firstName, lastName)}^${expiration}${serviceCode}${discretionaryT1}?`;
-    setTrack1(track1Data);
-
-    // Build Track 2
-    // Format: ;PAN=YYMMServiceCodeDiscretionary? + LRC
-    const discretionaryT2 = discretionaryData.padEnd(26, '0').substring(0, 26);
-    const track2Data = `;${pan}=${expiration}${serviceCode}${discretionaryT2}`;
-    setTrack2(track2Data + '?' + calculateLRC(track2Data + '?'));
-  }, [cardBin, cardholderName, expiration, serviceCode, cvv, pvv, discretionaryData]);
-
-  // Clear all
-  const handleClear = useCallback(() => {
-    setCardBin('4');
-    setCardholderName('BD USER');
-    setExpiration('2512');
-    setServiceCode('101');
-    setCvv('123');
-    setPvv('1234');
-    setDiscretionaryData('0000000000000000000');
-    setTrack1('');
-    setTrack2('');
-    setGeneratedPan('');
-  }, []);
-
-  // Copy to clipboard
-  const handleCopy = useCallback((text: string) => {
+  const handleCopy = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
-  }, []);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 1500);
+  };
+
+  const handleClear = () => {
+    setSelectedBrand('visa');
+    setCardBin('480177');
+    setCardholderName('BD USER');
+    setExpiration('2812');
+    setServiceCode('201');
+    setCvv('123');
+    setPvv('2460');
+    setPvki('1');
+    setDiscretionaryData('1246012300000');
+    setError('');
+    setFlipped(false);
+  };
+
+  const expiryDisplay = formatExpiryMMYY(expiration);
+  const isLuhnOk = generatedPan ? verifyLuhn(generatedPan) : true;
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-5 sm:p-6 ${className}`}>
       {/* Header */}
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-white mb-1.5">
-          Credit/Debit Card Track Generator
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
-          Generate Track 1 & Track 2 magnetic stripe data with custom inputs
+      <div className="mb-5">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          Track 1 & Track 2 Generator
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          Build Luhn-valid ISO/IEC 7813 Track 1 (IATA) and Track 2 (ABA) magnetic stripe data with live front/back card preview.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {/* Left Column - Input Fields */}
+      {/* Brand Pills */}
+      <div className="mb-5 flex flex-wrap items-center gap-1.5">
+        {(Object.keys(CARD_BRANDS) as CardNetworkId[]).map((brandId) => (
+          <button
+            key={brandId}
+            type="button"
+            onClick={() => handleBrandChange(brandId)}
+            className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+              selectedBrand === brandId
+                ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
+            }`}
+          >
+            {CARD_NETWORK_THEMES[brandId].name}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)] gap-6 items-start">
+        {/* Left Column - Configuration Form */}
         <div className="space-y-4">
-          {/* Card Brand & BIN */}
-          <div className="p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
-            <div className="grid grid-cols-2 gap-3">
+          {error && (
+            <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 text-xs text-red-600 dark:text-red-400">
+              {error}
+            </div>
+          )}
+
+          <div className="p-4 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/40 space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
-                  Card Brand
-                </label>
-                <select
-                  value={selectedBrand}
-                  onChange={(e) => handleBrandChange(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
-                >
-                  {Object.entries(CARD_BRANDS).map(([key, brand]) => (
-                    <option key={key} value={key}>{brand.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
-                  BIN (Bank ID)
+                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                  BIN / Prefix ({brandConfig.panLength}-digit PAN)
                 </label>
                 <input
                   type="text"
                   value={cardBin}
-                  onChange={(e) => setCardBin(e.target.value)}
-                  placeholder="e.g., 412345"
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
-                  maxLength={16}
+                  onChange={(e) => setCardBin(e.target.value.replace(/\D/g, ''))}
+                  placeholder="480177"
+                  maxLength={15}
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
-            </div>
-          </div>
 
-          {/* Cardholder Name & Expiration */}
-          <div className="p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
-            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
-                  Cardholder Name
-                </label>
-                <input
-                  type="text"
-                  value={cardholderName}
-                  onChange={(e) => setCardholderName(e.target.value.toUpperCase())}
-                  placeholder="BD USER"
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
-                  Expiration (YYMM)
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                    Expiration (YYMM)
+                  </label>
+                  <span className="font-mono text-[10px] text-slate-400">
+                    Card: {expiryDisplay}
+                  </span>
+                </div>
                 <input
                   type="text"
                   value={expiration}
-                  onChange={(e) => setExpiration(e.target.value)}
-                  placeholder="2512"
+                  onChange={(e) => setExpiration(e.target.value.replace(/\D/g, ''))}
+                  placeholder="2812"
                   maxLength={4}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
             </div>
-          </div>
 
-          {/* Service Code, CVV, PVV */}
-          <div className="p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
-            <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                Cardholder Name
+              </label>
+              <input
+                type="text"
+                value={cardholderName}
+                onChange={(e) => setCardholderName(e.target.value.toUpperCase())}
+                placeholder="BD USER"
+                maxLength={26}
+                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
                   Service Code
                 </label>
                 <input
                   type="text"
                   value={serviceCode}
-                  onChange={(e) => setServiceCode(e.target.value)}
-                  placeholder="101"
+                  onChange={(e) => setServiceCode(e.target.value.replace(/\D/g, ''))}
                   maxLength={3}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
-                  CVV/CVC
+                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                  CVV / CVC
                 </label>
                 <input
                   type="text"
                   value={cvv}
-                  onChange={(e) => setCvv(e.target.value)}
-                  placeholder="123"
-                  maxLength={cvvLength}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
+                  onChange={(e) => setCvv(e.target.value.replace(/\D/g, ''))}
+                  maxLength={brandConfig.cvvLength}
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                  PVKI
+                </label>
+                <input
+                  type="text"
+                  value={pvki}
+                  onChange={(e) => setPvki(e.target.value.replace(/\D/g, ''))}
+                  maxLength={1}
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
                   PVV
                 </label>
                 <input
                   type="text"
                   value={pvv}
-                  onChange={(e) => setPvv(e.target.value)}
-                  placeholder="1234"
+                  onChange={(e) => setPvv(e.target.value.replace(/\D/g, ''))}
                   maxLength={4}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
             </div>
-            <div className="mt-2 text-[10px] text-slate-500 dark:text-zinc-500">
-              Common Service Codes: {SERVICE_CODES.map(sc => sc.code).join(', ')}
+
+            {/* Quick Service Code Presets */}
+            <div className="flex flex-wrap gap-1">
+              {SERVICE_CODES.map((sc) => (
+                <button
+                  key={sc.code}
+                  type="button"
+                  onClick={() => setServiceCode(sc.code)}
+                  title={sc.label}
+                  className={`px-2 py-0.5 rounded font-mono text-[10px] border transition-colors ${
+                    serviceCode === sc.code
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-500 hover:text-slate-900 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  {sc.code}
+                </button>
+              ))}
             </div>
-          </div>
 
-          {/* Discretionary Data */}
-          <div className="p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
-            <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
-              Discretionary Data
-            </label>
-            <input
-              type="text"
-              value={discretionaryData}
-              onChange={(e) => setDiscretionaryData(e.target.value)}
-              placeholder="0000000000000000000"
-              maxLength={40}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100"
-            />
-            <div className="mt-1 text-[10px] text-slate-500 dark:text-zinc-500">
-              Hex or numeric data for discretionary field
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={handleGenerate}
-              className="px-3 sm:px-4 py-2.5 bg-blue-600 text-white text-xs sm:text-sm rounded-md hover:bg-blue-700 transition-colors"
-            >
-              Generate Tracks
-            </button>
-            <button
-              onClick={handleClear}
-              className="px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
-            >
-              Clear
-            </button>
-          </div>
-
-          {/* Security Notice */}
-          <div className="p-3 sm:p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-            <div className="flex items-start gap-2">
-              <svg className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-              </svg>
-              <div className="text-[10px] sm:text-xs text-amber-700 dark:text-amber-400">
-                <strong>Test data only.</strong> These are generated test card numbers for development and testing purposes only. Do not use in production.
+            {/* Discretionary Data */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                  Discretionary Data
+                </label>
+                <button
+                  type="button"
+                  onClick={handleEmbedPvvCvv}
+                  className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  Embed PVKI + PVV + CVV
+                </button>
               </div>
+              <input
+                type="text"
+                value={discretionaryData}
+                onChange={(e) => setDiscretionaryData(e.target.value)}
+                maxLength={26}
+                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              />
             </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => buildTracks()}
+              className="flex-1 h-9 px-4 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-md hover:opacity-90"
+            >
+              Generate New PAN & Tracks
+            </button>
+            {generatedPan && (
+              <button
+                type="button"
+                onClick={() => buildTracks(generatedPan)}
+                className="h-9 px-3.5 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 text-xs font-medium rounded-md hover:bg-slate-50 dark:hover:bg-zinc-900"
+              >
+                Update Tracks Only
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleClear}
+              className="h-9 px-3.5 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 text-xs rounded-md hover:bg-slate-50 dark:hover:bg-zinc-900"
+            >
+              Reset
+            </button>
+          </div>
+
+          {/* Test Notice */}
+          <div className="p-3 rounded-lg border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 text-[11px] text-amber-800 dark:text-amber-300">
+            <strong>Test data only:</strong> Simulated magnetic stripe track payloads for payment switch, POS, and HSM lab testing.
           </div>
         </div>
 
-        {/* Right Column - Generated Data */}
-        {(track1 || track2 || generatedPan) && (
-          <div className="space-y-4">
-            {/* Modern Card Visual */}
-            <div className="mx-auto" style={{ width: '420px', height: '265px' }}>
-              <div className={`relative w-full h-full rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 hover:shadow-3xl hover:scale-[1.02] bg-gradient-to-br ${gradient}`}>
-                {/* Animated gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-30"></div>
-
-                {/* Mesh pattern */}
-                <div className="absolute inset-0 opacity-10">
-                  <div className="w-full h-full" style={{
-                    backgroundImage: `radial-gradient(circle at 30% 40%, white 1px, transparent 1px),
-                                     radial-gradient(circle at 70% 60%, white 1px, transparent 1px)`,
-                    backgroundSize: '40px 40px'
-                  }}></div>
-                </div>
-
-                {/* Floating orbs */}
-                <div className="absolute top-10 right-20 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
-                <div className="absolute bottom-10 left-10 w-40 h-40 bg-white/5 rounded-full blur-2xl"></div>
-
-                {/* Glass morphism chip */}
-                <div className="absolute top-9 left-9">
-                  <div className="relative">
-                    <div className="w-16 h-11 rounded-xl bg-gradient-to-br from-amber-200/90 via-yellow-400/80 to-yellow-600/90 backdrop-blur-sm border-2 border-yellow-300/50 shadow-xl">
-                      {/* Chip grid */}
-                      <div className="grid grid-cols-4 gap-px h-full p-1.5">
-                        {[...Array(24)].map((_, i) => (
-                          <div key={i} className="bg-amber-900/20 rounded-sm"></div>
-                        ))}
-                      </div>
-                      {/* Metallic contacts */}
-                      <div className="absolute top-2 left-2 right-2 h-0.5 bg-gradient-to-r from-yellow-600 to-yellow-300 rounded-full"></div>
-                      <div className="absolute bottom-2 left-2 right-2 h-0.5 bg-gradient-to-r from-yellow-600 to-yellow-300 rounded-full"></div>
-                    </div>
-                    {/* Chip shadow */}
-                    <div className="absolute inset-0 bg-yellow-400/20 rounded-xl blur-sm -z-10"></div>
-                  </div>
-                </div>
-
-                {/* Contactless indicator (NFC icon) */}
-                <div className="absolute top-10 left-32">
-                  <img
-                    src="/images/contactless.png"
-                    alt="Contactless"
-                    className="w-8 h-8 object-contain drop-shadow-lg"
-                  />
-                </div>
-
-                {/* Card brand logo */}
-                <div className="absolute top-7 right-7">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-white/10 rounded-lg blur-xl"></div>
-                    <img
-                      src={brandLogo}
-                      alt="Card Brand"
-                      className="relative h-10 object-contain drop-shadow-2xl"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Card number */}
-                <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 px-10">
-                  <div className="relative">
-                    <div className="font-mono text-2xl text-white tracking-[0.15em] text-center" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
-                      {generatedPan || '••••••••••••••••'}
-                    </div>
-                    {generatedPan && (
-                      <div className="flex items-center justify-center gap-1 mt-2">
-                        <svg className="w-3 h-3 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                        </svg>
-                        <span className="text-[8px] font-semibold text-emerald-400 uppercase tracking-wider">Luhn Verified</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card holder */}
-                <div className="absolute bottom-10 left-10">
-                  <div className="text-[10px] text-white/50 uppercase tracking-[0.2em] mb-1.5">Card Holder</div>
-                  <div className="text-base font-semibold text-white uppercase tracking-wide truncate max-w-[220px]" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}>
-                    {cardholderName || 'BD USER'}
-                  </div>
-                </div>
-
-                {/* Expiration */}
-                <div className="absolute bottom-10 right-10">
-                  <div className="text-[10px] text-white/50 uppercase tracking-[0.2em] mb-1.5">Valid Thru</div>
-                  <div className="relative">
-                    <div className="absolute -left-6 top-0 bottom-0 w-5 h-full bg-gradient-to-r from-transparent to-black/20 rounded"></div>
-                    <div className="font-mono text-lg text-white tracking-wide" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}>
-                      {expiration.substring(0, 2)}/{expiration.substring(2, 4)}
-                    </div>
-                  </div>
-                </div>
-
-                {/* CVV hint */}
-                <div className="absolute bottom-10 right-32">
-                  <div className="text-[9px] text-white/30 font-mono">CVV: {cvv}</div>
-                </div>
-
-                {/* Decorative line */}
-                <div className="absolute bottom-20 left-10 right-10 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
-
-                {/* Corner accents */}
-                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-white/5 to-transparent rounded-br-full"></div>
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-white/5 to-transparent rounded-tl-full"></div>
+        {/* Right Column - Live Card Preview & Track Outputs */}
+        <div className="space-y-4">
+          {/* Card Visual Container */}
+          <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Live Card ({flipped ? 'Back' : 'Front'})
+                </span>
+                <span className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                  85.6 × 53.98 mm · ISO ID-1
+                </span>
+              </div>
+              <div className="inline-flex rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setFlipped(false)}
+                  className={`px-2.5 py-0.5 text-[11px] font-medium rounded ${
+                    !flipped
+                      ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'text-slate-500 dark:text-zinc-400'
+                  }`}
+                >
+                  Front
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFlipped(true)}
+                  className={`px-2.5 py-0.5 text-[11px] font-medium rounded ${
+                    flipped
+                      ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'text-slate-500 dark:text-zinc-400'
+                  }`}
+                >
+                  Back
+                </button>
               </div>
             </div>
 
-            {/* Card Details */}
-            <div className="p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
-              <h3 className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
-                Card Details
-              </h3>
-              <div className="grid grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div>
-                  <div className="text-slate-500 dark:text-slate-400 text-[10px]">PAN</div>
-                  <div className="font-mono text-slate-900 dark:text-slate-100">{generatedPan || '-'}</div>
-                </div>
-                <div>
-                  <div className="text-slate-500 dark:text-slate-400 text-[10px]">CVV/CVC</div>
-                  <div className="font-mono text-slate-900 dark:text-slate-100">{cvv || '-'}</div>
-                </div>
-                <div>
-                  <div className="text-slate-500 dark:text-slate-400 text-[10px]">PVV</div>
-                  <div className="font-mono text-slate-900 dark:text-slate-100">{pvv || '-'}</div>
-                </div>
-                <div>
-                  <div className="text-slate-500 dark:text-slate-400 text-[10px]">Service Code</div>
-                  <div className="font-mono text-slate-900 dark:text-slate-100">{serviceCode || '-'}</div>
-                </div>
-              </div>
+            <div className="py-1">
+              <PaymentCardVisual
+                network={selectedBrand}
+                pan={generatedPan || cardBin}
+                cardholderName={cardholderName}
+                expiryDisplay={expiryDisplay}
+                cvv={cvv}
+                pvv={pvv}
+                serviceCode={serviceCode}
+                luhnValid={isLuhnOk}
+                flipped={flipped}
+                onToggleFlip={() => setFlipped((prev) => !prev)}
+              />
             </div>
 
-            {/* Track 1 */}
-            {track1 && (
-              <div className="p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
-                    Track 1
-                  </h3>
-                  <button
-                    onClick={() => handleCopy(track1)}
-                    className="px-2 py-1 bg-emerald-600 text-white text-[10px] sm:text-xs rounded hover:bg-emerald-700 transition-colors"
-                  >
-                    Copy
-                  </button>
+            {/* Metadata Strip */}
+            {generatedPan && (
+              <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-200 dark:border-zinc-800 text-xs">
+                <div className="col-span-2">
+                  <div className="text-[10px] font-mono uppercase text-slate-400">PAN (Luhn Verified)</div>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
+                      {formatCardPan(generatedPan, selectedBrand)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy('pan', generatedPan)}
+                      className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      {copiedId === 'pan' ? 'Copied ✓' : 'Copy'}
+                    </button>
+                  </div>
                 </div>
-                <div className="p-2 bg-white dark:bg-zinc-800 rounded border border-slate-200 dark:border-zinc-700">
-                  <pre className="font-mono text-[10px] sm:text-xs text-slate-800 dark:text-slate-200 break-all">
-                    {track1}
-                  </pre>
+                <div>
+                  <div className="text-[10px] font-mono uppercase text-slate-400">SC / CVV</div>
+                  <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-zinc-100">
+                    {serviceCode} / {cvv}
+                  </div>
                 </div>
-                <div className="mt-2 text-[10px] text-slate-500 dark:text-zinc-500">
-                  Format: %B PAN^NAME^YYMMServiceCodeDiscretionary?
-                </div>
-              </div>
-            )}
-
-            {/* Track 2 */}
-            {track2 && (
-              <div className="p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
-                    Track 2
-                  </h3>
-                  <button
-                    onClick={() => handleCopy(track2)}
-                    className="px-2 py-1 bg-emerald-600 text-white text-[10px] sm:text-xs rounded hover:bg-emerald-700 transition-colors"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <div className="p-2 bg-white dark:bg-zinc-800 rounded border border-slate-200 dark:border-zinc-700">
-                  <pre className="font-mono text-[10px] sm:text-xs text-slate-800 dark:text-slate-200 break-all">
-                    {track2}
-                  </pre>
-                </div>
-                <div className="mt-2 text-[10px] text-slate-500 dark:text-zinc-500">
-                  Format: ;PAN=YYMMServiceCodeDiscretionary? + LRC
+                <div>
+                  <div className="text-[10px] font-mono uppercase text-slate-400">PVKI / PVV</div>
+                  <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-zinc-100">
+                    {pvki} / {pvv}
+                  </div>
                 </div>
               </div>
             )}
           </div>
-        )}
+
+          {/* Track 1 Output */}
+          {track1 && (
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
+                    Track 1 (IATA Format B)
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-400">
+                    {track1.length} / 79 chars
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy('t1', track1)}
+                  className="px-2.5 py-1 text-xs font-medium rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 hover:border-slate-400"
+                >
+                  {copiedId === 't1' ? 'Copied ✓' : 'Copy'}
+                </button>
+              </div>
+              <div className="p-2.5 rounded bg-slate-950 text-sky-300 font-mono text-xs break-all">
+                {track1}
+              </div>
+            </div>
+          )}
+
+          {/* Track 2 Output */}
+          {track2 && (
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
+                    Track 2 (ABA / DE 35)
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-400">
+                    {track2.length} / 40 chars · LRC 0x{track2LrcHex}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('t2-de35', track2.slice(1, -1).replace('=', 'D'))}
+                    className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 hover:border-slate-400"
+                    title="Copy ISO 8583 DE 35 equivalent (with D separator, without sentinels)"
+                  >
+                    {copiedId === 't2-de35' ? 'Copied ✓' : 'DE 35'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('t2', track2)}
+                    className="px-2.5 py-1 text-xs font-medium rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 hover:border-slate-400"
+                  >
+                    {copiedId === 't2' ? 'Copied ✓' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+              <div className="p-2.5 rounded bg-slate-950 text-emerald-400 font-mono text-xs break-all">
+                {track2}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

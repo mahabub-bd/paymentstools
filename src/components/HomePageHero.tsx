@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { MenuItem } from '../data';
 
@@ -12,16 +13,79 @@ interface HomePageHeroProps {
   onOpenTool: (toolId: string) => void;
 }
 
-const DEFAULT_QUICK_IDS = ['bitmap', 'parser', 'tlv', 'pinblock', 'visapvv'];
+type SpecimenTab = 'iso' | 'emv' | 'crypto';
 
-const SPECIMEN_ROWS = [
-  { tag: 'MTI', value: '0200', desc: 'Authorization request', toolId: 'parser' },
-  { tag: '9F10', value: '06011203A02000', desc: 'Issuer Application Data', toolId: 'iad' },
-  { tag: 'PVV', value: '2460', desc: 'Visa PIN Verification Value', toolId: 'visapvv' },
-  { tag: '95', value: '8000048000', desc: 'Terminal Verification Results', toolId: 'tvr' },
+const DEFAULT_QUICK_IDS = ['parser', 'tlv', 'keyceremony', 'visapvv', 'dukpt', 'tr31'];
+
+const SPECIMENS: Record<
+  SpecimenTab,
+  {
+    label: string;
+    badge: string;
+    payloadParts: { text: string; tone: string }[];
+    rows: { tag: string; value: string; desc: string; toolId: string }[];
+  }
+> = {
+  iso: {
+    label: 'ISO 8583',
+    badge: 'BCD / MSB Bitmap',
+    payloadParts: [
+      { text: '0068', tone: 'text-purple-400' },
+      { text: '0000000000', tone: 'text-amber-300' },
+      { text: '0800', tone: 'text-white font-semibold' },
+      { text: '2220000000C10002', tone: 'text-sky-400' },
+      { text: '960000 0701095827 ...', tone: 'text-emerald-400' },
+    ],
+    rows: [
+      { tag: 'MTI', value: '0800', desc: 'Network Management Request', toolId: 'parser' },
+      { tag: 'DE 3', value: '960000', desc: 'Processing Code Decoder', toolId: 'isoresponse' },
+      { tag: 'DE 41', value: 'ITCLPOS9', desc: 'Card Acceptor Terminal ID', toolId: 'isobuilder' },
+      { tag: 'DE 39', value: '00 / 55', desc: 'Response Code Reference', toolId: 'isoresponse' },
+    ],
+  },
+  emv: {
+    label: 'EMV / QR',
+    badge: 'Chip & BanglaQR',
+    payloadParts: [
+      { text: '9F26', tone: 'text-sky-400' },
+      { text: '08BD06C566B23DB5D3', tone: 'text-slate-200' },
+      { text: '9F10', tone: 'text-emerald-400' },
+      { text: '0706011203A02000', tone: 'text-amber-300' },
+      { text: '95 05 8000048000', tone: 'text-purple-400' },
+    ],
+    rows: [
+      { tag: '9F10', value: '06011203A02000', desc: 'Issuer Application Data (IAD)', toolId: 'iad' },
+      { tag: '8E', value: '4203 4403 1E03', desc: 'CVM List & Rules Decoder', toolId: 'emvdecoders' },
+      { tag: '95', value: '8000048000', desc: 'Terminal Verification Results', toolId: 'tvr' },
+      { tag: 'QR', value: 'CRC-16 CCITT', desc: 'EMVCo / BanglaQR Decoder', toolId: 'emvqr' },
+    ],
+  },
+  crypto: {
+    label: 'Crypto & PIN',
+    badge: 'HSM / ANSI X9',
+    payloadParts: [
+      { text: 'PVK', tone: 'text-sky-400' },
+      { text: '15EA4CA20131C2FD...', tone: 'text-slate-200' },
+      { text: 'KCV', tone: 'text-emerald-400' },
+      { text: '066D03', tone: 'text-white font-semibold' },
+      { text: 'TR-31 D0112P0AE00E...', tone: 'text-amber-300' },
+    ],
+    rows: [
+      { tag: 'PVV', value: '2460', desc: 'Visa PVV (TSP + 3DES ECB)', toolId: 'visapvv' },
+      { tag: 'KCV', value: '066D03', desc: 'Key Ceremony XOR & Parity', toolId: 'keyceremony' },
+      { tag: 'DUKPT', value: '6AC292FA...', desc: 'ANSI X9.24-1 IPEK & PEK', toolId: 'dukpt' },
+      { tag: 'TR-31', value: 'P0 / K0 / B0', desc: 'ANSI X9.143 Key Block Header', toolId: 'tr31' },
+    ],
+  },
+};
+
+const BRAND_LOGOS = [
+  { name: 'Visa', src: '/images/visa.png' },
+  { name: 'Mastercard', src: '/images/mastercard.png' },
+  { name: 'TakaPay', src: '/images/takapay.png' },
+  { name: 'UnionPay', src: '/images/unionpay.png' },
+  { name: 'Amex', src: '/images/amex.png' },
 ];
-
-const NETWORKS = ['Visa', 'Mastercard', 'TakaPay', 'UnionPay', 'Amex'];
 
 export const HomePageHero = ({
   totalTools,
@@ -33,13 +97,14 @@ export const HomePageHero = ({
   onOpenPalette,
   onOpenTool,
 }: HomePageHeroProps) => {
+  const [specimenTab, setSpecimenTab] = useState<SpecimenTab>('iso');
   const itemMap = new Map(menuItems.map((item) => [item.id, item]));
 
   const quickIds =
     favorites.length > 0
-      ? favorites.slice(0, 5)
+      ? favorites.slice(0, 6)
       : recentTools.length > 0
-        ? recentTools.slice(0, 5)
+        ? recentTools.slice(0, 6)
         : DEFAULT_QUICK_IDS;
 
   const quickItems = quickIds
@@ -47,32 +112,46 @@ export const HomePageHero = ({
     .filter((item): item is MenuItem => Boolean(item));
 
   const quickLabel =
-    favorites.length > 0 ? 'Pinned' : recentTools.length > 0 ? 'Recent' : 'Popular';
+    favorites.length > 0 ? 'Pinned' : recentTools.length > 0 ? 'Recent' : 'Quick Access';
+
+  const activeSpecimen = SPECIMENS[specimenTab];
 
   return (
-    <section className="border-b border-slate-200 bg-slate-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(340px,0.9fr)]">
+    <section className="relative overflow-hidden border-b border-slate-200 bg-slate-50/70 dark:border-zinc-800 dark:bg-zinc-900/25">
+      {/* Subtle architectural dot grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-60 dark:opacity-35"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(148, 163, 184, 0.35) 1px, transparent 1px)',
+          backgroundSize: '22px 22px',
+          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent)',
+        }}
+      />
+
+      <div className="relative mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-11">
+        <div className="grid items-center gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(400px,0.85fr)]">
           {/* Left Column */}
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-[11px] font-medium text-slate-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              ISO 8583 · EMV · PIN · HSM · Client-Side
+              Payment Engineering Workbench · 100% Client-Side
             </div>
 
-            <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
-              Payment Tools
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl dark:text-white">
+              ISO 8583, EMV & HSM tools built for daily switch work.
             </h1>
 
-            <p className="mt-2.5 max-w-xl text-sm leading-6 text-slate-600 sm:text-base dark:text-zinc-400">
-              Fast, local-only utilities to parse ISO 8583 messages, decode EMV TLV structures, and calculate PIN blocks, PVV, CVV, and cryptograms.
+            <p className="mt-3.5 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base dark:text-zinc-400">
+              Parse and build ISO 8583 messages, decode EMV TLV tags and BanglaQR payloads, run Key Ceremonies, derive DUKPT keys, inspect TR-31 blocks, and verify PINs — locally in your browser.
             </p>
 
             {/* Primary Actions */}
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <Link
                 to={`/app/${primaryToolId}`}
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
               >
                 Open Workspace
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,19 +162,19 @@ export const HomePageHero = ({
               <button
                 type="button"
                 onClick={onOpenPalette}
-                className="inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
+                className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
               >
-                Quick Jump
+                Command Palette
                 <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
                   Ctrl K
                 </kbd>
               </button>
             </div>
 
-            {/* Quick Access Row */}
+            {/* Quick Access Chips */}
             {quickItems.length > 0 && (
               <div className="mt-5 flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                <span className="mr-1 font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   {quickLabel}:
                 </span>
                 {quickItems.map((item) => (
@@ -112,44 +191,69 @@ export const HomePageHero = ({
               </div>
             )}
 
-            {/* Minimal Stats Line */}
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-slate-500 dark:text-zinc-500">
-              <span>{totalTools} tools</span>
-              <span aria-hidden="true">·</span>
-              <span>{totalCategories} categories</span>
-              <span aria-hidden="true">·</span>
-              <span>Zero server calls</span>
+            {/* Compact Metrics Row */}
+            <div className="mt-6 grid max-w-md grid-cols-3 divide-x divide-slate-200 rounded-lg border border-slate-200 bg-white/90 py-2.5 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/90">
+              <div className="px-3.5">
+                <div className="font-mono text-lg font-bold text-slate-950 dark:text-white">{totalTools}</div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-500">Utilities</div>
+              </div>
+              <div className="px-3.5">
+                <div className="font-mono text-lg font-bold text-slate-950 dark:text-white">{totalCategories}</div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-500">Domains</div>
+              </div>
+              <div className="px-3.5">
+                <div className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">Local</div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-500">Zero uploads</div>
+              </div>
             </div>
           </div>
 
-          {/* Right Column - Minimal Technical Specimen */}
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-2 dark:border-zinc-800 dark:bg-zinc-900/70">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
-                Packet Specimen
-              </span>
-              <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
-                ISO 8583 / EMV
+          {/* Right Column - Interactive Technical Specimen */}
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+            {/* Tabs Header */}
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/70">
+              <div className="flex items-center gap-1">
+                {(['iso', 'emv', 'crypto'] as SpecimenTab[]).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setSpecimenTab(t)}
+                    className={`rounded px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      specimenTab === t
+                        ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+                    }`}
+                  >
+                    {SPECIMENS[t].label}
+                  </button>
+                ))}
+              </div>
+              <span className="hidden sm:inline font-mono text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                {activeSpecimen.badge}
               </span>
             </div>
 
-            <div className="border-b border-slate-200 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-slate-200 dark:border-zinc-800 dark:bg-black">
-              <p className="break-all leading-5 text-slate-300">
-                <span className="text-white font-semibold">0200</span>{' '}
-                <span className="text-sky-400">7234874168E08B02</span>{' '}
-                <span className="text-emerald-400">9F100706011203A02000</span>
+            {/* Raw Hex Strip */}
+            <div className="border-b border-slate-200 bg-slate-950 px-4 py-3 font-mono text-xs dark:border-zinc-800 dark:bg-black">
+              <p className="flex flex-wrap gap-x-2 gap-y-1 break-all leading-5">
+                {activeSpecimen.payloadParts.map((part, idx) => (
+                  <span key={idx} className={part.tone}>
+                    {part.text}
+                  </span>
+                ))}
               </p>
             </div>
 
+            {/* Clickable Decoded Rows */}
             <div className="divide-y divide-slate-100 dark:divide-zinc-900">
-              {SPECIMEN_ROWS.map((row) => (
+              {activeSpecimen.rows.map((row) => (
                 <button
-                  key={row.tag}
+                  key={row.tag + row.value}
                   type="button"
                   onClick={() => onOpenTool(row.toolId)}
-                  className="grid w-full grid-cols-[52px_118px_minmax(0,1fr)_16px] items-center gap-2 px-3.5 py-2 text-left transition-colors hover:bg-slate-50 dark:hover:bg-zinc-900/70"
+                  className="group grid w-full grid-cols-[54px_124px_minmax(0,1fr)_16px] items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-zinc-900/70"
                 >
-                  <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-zinc-500">
+                  <span className="font-mono text-[11px] font-semibold text-slate-400 dark:text-zinc-500">
                     {row.tag}
                   </span>
                   <span className="truncate font-mono text-xs font-semibold text-slate-900 dark:text-zinc-100">
@@ -159,7 +263,7 @@ export const HomePageHero = ({
                     {row.desc}
                   </span>
                   <svg
-                    className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-700"
+                    className="h-3.5 w-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-700 dark:text-zinc-700 dark:group-hover:text-zinc-300"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -170,19 +274,25 @@ export const HomePageHero = ({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/70 px-3.5 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
+            {/* Supported Scheme Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/70 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
               <div className="flex flex-wrap items-center gap-2">
-                {NETWORKS.map((name) => (
+                {BRAND_LOGOS.map((logo) => (
                   <span
-                    key={name}
-                    className="font-mono text-[10px] font-medium text-slate-500 dark:text-zinc-500"
+                    key={logo.name}
+                    className="inline-flex h-6 items-center justify-center rounded border border-slate-200/80 bg-white px-2 dark:border-zinc-800 dark:bg-zinc-900"
+                    title={logo.name}
                   >
-                    {name}
+                    <img
+                      src={logo.src}
+                      alt={logo.name}
+                      className="max-h-3.5 w-auto object-contain opacity-85 transition-opacity hover:opacity-100"
+                    />
                   </span>
                 ))}
               </div>
               <span className="font-mono text-[10px] text-slate-400 dark:text-zinc-600">
-                Click row to open
+                Click any row to open
               </span>
             </div>
           </div>

@@ -1,20 +1,41 @@
+import { Link } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 
-export const HomePageFooter = () => {
+interface HomePageFooterProps {
+  primaryToolId: string;
+  onOpenPalette: () => void;
+}
+
+export const HomePageFooter = ({ primaryToolId, onOpenPalette }: HomePageFooterProps) => {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
         <div className="flex items-center gap-3">
           <BrandLogo className="h-7 w-auto max-w-[150px]" />
           <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
           <p className="hidden text-xs text-slate-500 sm:inline-block dark:text-zinc-500">
-            All calculations run locally in your browser.
+            All ISO 8583, EMV, and cryptographic operations execute locally in your browser.
           </p>
         </div>
 
         <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-zinc-500">
+          <Link
+            to={`/app/${primaryToolId}`}
+            className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
+          >
+            Workspace
+          </Link>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
+          >
+            Quick Jump (Ctrl K)
+          </button>
+          <span aria-hidden="true">·</span>
           <a
             href="https://github.com/mahabub-bd/paymentstools"
             target="_blank"

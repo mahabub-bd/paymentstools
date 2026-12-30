@@ -16,8 +16,9 @@ const HomePage = () => {
   const [activeCategory, setActiveCategory] = useState<HomeCategoryFilter>('all');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const toolsSectionRef = useRef<HTMLElement>(null);
 
-  const { favorites, recentTools, toggleFavorite, recordRecent } = useToolPreferences();
+  const { favorites, recentTools, toggleFavorite, recordRecent, clearRecent } = useToolPreferences();
 
   // Global keyboard shortcuts: Ctrl+K / Cmd+K for Command Palette, '/' for inline search
   useEffect(() => {
@@ -48,6 +49,12 @@ const HomePage = () => {
     navigate(`/app/${toolId}`);
   };
 
+  const handleJumpCategory = (category: HomeCategoryFilter) => {
+    setActiveCategory(category);
+    setSearchQuery('');
+    toolsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const primaryToolId = recentTools[0] || favorites[0] || 'bitmap';
 
   return (
@@ -55,6 +62,8 @@ const HomePage = () => {
       <HomePageHeader
         totalTools={menuItems.length}
         primaryToolId={primaryToolId}
+        activeCategory={activeCategory}
+        onSelectCategory={handleJumpCategory}
         onOpenPalette={() => setPaletteOpen(true)}
       />
 
@@ -70,7 +79,10 @@ const HomePage = () => {
           onOpenTool={handleOpenTool}
         />
 
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
+        <section
+          ref={toolsSectionRef}
+          className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10 py-8 scroll-mt-14"
+        >
           <HomePageTools
             menuItems={menuItems}
             searchQuery={searchQuery}
@@ -78,14 +90,19 @@ const HomePage = () => {
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
             favorites={favorites}
+            recentTools={recentTools}
             onToggleFavorite={toggleFavorite}
+            onClearRecent={clearRecent}
             onOpenTool={handleOpenTool}
             searchInputRef={searchInputRef}
           />
         </section>
       </main>
 
-      <HomePageFooter />
+      <HomePageFooter
+        primaryToolId={primaryToolId}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
 
       <CommandPalette
         isOpen={paletteOpen}

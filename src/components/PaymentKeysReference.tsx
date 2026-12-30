@@ -526,9 +526,9 @@ const TEST_KEYS = [
   {
     issuer: 'VISA',
     cardName: 'ADVT Test',
-    authKey: '2315208C9110AD402315208C9110AD40',
-    macKey: '2315208C9110AD402315208C9110AD40',
-    dataKey: '2315208C9110AD402315208C9110AD40'
+    authKey: '15EA4CA20131C2FD15EA4CA20131C2FD',
+    macKey: '15EA4CA20131C2FD15EA4CA20131C2FD',
+    dataKey: '15EA4CA20131C2FD15EA4CA20131C2FD'
   }
 ];
 
@@ -825,8 +825,8 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
         <button
           onClick={() => setSelectedView('hierarchy')}
           className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${selectedView === 'hierarchy'
-              ? 'bg-blue-600 text-white'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+            ? 'bg-blue-600 text-white'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
             }`}
         >
           Key Hierarchy
@@ -834,8 +834,8 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
         <button
           onClick={() => setSelectedView('testkeys')}
           className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${selectedView === 'testkeys'
-              ? 'bg-blue-600 text-white'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+            ? 'bg-blue-600 text-white'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
             }`}
         >
           EMV Test Keys
@@ -843,8 +843,8 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
         <button
           onClick={() => setSelectedView('examples')}
           className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${selectedView === 'examples'
-              ? 'bg-blue-600 text-white'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+            ? 'bg-blue-600 text-white'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
             }`}
         >
           Usage Examples
@@ -852,8 +852,8 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
         <button
           onClick={() => setSelectedView('kcv')}
           className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${selectedView === 'kcv'
-              ? 'bg-blue-600 text-white'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+            ? 'bg-blue-600 text-white'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
             }`}
         >
           KCV Calculator

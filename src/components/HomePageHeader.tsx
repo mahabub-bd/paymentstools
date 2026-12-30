@@ -1,56 +1,89 @@
 import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { TOOL_CATEGORIES } from '../data';
 import { BrandLogo } from './BrandLogo';
+import type { HomeCategoryFilter } from './HomePage';
 
 interface HomePageHeaderProps {
   totalTools: number;
   primaryToolId: string;
+  activeCategory: HomeCategoryFilter;
+  onSelectCategory: (category: HomeCategoryFilter) => void;
   onOpenPalette: () => void;
 }
 
 export const HomePageHeader = ({
   totalTools,
   primaryToolId,
+  activeCategory,
+  onSelectCategory,
   onOpenPalette,
 }: HomePageHeaderProps) => {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/95">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-zinc-800/90 dark:bg-zinc-950/95">
+      <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-10">
+        {/* Left: Brand & Tool Count */}
         <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="flex items-center shrink-0">
-            <BrandLogo className="h-8 w-auto max-w-[165px]" />
+            <BrandLogo className="h-8 w-auto max-w-[168px]" />
           </Link>
           <span className="hidden h-4 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
-          <span className="hidden font-mono text-[11px] text-slate-500 sm:inline-block dark:text-zinc-500">
-            {totalTools} utilities
+          <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 sm:inline-block dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            {totalTools} tools
           </span>
         </div>
 
-        {/* Actions */}
+        {/* Center: Quick Category Navigation (xl+) */}
+        <nav className="hidden xl:flex items-center gap-1" aria-label="Tool categories">
+          <button
+            type="button"
+            onClick={() => onSelectCategory('all')}
+            className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              activeCategory === 'all'
+                ? 'bg-slate-100 text-slate-950 dark:bg-zinc-900 dark:text-white'
+                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-100'
+            }`}
+          >
+            All
+          </button>
+          {Object.entries(TOOL_CATEGORIES).map(([catId, cat]) => (
+            <button
+              key={catId}
+              type="button"
+              onClick={() => onSelectCategory(catId as keyof typeof TOOL_CATEGORIES)}
+              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                activeCategory === catId
+                  ? 'bg-slate-100 text-slate-950 dark:bg-zinc-900 dark:text-white'
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-100'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </nav>
+
+        {/* Right: Actions */}
         <div className="flex items-center gap-2">
-          {/* Quick Command Palette Trigger */}
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
-            title="Quick search (Ctrl+K)"
+            className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-950 dark:hover:text-zinc-100"
+            title="Quick jump (Ctrl+K)"
           >
             <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <span className="hidden sm:inline">Quick jump...</span>
+            <span className="hidden md:inline">Quick jump...</span>
             <kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 font-mono text-[10px] text-slate-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">
               Ctrl K
             </kbd>
           </button>
 
-          {/* Open Workspace */}
           <Link
             to={`/app/${primaryToolId}`}
-            className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-medium text-white transition-colors hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
           >
             Workspace
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,7 +91,6 @@ export const HomePageHeader = ({
             </svg>
           </Link>
 
-          {/* GitHub */}
           <a
             href="https://github.com/mahabub-bd/paymentstools"
             target="_blank"
@@ -72,7 +104,6 @@ export const HomePageHeader = ({
             </svg>
           </a>
 
-          {/* Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
