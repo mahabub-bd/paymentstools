@@ -1,26 +1,31 @@
 import { Link } from 'react-router-dom';
+import { APP_VERSION } from './AboutModal';
 import { BrandLogo } from './BrandLogo';
 
 interface HomePageFooterProps {
   primaryToolId: string;
   onOpenPalette: () => void;
+  onOpenAbout: () => void;
 }
 
-export const HomePageFooter = ({ primaryToolId, onOpenPalette }: HomePageFooterProps) => {
+export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: HomePageFooterProps) => {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
-        <div className="flex items-center gap-3">
-          <BrandLogo className="h-7 w-auto max-w-[150px]" />
+      <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+          <BrandLogo className="h-7 w-auto max-w-37.5" />
+          <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+            v{APP_VERSION}
+          </span>
           <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
-          <p className="hidden text-xs text-slate-500 sm:inline-block dark:text-zinc-500">
+          <p className="hidden text-xs font-medium text-slate-600 sm:inline-block dark:text-zinc-300">
             All ISO 8583, EMV, and cryptographic operations execute locally in your browser.
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-zinc-500">
+        <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-600 dark:text-zinc-300">
           <Link
             to={`/app/${primaryToolId}`}
             className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
@@ -33,7 +38,15 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette }: HomePageFooterP
             onClick={onOpenPalette}
             className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
           >
-            Quick Jump (Ctrl K)
+            Quick Jump
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={onOpenAbout}
+            className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
+          >
+            About
           </button>
           <span aria-hidden="true">·</span>
           <a

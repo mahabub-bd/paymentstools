@@ -1,9 +1,18 @@
 import React from 'react';
 import {
+  BatchGeneratorScreen,
+  De55InspectorScreen,
+  EnhancedDukptScreen,
+  EnhancedEmvQrScreen,
+  EnhancedPinBlockScreen,
+  EnhancedTr31Screen,
+  IsoComparatorScreen,
+  PanBinInspectorScreen,
+  SavedProfilesScreen,
+} from './tools/AdvancedNewTools';
+import {
   DesAesScreen,
-  DukptScreen,
   KeyCeremonyScreen,
-  Tr31Screen,
 } from './tools/CryptoHsmTools';
 import {
   AipScreen,
@@ -13,7 +22,6 @@ import {
   CvrScreen,
   EmvCryptogramScreen,
   EmvExtendedScreen,
-  EmvQrScreen,
   EmvRidScreen,
   EmvTagsRefScreen,
   EmvTlvBuilderScreen,
@@ -39,7 +47,6 @@ import {
 import {
   CvvCalcScreen,
   Ibm3624Screen,
-  PinBlockScreen,
   PinFromBlockScreen,
   VisaPvvScreen,
 } from './tools/PinTools';
@@ -59,9 +66,10 @@ import {
 } from './tools/UtilityTools';
 
 export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
-  // ISO 8583 (10)
+  // ISO 8583 (11)
   bitmap: IsoBitmapScreen,
   parser: IsoParserScreen,
+  isocomparator: IsoComparatorScreen,
   isobuilder: IsoBuilderScreen,
   mtireference: MtiReferenceScreen,
   isoresponse: IsoResponseScreen,
@@ -71,7 +79,8 @@ export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
   maccalculator: IsoMacScreen,
   thaleshsm: ThalesHsmScreen,
 
-  // EMV (17)
+  // EMV (18)
+  de55inspector: De55InspectorScreen,
   tlv: EmvTlvParserScreen,
   apduparser: ApduParserScreen,
   tlvbuilder: EmvTlvBuilderScreen,
@@ -88,16 +97,16 @@ export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
   terminalcaps: TerminalCapsScreen,
   tsi: TsiScreen,
   emvdecoders: EmvExtendedScreen,
-  emvqr: EmvQrScreen,
+  emvqr: EnhancedEmvQrScreen,
 
   // Crypto & HSM (4)
   keyceremony: KeyCeremonyScreen,
   desaes: DesAesScreen,
-  dukpt: DukptScreen,
-  tr31: Tr31Screen,
+  dukpt: EnhancedDukptScreen,
+  tr31: EnhancedTr31Screen,
 
   // PIN Tools (5)
-  pinblock: PinBlockScreen,
+  pinblock: EnhancedPinBlockScreen,
   pinfromblock: PinFromBlockScreen,
   visapvv: VisaPvvScreen,
   ibm3624: Ibm3624Screen,
@@ -112,8 +121,11 @@ export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
   emvtestkeys: EmvTestKeysScreen,
   knowledgebase: KnowledgeBaseScreen,
 
-  // Utilities (3)
+  // Utilities (6)
+  panbin: PanBinInspectorScreen,
   trackgen: TrackGeneratorScreen,
   cardgen: CardGeneratorScreen,
+  batchgen: BatchGeneratorScreen,
+  profiles: SavedProfilesScreen,
   converter: ConverterScreen,
 };

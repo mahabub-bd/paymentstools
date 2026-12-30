@@ -1,333 +1,262 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import CryptoJS from 'crypto-js';
-import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { defaultValues, pinBlockSchema } from '../utils/validation';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  decodeIsoPinBlock,
+  encodeIsoPinBlock,
+  type IsoPinBlockDecodeResult,
+  type IsoPinBlockEncodeResult,
+  type IsoPinBlockFormat,
+} from '../utils/advancedPaymentCrypto';
+import { consumeWebHandoff } from '../utils/toolChaining';
 
-type PinBlockResult = {
-  pan: string;
-  pin: string;
-  pinLength: number;
-  panIntercepted: string;
-  panBlock: string;
-  pinBlock: string;
-  xorResult: string;
-  encryptedPinBlock: string;
-  pik: string;
+const FORMAT_INFO: Record<IsoPinBlockFormat, { title: string; badge: string; desc: string }> = {
+  '0': { title: 'Format 0 (ISO-0)', badge: '3DES · 8B', desc: 'PIN XOR PAN (F-padded). Classic banking standard.' },
+  '1': { title: 'Format 1 (ISO-1)', badge: '3DES · 8B', desc: 'Random fill, no PAN required (for non-PAN transactions).' },
+  '3': { title: 'Format 3 (ISO-3)', badge: '3DES · 8B', desc: 'Random A–F fill XOR PAN (enhanced 3DES security).' },
+  '4': { title: 'Format 4 (ISO-4)', badge: 'AES · 16B', desc: 'Modern PCI PIN v3 / Visa / Mastercard AES-128 two-round block.' },
 };
 
-const PinBlockCalculator = ({ className = '' }) => {
-  const [result, setResult] = useState<PinBlockResult | null>(null);
-  const [showDetails, setShowDetails] = useState(false);
+const PinBlockCalculator = ({ className = '' }: { className?: string }) => {
+  const [mode, setMode] = useState<'encode' | 'decode'>('encode');
+  const [format, setFormat] = useState<IsoPinBlockFormat>('4');
+  const [pan, setPan] = useState('4532015112830366');
+  const [pin, setPin] = useState('1234');
+  const [keyHex, setKeyHex] = useState('0123456789ABCDEFFEDCBA9876543210');
+  const [cipherInput, setCipherInput] = useState('');
+  const [encodeResult, setEncodeResult] = useState<IsoPinBlockEncodeResult | null>(null);
+  const [decodeResult, setDecodeResult] = useState<IsoPinBlockDecodeResult | null>(null);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-  } = useForm({
-    resolver: zodResolver(pinBlockSchema),
-    defaultValues,
-    mode: 'onSubmit',
-  });
-
-  // 3DES Encryption
-  const encrypt3DES = (dataHex, keyHex) => {
-    try {
-      // Convert hex to WordArray
-      const data = CryptoJS.enc.Hex.parse(dataHex);
-      const key = CryptoJS.enc.Hex.parse(keyHex);
-
-      // Encrypt using Triple DES (ECB mode, no padding)
-      const encrypted = CryptoJS.TripleDES.encrypt(data, key, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      });
-
-      return encrypted.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase();
-    } catch (err) {
-      throw new Error('3DES encryption failed: ' + err.message);
-    }
-  };
-
-  // Format 0 PIN Block calculation following the exact process
-  const calculatePinBlock = useCallback((data) => {
-    try {
-      setResult(null);
-      setShowDetails(false);
-
-      // Clean inputs (Zod validation already passed)
-      const cleanPan = data.pan.replace(/\s/g, '');
-      const cleanPin = data.pin;
-      const cleanPik = data.pik;
-
-      // Step 1: Get PAN intercepted (rightmost 12 digits excluding check digit)
-      // PAN: 6244146000000137 -> intercepted: 414600000013
-      const panIntercepted = cleanPan.slice(-13, -1); // Last 13 digits, remove check digit
-
-      // Step 2: PAN data block = 0000 + PAN intercepted
-      const panBlock = '0000' + panIntercepted;
-
-      // Step 3: PIN data block = 0 + PIN length + PIN + F padding
-      const pinLength = cleanPin.length.toString().padStart(2, '0');
-      const pinData = pinLength + cleanPin;
-      const pinPadding = 'F'.repeat(16 - pinData.length);
-      const pinBlock = pinData + pinPadding;
-
-      // Step 4: XOR PIN block with PAN block
-      let xorResult = '';
-      for (let i = 0; i < 16; i++) {
-        const pinNibble = parseInt(pinBlock[i], 16);
-        const panNibble = parseInt(panBlock[i], 16);
-        xorResult += (pinNibble ^ panNibble).toString(16).toUpperCase().padStart(1, '0');
-      }
-
-      // Step 5: 3DES Encryption
-      const encryptedPinBlock = encrypt3DES(xorResult, cleanPik);
-
-      setResult({
-        pan: cleanPan,
-        pin: '•'.repeat(cleanPin.length),
-        pinLength: cleanPin.length,
-        panIntercepted,
-        panBlock,
-        pinBlock,
-        xorResult,
-        encryptedPinBlock,
-        pik: cleanPik,
-      });
-    } catch (err) {
-      // Zod handles validation errors before this point
-      // This catches only encryption errors
-      setResult(null);
+  useEffect(() => {
+    const handoff = consumeWebHandoff();
+    if (handoff) {
+      if (handoff.pan) setPan(handoff.pan);
+      if (handoff.pin) setPin(handoff.pin);
+      if (handoff.keyHex) setKeyHex(handoff.keyHex);
     }
   }, []);
 
-  const handleLoadExample = useCallback(() => {
-    reset(defaultValues);
-    setResult(null);
-    setShowDetails(false);
-  }, [reset]);
+  const handleCalculate = useCallback(() => {
+    setError('');
+    try {
+      if (mode === 'encode') {
+        const res = encodeIsoPinBlock({ format, pin, pan, keyHex });
+        setEncodeResult(res);
+        setCipherInput(res.encryptedBlock);
+        setDecodeResult(null);
+      } else {
+        const res = decodeIsoPinBlock({ format, encryptedBlockHex: cipherInput, pan, keyHex });
+        setDecodeResult(res);
+        setEncodeResult(null);
+      }
+    } catch (e) {
+      setError((e as Error).message);
+      setEncodeResult(null);
+      setDecodeResult(null);
+    }
+  }, [mode, format, pin, pan, keyHex, cipherInput]);
 
-  const handleClear = useCallback(() => {
-    reset({ pan: '', pin: '', pik: '' });
-    setResult(null);
-    setShowDetails(false);
-  }, [reset]);
-
-  const formatPanDisplay = (pan: string) => {
-    return pan.replace(/(.{4})/g, '$1 ').trim();
-  };
-
-  const formatHex = (hex) => {
-    return hex.replace(/(.{2})/g, '0x$1 ').trim();
+  const handleCopy = (val: string) => {
+    navigator.clipboard.writeText(val);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1400);
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
-          PIN Block Calculator
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400 text-sm">
-          Calculate ISO 9564 Format 0 PIN Block with 3DES encryption
-        </p>
-      </div>
-
-      {/* Error Display */}
-      {(errors.pan || errors.pin || errors.pik) && (
-        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-          <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
-            {errors.pan?.message || errors.pin?.message || errors.pik?.message}
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 ${className}`}>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+            ISO 9564-1 PIN Block Calculator (Formats 0, 1, 3 &amp; Format 4 AES)
+          </h2>
+          <p className="text-xs font-medium text-slate-600 dark:text-zinc-400 mt-1">
+            Generate and decrypt ISO 9564-1 PIN blocks with 3DES (Formats 0/1/3) and modern AES-128/192/256 (Format 4).
           </p>
         </div>
+
+        <div className="inline-flex rounded-full border border-slate-200 dark:border-zinc-800 p-0.5 bg-slate-50 dark:bg-zinc-900">
+          {(['encode', 'decode'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => {
+                setMode(m);
+                setError('');
+              }}
+              className={`px-3.5 py-1 text-xs font-bold rounded-full transition-colors ${
+                mode === m
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {m === 'encode' ? 'Encrypt PIN Block' : 'Decrypt / Verify'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Format Selector Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5">
+        {(['0', '1', '3', '4'] as IsoPinBlockFormat[]).map((f) => {
+          const active = format === f;
+          const info = FORMAT_INFO[f];
+          return (
+            <button
+              key={f}
+              type="button"
+              onClick={() => {
+                setFormat(f);
+                setEncodeResult(null);
+                setDecodeResult(null);
+                setError('');
+              }}
+              className={`text-left rounded-xl border p-3 transition-all ${
+                active
+                  ? 'border-blue-500 bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/35'
+                  : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 dark:border-zinc-800 dark:bg-zinc-900/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-xs font-bold text-slate-950 dark:text-white">{info.title}</span>
+                <span className="rounded-full bg-white dark:bg-zinc-800 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-blue-700 dark:text-blue-300">
+                  {info.badge}
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] font-medium text-slate-600 dark:text-zinc-400 line-clamp-2">
+                {info.desc}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        {mode === 'encode' ? (
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+              PIN (4–12 digits)
+            </label>
+            <input
+              type="text"
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 12))}
+              placeholder="1234"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-sm bg-slate-50 dark:bg-zinc-900 text-slate-950 dark:text-white"
+            />
+          </div>
+        ) : (
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+              Encrypted PIN Block ({format === '4' ? '32 hex chars / 16B AES' : '16 hex chars / 8B 3DES'})
+            </label>
+            <input
+              type="text"
+              value={cipherInput}
+              onChange={(e) => setCipherInput(e.target.value.toUpperCase())}
+              placeholder={format === '4' ? '32 hex characters...' : '16 hex characters...'}
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-slate-50 dark:bg-zinc-900 text-slate-950 dark:text-white"
+            />
+          </div>
+        )}
+
+        {format !== '1' && (
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+              PAN (12–19 digits)
+            </label>
+            <input
+              type="text"
+              value={pan}
+              onChange={(e) => setPan(e.target.value)}
+              placeholder="4532015112830366"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-sm bg-slate-50 dark:bg-zinc-900 text-slate-950 dark:text-white"
+            />
+          </div>
+        )}
+
+        <div className={format === '1' ? 'md:col-span-1' : 'md:col-span-2'}>
+          <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+            {format === '4'
+              ? 'AES PIN Encryption Key — PEK / ZPK (32, 48, or 64 hex chars)'
+              : '3DES PIN Encryption Key — PEK / ZPK (16, 32, or 48 hex chars)'}
+          </label>
+          <input
+            type="text"
+            value={keyHex}
+            onChange={(e) => setKeyHex(e.target.value.toUpperCase())}
+            placeholder="0123456789ABCDEFFEDCBA9876543210"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-slate-50 dark:bg-zinc-900 text-slate-950 dark:text-white"
+          />
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleCalculate}
+        className="mb-5 px-5 py-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 text-white text-xs font-bold shadow-xs hover:opacity-95"
+      >
+        {mode === 'encode' ? `Calculate Format ${format} PIN Block` : `Decrypt Format ${format} PIN Block`}
+      </button>
+
+      {error && (
+        <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
+          {error}
+        </div>
       )}
 
-      {/* Input Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Left Column - Inputs */}
+      {encodeResult && (
         <div className="space-y-4">
-          {/* PAN Input */}
-          <div>
-            <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
-              PAN (Card Number)
-            </label>
-            <input
-              {...register('pan')}
-              type="text"
-              placeholder="6244 1460 0000 0137"
-              maxLength={19}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 ${errors.pan ? 'border-red-300 dark:border-red-700' : 'border-slate-300 dark:border-zinc-700'}`}
-            />
-            {errors.pan && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.pan.message}</p>
-            )}
-          </div>
-
-          {/* PIN Input */}
-          <div>
-            <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
-              PIN
-            </label>
-            <input
-              {...register('pin')}
-              type="password"
-              placeholder="••••••"
-              maxLength={12}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 ${errors.pin ? 'border-red-300 dark:border-red-700' : 'border-slate-300 dark:border-zinc-700'}`}
-            />
-            {errors.pin && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.pin.message}</p>
-            )}
-          </div>
-
-          {/* PIK Input */}
-          <div>
-            <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
-              PIK (32 hex characters)
-            </label>
-            <input
-              {...register('pik')}
-              type="text"
-              placeholder="34730298 5D6D80F1 466DBA08 916DB3D6"
-              maxLength={35}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 ${errors.pik ? 'border-red-300 dark:border-red-700' : 'border-slate-300 dark:border-zinc-700'}`}
-            />
-            {errors.pik && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.pik.message}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column - Result */}
-        <div className="space-y-4">
-          {result ? (
-            <>
-              {/* Encrypted PIN Block - Main Result */}
-              <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-2 border-blue-300 dark:border-blue-700 rounded-lg">
-                <label className="block text-blue-700 dark:text-blue-300 text-sm font-medium mb-2">
-                  Encrypted PIN Block (3DES)
-                </label>
-                <div className="font-mono text-2xl font-bold text-blue-600 dark:text-blue-400 break-all tracking-wider">
-                  {result.encryptedPinBlock}
-                </div>
-              </div>
-
-              {/* XOR Result */}
-              <div className="p-4 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
-                <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
-                  XOR Result (Clear PIN Block)
-                </label>
-                <div className="font-mono text-lg text-slate-600 dark:text-slate-400 break-all tracking-wider">
-                  {result.xorResult}
-                </div>
-              </div>
-
-              {/* Toggle Details */}
+          <div className="rounded-xl border border-emerald-200 bg-slate-950 p-4 text-white">
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                Encrypted Format {encodeResult.format} PIN Block ({encodeResult.algorithm}) · Key KCV {encodeResult.keyKcv}
+              </span>
               <button
-                onClick={() => setShowDetails(!showDetails)}
-                className="w-full px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-zinc-800 rounded-lg hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors"
+                type="button"
+                onClick={() => handleCopy(encodeResult.encryptedBlock)}
+                className="rounded-full bg-emerald-900/70 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-800"
               >
-                {showDetails ? '▼ Hide' : '▶ Show'} Calculation Details
+                {copied ? 'Copied ✓' : 'Copy'}
               </button>
-            </>
-          ) : (
-            <div className="flex items-center justify-center h-full min-h-[250px] border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
-              <div className="text-center text-slate-400 dark:text-zinc-500">
-                <svg className="mx-auto h-12 w-12 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <p className="text-sm">Enter values and click Calculate</p>
-              </div>
             </div>
-          )}
-        </div>
-      </div>
-
-      {/* Calculation Details */}
-      {result && showDetails && (
-        <div className="mb-6 p-4 bg-slate-900 dark:bg-black border border-slate-700 dark:border-zinc-800 rounded-lg">
-          <h3 className="text-sm font-bold text-slate-300 dark:text-slate-200 mb-4">Calculation Process:</h3>
-
-          <div className="space-y-4 text-xs">
-            {/* Step 1: PAN */}
-            <div>
-              <p className="text-cyan-400 font-semibold mb-1">Step 1: PAN Analysis</p>
-              <div className="font-mono text-slate-400 space-y-1">
-                <div>PAN: <span className="text-white">{formatPanDisplay(result.pan)}</span></div>
-                <div>PAN Intercepted (12 digits): <span className="text-green-400">{result.panIntercepted}</span></div>
-              </div>
+            <div className="font-mono text-base sm:text-lg font-bold tracking-wider text-emerald-300 break-all">
+              {encodeResult.encryptedBlock}
             </div>
+          </div>
 
-            {/* Step 2: PAN Block */}
-            <div>
-              <p className="text-cyan-400 font-semibold mb-1">Step 2: PAN Data Block</p>
-              <div className="font-mono text-slate-400">
-                <div>PAN Block = 0000 + PAN Intercepted</div>
-                <div className="text-green-400 mt-1">{formatHex(result.panBlock)}</div>
-              </div>
-            </div>
-
-            {/* Step 3: PIN Block */}
-            <div>
-              <p className="text-cyan-400 font-semibold mb-1">Step 3: PIN Data Block</p>
-              <div className="font-mono text-slate-400 space-y-1">
-                <div>PIN Length: <span className="text-yellow-400">{result.pinLength} digits</span></div>
-                <div>PIN Block Format: 0 + Length + PIN + F padding</div>
-                <div className="text-green-400 mt-1">{formatHex(result.pinBlock)}</div>
-              </div>
-            </div>
-
-            {/* Step 4: XOR */}
-            <div>
-              <p className="text-cyan-400 font-semibold mb-1">Step 4: XOR Operation</p>
-              <div className="font-mono text-slate-400">
-                <div className="text-green-400">{formatHex(result.pinBlock)}</div>
-                <div className="text-pink-400 font-bold my-1">XOR</div>
-                <div className="text-green-400">{formatHex(result.panBlock)}</div>
-                <div className="text-slate-500 my-1">══════════════════════════</div>
-                <div className="text-green-500 font-bold text-sm">{formatHex(result.xorResult)}</div>
-              </div>
-            </div>
-
-            {/* Step 5: 3DES */}
-            <div>
-              <p className="text-cyan-400 font-semibold mb-1">Step 5: 3DES Encryption (ECB, No Padding)</p>
-              <div className="font-mono text-slate-400 space-y-1">
-                <div>PIK: <span className="text-yellow-400 break-all">{result.pik}</span></div>
-                <div>DATA: <span className="text-white">{result.xorResult}</span></div>
-                <div className="text-green-500 font-bold mt-1">Result: {result.encryptedPinBlock}</div>
-              </div>
+          <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 p-4">
+            <div className="text-xs font-bold text-slate-800 dark:text-zinc-200 mb-2">Step-by-Step Derivation</div>
+            <div className="space-y-1.5 font-mono text-[11px] text-slate-700 dark:text-zinc-300 break-all">
+              {encodeResult.steps.map((s, idx) => (
+                <div key={idx}>{s}</div>
+              ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* Action Buttons */}
-      <div className="flex gap-3">
-        <button
-          onClick={handleSubmit(calculatePinBlock)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-        >
-          Calculate
-        </button>
-        <button
-          onClick={handleLoadExample}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-        >
-          Load Example
-        </button>
-        <button
-          onClick={handleClear}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-        >
-          Clear
-        </button>
-      </div>
+      {decodeResult && (
+        <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 p-4 space-y-2 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-slate-800 dark:text-zinc-200">Decrypted Format {decodeResult.format} Result</span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                decodeResult.valid
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                  : 'bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300'
+              }`}
+            >
+              {decodeResult.valid ? 'VALID PIN BLOCK' : 'INVALID FORMAT / KEY'}
+            </span>
+          </div>
+          <div className="font-mono text-lg font-bold text-blue-700 dark:text-blue-300">
+            Extracted PIN: {decodeResult.valid ? decodeResult.pin : '—'}
+          </div>
+          <div className="font-mono text-[11px] text-slate-600 dark:text-zinc-400">
+            Clear PIN Field: {decodeResult.clearPinField}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

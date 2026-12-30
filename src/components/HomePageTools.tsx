@@ -2,6 +2,7 @@ import { useMemo, useState, type RefObject } from 'react';
 import type { MenuItem } from '../data';
 import { TOOL_CATEGORIES } from '../data';
 import type { HomeCategoryFilter } from './HomePage';
+import { CATEGORY_ICON_BADGE, CATEGORY_ICON_COLOR, ToolIcon } from './ToolIcon';
 
 interface HomePageToolsProps {
   menuItems: MenuItem[];
@@ -23,16 +24,34 @@ const CATEGORY_DOT: Record<string, string> = {
   cyan: 'bg-cyan-500',
   purple: 'bg-violet-500',
   amber: 'bg-amber-500',
-  slate: 'bg-slate-500',
+  slate: 'bg-rose-500',
 };
 
-const CATEGORY_HOVER_BORDER: Record<string, string> = {
-  blue: 'hover:border-blue-500/70 dark:hover:border-blue-500/60',
-  green: 'hover:border-emerald-500/70 dark:hover:border-emerald-500/60',
-  cyan: 'hover:border-cyan-500/70 dark:hover:border-cyan-500/60',
-  purple: 'hover:border-violet-500/70 dark:hover:border-violet-500/60',
-  amber: 'hover:border-amber-500/70 dark:hover:border-amber-500/60',
-  slate: 'hover:border-slate-500/70 dark:hover:border-zinc-500',
+const CATEGORY_CARD_SURFACE: Record<string, string> = {
+  blue: 'bg-blue-50/50 border-blue-200/75 hover:border-blue-300 hover:bg-blue-50/80 dark:bg-blue-950/20 dark:border-blue-900/50 dark:hover:border-blue-700/70 dark:hover:bg-blue-950/35',
+  green: 'bg-emerald-50/50 border-emerald-200/75 hover:border-emerald-300 hover:bg-emerald-50/80 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:hover:border-emerald-700/70 dark:hover:bg-emerald-950/35',
+  cyan: 'bg-cyan-50/50 border-cyan-200/75 hover:border-cyan-300 hover:bg-cyan-50/80 dark:bg-cyan-950/20 dark:border-cyan-900/50 dark:hover:border-cyan-700/70 dark:hover:bg-cyan-950/35',
+  purple: 'bg-violet-50/50 border-violet-200/75 hover:border-violet-300 hover:bg-violet-50/80 dark:bg-violet-950/20 dark:border-violet-900/50 dark:hover:border-violet-700/70 dark:hover:bg-violet-950/35',
+  amber: 'bg-amber-50/50 border-amber-200/75 hover:border-amber-300 hover:bg-amber-50/80 dark:bg-amber-950/20 dark:border-amber-900/50 dark:hover:border-amber-700/70 dark:hover:bg-amber-950/35',
+  slate: 'bg-rose-50/50 border-rose-200/75 hover:border-rose-300 hover:bg-rose-50/80 dark:bg-rose-950/20 dark:border-rose-900/50 dark:hover:border-rose-700/70 dark:hover:bg-rose-950/35',
+};
+
+const CATEGORY_GLOW: Record<string, string> = {
+  blue: 'bg-blue-400/15 dark:bg-blue-400/15',
+  green: 'bg-emerald-400/15 dark:bg-emerald-400/15',
+  cyan: 'bg-cyan-400/15 dark:bg-cyan-400/15',
+  purple: 'bg-violet-400/15 dark:bg-violet-400/15',
+  amber: 'bg-amber-400/15 dark:bg-amber-400/15',
+  slate: 'bg-rose-400/15 dark:bg-rose-400/15',
+};
+
+const CATEGORY_PILL: Record<string, string> = {
+  blue: 'bg-blue-100/80 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+  green: 'bg-emerald-100/80 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+  cyan: 'bg-cyan-100/80 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
+  purple: 'bg-violet-100/80 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
+  amber: 'bg-amber-100/80 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  slate: 'bg-rose-100/80 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
 };
 
 export const HomePageTools = ({
@@ -114,8 +133,10 @@ export const HomePageTools = ({
   const renderCard = (item: MenuItem) => {
     const isPinned = favorites.includes(item.id);
     const cat = TOOL_CATEGORIES[item.category];
-    const dotClass = CATEGORY_DOT[cat.color] || CATEGORY_DOT.slate;
-    const hoverBorder = CATEGORY_HOVER_BORDER[cat.color] || CATEGORY_HOVER_BORDER.slate;
+    const iconBadgeClass = CATEGORY_ICON_BADGE[cat.color] || CATEGORY_ICON_BADGE.slate;
+    const cardSurface = CATEGORY_CARD_SURFACE[cat.color] || CATEGORY_CARD_SURFACE.slate;
+    const glowClass = CATEGORY_GLOW[cat.color] || CATEGORY_GLOW.slate;
+    const pillClass = CATEGORY_PILL[cat.color] || CATEGORY_PILL.slate;
 
     if (density === 'compact') {
       return (
@@ -130,13 +151,14 @@ export const HomePageTools = ({
               onOpenTool(item.id);
             }
           }}
-          className={`group flex cursor-pointer items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 transition-all hover:bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900/60 dark:focus:ring-zinc-400/20 ${hoverBorder}`}
+          className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${cardSurface}`}
           title={item.description}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} />
-            <span className="shrink-0 text-sm leading-none">{item.icon}</span>
-            <span className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${iconBadgeClass}`}>
+              <ToolIcon toolId={item.id} category={item.category} className="h-3.5 w-3.5" />
+            </span>
+            <span className="truncate text-xs font-bold text-slate-950 dark:text-white">
               {item.label}
             </span>
           </div>
@@ -151,7 +173,7 @@ export const HomePageTools = ({
               className={`rounded p-0.5 transition-colors ${
                 isPinned
                   ? 'text-amber-500 opacity-100'
-                  : 'text-slate-300 opacity-0 hover:text-slate-600 group-hover:opacity-100 focus:opacity-100 dark:text-zinc-600 dark:hover:text-zinc-300'
+                  : 'text-slate-400 opacity-0 hover:text-slate-700 group-hover:opacity-100 focus:opacity-100 dark:text-zinc-500 dark:hover:text-zinc-200'
               }`}
               title={isPinned ? 'Unpin tool' : 'Pin tool'}
               aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
@@ -161,7 +183,7 @@ export const HomePageTools = ({
               </svg>
             </button>
             {item.shortcut && (
-              <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-mono text-[10px] leading-none text-slate-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500">
+              <kbd className="rounded border border-slate-200/90 bg-white/80 px-1 py-0.5 font-mono text-[10px] font-semibold leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
                 {item.shortcut}
               </kbd>
             )}
@@ -182,22 +204,27 @@ export const HomePageTools = ({
             onOpenTool(item.id);
           }
         }}
-        className={`group relative flex cursor-pointer flex-col justify-between rounded-lg border border-slate-200 bg-white p-3.5 transition-all hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900/40 dark:focus:ring-zinc-400/20 ${hoverBorder}`}
+        className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:hover:shadow-black/30 ${cardSurface}`}
       >
-        <div>
+        {/* Subtle Ambient Corner Glow */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute -top-7 -right-7 h-20 w-20 rounded-full blur-xl transition-opacity duration-200 opacity-75 group-hover:opacity-100 ${glowClass}`}
+        />
+
+        <div className="relative">
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200/80 bg-slate-50 text-base leading-none dark:border-zinc-800 dark:bg-zinc-900">
-                {item.icon}
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-2xs transition-transform duration-150 group-hover:scale-105 ${iconBadgeClass}`}>
+                <ToolIcon toolId={item.id} category={item.category} className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                <h3 className="truncate text-[13.5px] font-bold tracking-tight text-slate-950 dark:text-white">
                   {item.label}
                 </h3>
-                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-zinc-500">
-                  <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} />
-                  <span className="truncate">{item.group || cat.label}</span>
-                </div>
+                <span className={`mt-0.5 inline-block max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-bold ${pillClass}`}>
+                  {item.group || cat.label}
+                </span>
               </div>
             </div>
 
@@ -208,10 +235,10 @@ export const HomePageTools = ({
                   e.stopPropagation();
                   onToggleFavorite(item.id);
                 }}
-                className={`rounded p-1 transition-colors ${
+                className={`rounded-md p-1 transition-colors ${
                   isPinned
                     ? 'text-amber-500 opacity-100'
-                    : 'text-slate-300 opacity-0 hover:text-slate-600 group-hover:opacity-100 focus:opacity-100 dark:text-zinc-600 dark:hover:text-zinc-300'
+                    : 'text-slate-400 opacity-0 hover:text-slate-700 group-hover:opacity-100 focus:opacity-100 dark:text-zinc-500 dark:hover:text-zinc-200'
                 }`}
                 title={isPinned ? 'Unpin tool' : 'Pin tool'}
                 aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
@@ -231,28 +258,26 @@ export const HomePageTools = ({
                 </svg>
               </button>
               {item.shortcut && (
-                <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500">
+                <kbd className="rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
                   {item.shortcut}
                 </kbd>
               )}
             </div>
           </div>
 
-          <p className="mt-2.5 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-zinc-400">
-            {item.description}
-          </p>
-        </div>
-
-        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-zinc-900">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 dark:text-zinc-600">
-            {cat.label}
-          </span>
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-slate-400 transition-colors group-hover:text-slate-900 dark:text-zinc-500 dark:group-hover:text-zinc-100">
-            Open
-            <svg className="h-3 w-3 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          <div className="mt-2.5 flex items-end justify-between gap-2">
+            <p className="line-clamp-2 flex-1 text-xs font-medium leading-[1.45] text-slate-600 dark:text-zinc-300">
+              {item.description}
+            </p>
+            <svg
+              className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-slate-900 dark:text-zinc-500 dark:group-hover:text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
             </svg>
-          </span>
+          </div>
         </div>
       </div>
     );
@@ -261,13 +286,13 @@ export const HomePageTools = ({
   return (
     <div>
       {/* Sticky Search & Filter Toolbar */}
-      <div className="sticky top-14 z-30 -mx-4 sm:-mx-6 lg:-mx-8 xl:-mx-10 mb-7 border-b border-slate-200 bg-white/95 px-4 sm:px-6 lg:px-8 xl:px-10 py-3.5 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/95">
+      <div className="sticky top-14 z-30 -mx-4 sm:-mx-6 lg:-mx-8 xl:-mx-10 mb-7 border-b border-slate-200/80 bg-white/85 px-4 sm:px-6 lg:px-8 xl:px-10 py-3.5 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/85">
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            {/* Search Input */}
+            {/* Pill Search Input */}
             <div className="relative w-full sm:max-w-md">
               <svg
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600 dark:text-cyan-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -284,38 +309,38 @@ export const HomePageTools = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search 46 utilities by name, ISO/EMV tag, or protocol..."
-                className="h-9 w-full rounded-md border border-slate-200 bg-slate-50 pl-9 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400 dark:focus:bg-zinc-950"
+                placeholder={`Search ${menuItems.length} utilities by name, ISO/EMV tag, or protocol...`}
+                className="h-9 w-full rounded-full border border-slate-200/90 bg-slate-50/90 pl-10 pr-14 text-sm font-medium text-slate-950 placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-cyan-500 dark:focus:bg-zinc-950"
               />
               {searchQuery ? (
                 <button
                   type="button"
                   onClick={() => onSearchChange('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-xs text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full px-2 py-0.5 text-xs font-semibold text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
                 >
                   Clear
                 </button>
               ) : (
-                <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-500">
+                <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">
                   /
                 </kbd>
               )}
             </div>
 
-            {/* Right Controls: Count + Density Toggle */}
+            {/* Right Controls: Count + Pill Density Toggle */}
             <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <span className="font-mono text-xs text-slate-500 dark:text-zinc-500">
+              <span className="font-mono text-xs font-semibold text-slate-600 dark:text-zinc-300">
                 {filteredItems.length} of {menuItems.length} tools
               </span>
 
-              <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="inline-flex rounded-full border border-slate-200/90 bg-slate-100/80 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
                 <button
                   type="button"
                   onClick={() => setDensity('comfortable')}
-                  className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
                     density === 'comfortable'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-zinc-800 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                      ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   }`}
                   title="Card view"
                 >
@@ -324,10 +349,10 @@ export const HomePageTools = ({
                 <button
                   type="button"
                   onClick={() => setDensity('compact')}
-                  className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
                     density === 'compact'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-zinc-800 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                      ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   }`}
                   title="Compact view"
                 >
@@ -342,29 +367,29 @@ export const HomePageTools = ({
             <button
               type="button"
               onClick={() => onCategoryChange('all')}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                 activeCategory === 'all'
-                  ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
+                  ? 'border-blue-600 bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-2xs dark:border-blue-500 dark:from-blue-500 dark:to-cyan-500'
+                  : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white'
               }`}
             >
               All
-              <span className="font-mono text-[10px] opacity-75">{menuItems.length}</span>
+              <span className="font-mono text-[10px] opacity-80">{menuItems.length}</span>
             </button>
 
             {favorites.length > 0 && (
               <button
                 type="button"
                 onClick={() => onCategoryChange('pinned')}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                   activeCategory === 'pinned'
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
+                    ? 'border-amber-500 bg-amber-500 text-white shadow-2xs'
+                    : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white'
                 }`}
               >
-                <span className="text-amber-500">★</span>
+                <span className={activeCategory === 'pinned' ? 'text-white' : 'text-amber-500'}>★</span>
                 Pinned
-                <span className="font-mono text-[10px] opacity-75">{favorites.length}</span>
+                <span className="font-mono text-[10px] opacity-80">{favorites.length}</span>
               </button>
             )}
 
@@ -377,15 +402,15 @@ export const HomePageTools = ({
                   key={catId}
                   type="button"
                   onClick={() => onCategoryChange(catId as keyof typeof TOOL_CATEGORIES)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                     isActive
-                      ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
+                      ? 'border-blue-600 bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-2xs dark:border-blue-500 dark:from-blue-500 dark:to-cyan-500'
+                      : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white'
                   }`}
                 >
-                  <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+                  <span className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-white' : dotClass}`} />
                   {category.label}
-                  <span className="font-mono text-[10px] opacity-75">{categoryCounts[catId] || 0}</span>
+                  <span className="font-mono text-[10px] opacity-80">{categoryCounts[catId] || 0}</span>
                 </button>
               );
             })}
@@ -452,18 +477,22 @@ export const HomePageTools = ({
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {recentItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onOpenTool(item.id)}
-                    className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                  >
-                    <span className="text-sm leading-none">{item.icon}</span>
-                    <span>{item.label}</span>
-                    <span className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">→</span>
-                  </button>
-                ))}
+                {recentItems.map((item) => {
+                  const cat = TOOL_CATEGORIES[item.category];
+                  const iconColor = CATEGORY_ICON_COLOR[cat.color] || CATEGORY_ICON_COLOR.slate;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onOpenTool(item.id)}
+                      className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-900 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:border-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                    >
+                      <ToolIcon toolId={item.id} category={item.category} className={`h-3.5 w-3.5 ${iconColor}`} />
+                      <span>{item.label}</span>
+                      <span className="font-mono text-[10px] text-slate-500 dark:text-zinc-400">→</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -478,13 +507,13 @@ export const HomePageTools = ({
               <div key={catId}>
                 <div className="mb-3 flex items-center gap-2">
                   <span className={`h-2 w-2 rounded-full ${dotClass}`} />
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-zinc-200">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                     {category.label}
                   </h2>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 dark:bg-zinc-900 dark:text-zinc-500">
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
                     {catItems.length}
                   </span>
-                  <div className="h-px flex-1 bg-slate-100 dark:bg-zinc-900" />
+                  <div className="h-px flex-1 bg-slate-200/80 dark:bg-zinc-800" />
                 </div>
                 <div className={gridClass}>{catItems.map(renderCard)}</div>
               </div>

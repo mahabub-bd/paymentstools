@@ -11,6 +11,7 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
+import { FONT } from '../fonts';
 import { triggerHaptic, useAppTheme } from '../theme';
 import { CheckIcon, ContactlessIcon, CopyIcon } from './AppIcons';
 
@@ -29,7 +30,7 @@ export const ScreenScroll = ({ children }: { children: React.ReactNode }) => {
     >
       <ScrollView
         style={{ flex: 1, backgroundColor: colors.bg }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 14 }}
+        contentContainerStyle={{ padding: 12, paddingBottom: 36, gap: 10 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -54,13 +55,13 @@ export const ScreenCard = ({
           backgroundColor: colors.surface,
           borderColor: colors.border,
           borderWidth: 1,
-          borderRadius: 16,
-          padding: 16,
+          borderRadius: 12,
+          padding: 12,
           elevation: isDark ? 0 : 1,
           shadowColor: '#0F172A',
           shadowOpacity: isDark ? 0 : 0.04,
-          shadowRadius: 8,
-          shadowOffset: { width: 0, height: 2 },
+          shadowRadius: 6,
+          shadowOffset: { width: 0, height: 1 },
         },
         style,
       ]}
@@ -81,13 +82,13 @@ export const SectionTitle = ({
 }) => {
   const { colors } = useAppTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text, letterSpacing: 0.1 }}>
+        <Text style={{ fontFamily: FONT.bold, fontSize: 13.5, color: colors.text, letterSpacing: 0.1 }}>
           {title}
         </Text>
         {subtitle ? (
-          <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: 2, lineHeight: 16 }}>{subtitle}</Text>
+          <Text style={{ fontFamily: FONT.medium, fontSize: 11.5, color: colors.textMuted, marginTop: 1.5, lineHeight: 15 }}>{subtitle}</Text>
         ) : null}
       </View>
       {right}
@@ -124,9 +125,9 @@ export const MonoInput = ({
   };
 
   return (
-    <View style={{ marginBottom: 12 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, gap: 8 }}>
-        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textSecondary, flex: 1 }} numberOfLines={1}>
+    <View style={{ marginBottom: 9 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8 }}>
+        <Text style={{ fontFamily: FONT.semibold, fontSize: 12, color: colors.textSecondary, flex: 1 }} numberOfLines={1}>
           {label}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -195,15 +196,15 @@ export const MonoInput = ({
         style={[
           {
             fontFamily: MONO_FONT,
-            fontSize: 13.5,
+            fontSize: 13,
             color: colors.text,
             backgroundColor: colors.surfaceAlt,
             borderColor: focused ? colors.accent : colors.border,
             borderWidth: focused ? 1.5 : 1,
-            borderRadius: 12,
-            paddingHorizontal: 13,
-            paddingVertical: multiline ? 11 : 10,
-            minHeight: multiline ? 84 : 46,
+            borderRadius: 10,
+            paddingHorizontal: 11,
+            paddingVertical: multiline ? 9 : 8,
+            minHeight: multiline ? 72 : 40,
             textAlignVertical: multiline ? 'top' : 'center',
           },
         ]}
@@ -241,7 +242,7 @@ export const ActionButton = ({
         : colors.text;
 
   return (
-    <View style={[{ borderRadius: 12, overflow: 'hidden' }, style]}>
+    <View style={[{ borderRadius: 10, overflow: 'hidden' }, style]}>
       <Pressable
         onPress={() => {
           triggerHaptic(8);
@@ -253,17 +254,17 @@ export const ActionButton = ({
           backgroundColor: bg,
           borderColor: variant === 'secondary' ? colors.borderStrong : bg,
           borderWidth: 1,
-          borderRadius: 12,
-          minHeight: 46,
-          paddingVertical: 12,
-          paddingHorizontal: 16,
+          borderRadius: 10,
+          minHeight: 40,
+          paddingVertical: 9,
+          paddingHorizontal: 14,
           alignItems: 'center',
           justifyContent: 'center',
           opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
           elevation: variant === 'primary' && !disabled ? 2 : 0,
         })}
       >
-        <Text style={{ color: fg, fontSize: 13.5, fontWeight: '700', letterSpacing: 0.2 }}>{label}</Text>
+        <Text style={{ fontFamily: FONT.bold, color: fg, fontSize: 13, letterSpacing: 0.2 }}>{label}</Text>
       </Pressable>
     </View>
   );
@@ -296,8 +297,8 @@ export const PillTabs = <T extends string>({
               }}
               android_ripple={{ color: colors.ripple }}
               style={{
-                paddingHorizontal: 14,
-                paddingVertical: 8,
+                paddingHorizontal: 10,
+                paddingVertical: 5,
                 borderRadius: 999,
                 borderWidth: 1,
                 borderColor: isActive ? colors.primaryBg : colors.border,
@@ -306,8 +307,8 @@ export const PillTabs = <T extends string>({
             >
               <Text
                 style={{
-                  fontSize: 12.5,
-                  fontWeight: '600',
+                  fontFamily: FONT.semibold,
+                  fontSize: 11.5,
                   color: isActive ? colors.primaryText : colors.textSecondary,
                 }}
               >
@@ -344,7 +345,7 @@ export const CopyResultBox = ({
   };
 
   return (
-    <View style={{ borderRadius: 14, overflow: 'hidden', marginTop: 4 }}>
+    <View style={{ borderRadius: 11, overflow: 'hidden', marginTop: 4 }}>
       <Pressable
         onPress={handleCopy}
         android_ripple={{ color: accent ? 'rgba(52,211,153,0.16)' : colors.ripple }}
@@ -352,13 +353,13 @@ export const CopyResultBox = ({
           backgroundColor: accent ? colors.codeBg : colors.surface,
           borderColor: accent ? '#1E293B' : colors.border,
           borderWidth: 1,
-          borderLeftWidth: 4,
+          borderLeftWidth: 3.5,
           borderLeftColor: accent ? colors.codeText : colors.accent,
-          borderRadius: 14,
-          padding: 14,
+          borderRadius: 11,
+          padding: 11,
         }}
       >
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
           <Text
             style={{
               fontSize: 10.5,
@@ -492,19 +493,18 @@ export const KeyValueRow = ({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        gap: 12,
-        paddingVertical: 9,
+        gap: 10,
+        paddingVertical: 7,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: colors.border,
       }}
     >
-      <Text style={{ fontSize: 12.5, color: colors.textMuted, flexShrink: 0 }}>{k}</Text>
+      <Text style={{ fontFamily: FONT.medium, fontSize: 12, color: colors.textMuted, flexShrink: 0 }}>{k}</Text>
       <Text
         selectable
         style={{
-          fontSize: 12.5,
-          fontFamily: mono ? MONO_FONT : undefined,
-          fontWeight: highlight ? '700' : '600',
+          fontSize: 12,
+          fontFamily: mono ? MONO_FONT : highlight ? FONT.bold : FONT.semibold,
           color: highlight ? colors.accent : colors.text,
           flex: 1,
           textAlign: 'right',
@@ -529,7 +529,7 @@ export const SwitchRow = ({
 }) => {
   const { colors } = useAppTheme();
   return (
-    <View style={{ borderRadius: 12, overflow: 'hidden' }}>
+    <View style={{ borderRadius: 10, overflow: 'hidden' }}>
       <Pressable
         onPress={() => {
           triggerHaptic(6);
@@ -540,37 +540,37 @@ export const SwitchRow = ({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          minHeight: 52,
-          paddingVertical: 10,
-          paddingHorizontal: 13,
-          borderRadius: 12,
+          minHeight: 36,
+          paddingVertical: 6,
+          paddingHorizontal: 10,
+          borderRadius: 10,
           borderWidth: 1,
           borderColor: value ? colors.accent : colors.border,
           backgroundColor: value ? colors.accentSoft : colors.surfaceAlt,
         }}
       >
-        <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{label}</Text>
-          {hint ? <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>{hint}</Text> : null}
+        <View style={{ flex: 1, paddingRight: 10 }}>
+          <Text style={{ fontFamily: FONT.semibold, fontSize: 12, color: colors.text }}>{label}</Text>
+          {hint ? <Text style={{ fontFamily: FONT.medium, fontSize: 10, color: colors.textMuted, marginTop: 1 }}>{hint}</Text> : null}
         </View>
         <View
           style={{
-            width: 44,
-            height: 26,
-            borderRadius: 13,
+            width: 34,
+            height: 20,
+            borderRadius: 10,
             backgroundColor: value ? colors.accent : colors.borderStrong,
-            padding: 3,
+            padding: 2,
             justifyContent: 'center',
             alignItems: value ? 'flex-end' : 'flex-start',
           }}
         >
           <View
             style={{
-              width: 20,
-              height: 20,
-              borderRadius: 10,
+              width: 16,
+              height: 16,
+              borderRadius: 8,
               backgroundColor: '#FFFFFF',
-              elevation: 2,
+              elevation: 1,
             }}
           />
         </View>
@@ -627,21 +627,21 @@ export const NativePaymentCard = ({
       }}
       style={{
         width: '100%',
-        maxWidth: 334,
+        maxWidth: 292,
         aspectRatio: 85.6 / 53.98,
         alignSelf: 'center',
-        borderRadius: 16,
+        borderRadius: 13,
         backgroundColor: theme.bg,
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.18)',
         overflow: 'hidden',
         justifyContent: 'space-between',
-        padding: flipped ? 0 : 16,
-        elevation: 6,
+        padding: flipped ? 0 : 12,
+        elevation: 5,
         shadowColor: '#000',
-        shadowOpacity: 0.28,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.25,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
       }}
     >
       {/* Decorative Ambient Glow */}
@@ -649,11 +649,11 @@ export const NativePaymentCard = ({
         pointerEvents="none"
         style={{
           position: 'absolute',
-          top: -48,
-          right: -36,
-          width: 170,
-          height: 170,
-          borderRadius: 85,
+          top: -42,
+          right: -32,
+          width: 145,
+          height: 145,
+          borderRadius: 72.5,
           backgroundColor: theme.sheen,
         }}
       />
@@ -661,31 +661,31 @@ export const NativePaymentCard = ({
       {!flipped ? (
         <>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-              <View style={{ paddingHorizontal: 7, paddingVertical: 2.5, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.14)' }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 9, fontWeight: '700', color: '#F1F5F9', letterSpacing: 0.6 }}>
+            <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
+              <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.14)' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, fontWeight: '700', color: '#F1F5F9', letterSpacing: 0.6 }}>
                   TEST CARD
                 </Text>
               </View>
               {serviceCode ? (
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 9.5, color: 'rgba(255,255,255,0.72)' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 9, color: 'rgba(255,255,255,0.72)' }}>
                   SC {serviceCode}
                 </Text>
               ) : null}
             </View>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 13, fontWeight: '800', color: theme.badge, letterSpacing: 1.6 }}>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 12, fontWeight: '800', color: theme.badge, letterSpacing: 1.4 }}>
               {theme.label}
             </Text>
           </View>
 
           {/* Realistic EMV Chip + Contactless */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View
                 style={{
-                  width: 42,
-                  height: 31,
-                  borderRadius: 6,
+                  width: 36,
+                  height: 26,
+                  borderRadius: 5,
                   backgroundColor: '#E5B94C',
                   borderWidth: 1,
                   borderColor: 'rgba(255,255,255,0.5)',
@@ -694,16 +694,16 @@ export const NativePaymentCard = ({
                   alignItems: 'center',
                 }}
               >
-                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, top: 10, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, bottom: 10, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, left: 13, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, right: 13, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ width: 16, height: 11, borderWidth: 1, borderColor: 'rgba(0,0,0,0.35)', borderRadius: 2, backgroundColor: '#F3D27A' }} />
+                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, top: 8, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, bottom: 8, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, left: 11, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, right: 11, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                <View style={{ width: 14, height: 9, borderWidth: 1, borderColor: 'rgba(0,0,0,0.35)', borderRadius: 2, backgroundColor: '#F3D27A' }} />
               </View>
-              <ContactlessIcon size={20} color="rgba(255,255,255,0.72)" />
+              <ContactlessIcon size={18} color="rgba(255,255,255,0.72)" />
             </View>
-            <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(16,185,129,0.16)' }}>
-              <Text style={{ fontFamily: MONO_FONT, fontSize: 9, fontWeight: '700', color: '#6EE7B7' }}>
+            <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(16,185,129,0.16)' }}>
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, fontWeight: '700', color: '#6EE7B7' }}>
                 LUHN OK · Flip ↻
               </Text>
             </View>
@@ -714,7 +714,7 @@ export const NativePaymentCard = ({
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
-              style={{ fontFamily: MONO_FONT, fontSize: 16, fontWeight: '700', color: '#FFFFFF', letterSpacing: 2 }}
+              style={{ fontFamily: MONO_FONT, fontSize: 14.5, fontWeight: '700', color: '#FFFFFF', letterSpacing: 1.6 }}
             >
               {formattedPan}
             </Text>
@@ -722,33 +722,33 @@ export const NativePaymentCard = ({
               style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
-                marginTop: 10,
-                paddingTop: 7,
+                marginTop: 7,
+                paddingTop: 5,
                 borderTopWidth: StyleSheet.hairlineWidth,
                 borderTopColor: 'rgba(255,255,255,0.18)',
               }}
             >
               <View style={{ flex: 1, paddingRight: 8 }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
                   CARD HOLDER
                 </Text>
-                <Text numberOfLines={1} style={{ fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1.5 }}>
+                <Text numberOfLines={1} style={{ fontSize: 10.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
                   {holder || 'TEST CARDHOLDER'}
                 </Text>
               </View>
-              <View style={{ alignItems: 'flex-end', marginRight: 14 }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+              <View style={{ alignItems: 'flex-end', marginRight: 12 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
                   VALID THRU
                 </Text>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1.5 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 10.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
                   {expiry}
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
                   CVV
                 </Text>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1.5 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 10.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
                   {cvv}
                 </Text>
               </View>
@@ -756,37 +756,37 @@ export const NativePaymentCard = ({
           </View>
         </>
       ) : (
-        <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 13 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, color: 'rgba(255,255,255,0.6)' }}>
+        <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 10 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 13 }}>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: 'rgba(255,255,255,0.6)' }}>
               ISO 7813 MAGNETIC STRIPE
             </Text>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 9.5, fontWeight: '700', color: '#E2E8F0' }}>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 9, fontWeight: '700', color: '#E2E8F0' }}>
               Front ↻
             </Text>
           </View>
-          <View style={{ height: 36, backgroundColor: '#050608', justifyContent: 'center', alignItems: 'flex-end', paddingHorizontal: 16 }}>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: '#64748B', letterSpacing: 1 }}>
+          <View style={{ height: 30, backgroundColor: '#050608', justifyContent: 'center', alignItems: 'flex-end', paddingHorizontal: 13 }}>
+            <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: '#64748B', letterSpacing: 1 }}>
               TRACK 1 · TRACK 2
             </Text>
           </View>
-          <View style={{ paddingHorizontal: 16 }}>
-            <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 6, overflow: 'hidden' }}>
-              <View style={{ flex: 1, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: '#F1F5F9', justifyContent: 'center' }}>
-                <Text numberOfLines={1} style={{ fontSize: 11.5, fontStyle: 'italic', color: '#475569' }}>
+          <View style={{ paddingHorizontal: 13 }}>
+            <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 5, overflow: 'hidden' }}>
+              <View style={{ flex: 1, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: '#F1F5F9', justifyContent: 'center' }}>
+                <Text numberOfLines={1} style={{ fontSize: 10.5, fontStyle: 'italic', color: '#475569' }}>
                   {holder || 'Authorized Signature'}
                 </Text>
               </View>
-              <View style={{ paddingHorizontal: 12, paddingVertical: 5, backgroundColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: '#64748B' }}>CVV</Text>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 12.5, fontWeight: '800', color: '#0F172A' }}>{cvv}</Text>
+              <View style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: '#64748B' }}>CVV</Text>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '800', color: '#0F172A' }}>{cvv}</Text>
               </View>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 9 }}>
-              <Text style={{ fontFamily: MONO_FONT, fontSize: 9.5, color: 'rgba(255,255,255,0.78)' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 7 }}>
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 9, color: 'rgba(255,255,255,0.78)' }}>
                 {serviceCode ? `SC: ${serviceCode}` : ''} {pvv ? ` · PVV: ${pvv}` : ''}
               </Text>
-              <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, color: 'rgba(255,255,255,0.52)' }}>
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: 'rgba(255,255,255,0.52)' }}>
                 85.6 × 53.98 MM
               </Text>
             </View>

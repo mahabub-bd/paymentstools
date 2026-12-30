@@ -3,6 +3,7 @@ import {
   Animated,
   Dimensions,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,8 +14,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { MenuItem } from '../../../src/data/menuItems';
 import { TOOL_CATEGORIES } from '../../../src/data/categories';
+import { FONT } from '../fonts';
 import { getCategoryTint, triggerHaptic, useAppTheme } from '../theme';
-import { CloseIcon, SearchIcon } from './AppIcons';
+import { APP_VERSION } from './AboutModal';
+import { CloseIcon, InfoIcon, SearchIcon } from './AppIcons';
 import { MONO_FONT } from './UiPrimitives';
 
 interface DrawerMenuProps {
@@ -28,6 +31,7 @@ interface DrawerMenuProps {
   onSelectTool: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onClearRecent: () => void;
+  onOpenAbout: () => void;
 }
 
 const DRAWER_WIDTH = Math.min(324, Math.round(Dimensions.get('window').width * 0.84));
@@ -43,6 +47,7 @@ export const DrawerMenu = ({
   onSelectTool,
   onToggleFavorite,
   onClearRecent,
+  onOpenAbout,
 }: DrawerMenuProps) => {
   const { colors, isDark, setThemeMode } = useAppTheme();
   const [filter, setFilter] = useState('');
@@ -55,7 +60,7 @@ export const DrawerMenu = ({
       Animated.timing(slideAnim, {
         toValue: 1,
         duration: 210,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }).start();
     }
   }, [visible, slideAnim]);
@@ -325,7 +330,7 @@ export const DrawerMenu = ({
               })}
             </ScrollView>
 
-            {/* Footer: Segmented Theme Switcher */}
+            {/* Footer: About App + Segmented Theme Switcher */}
             <View
               style={{
                 padding: 12,
@@ -334,12 +339,50 @@ export const DrawerMenu = ({
                 gap: 8,
               }}
             >
+              <Pressable
+                onPress={() => {
+                  triggerHaptic(6);
+                  onClose();
+                  onOpenAbout();
+                }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: 10,
+                  paddingVertical: 8,
+                  borderRadius: 10,
+                  backgroundColor: colors.surfaceAlt,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <InfoIcon size={15} color={colors.accent} />
+                  <Text style={{ fontFamily: FONT.bold, fontSize: 12, color: colors.text }}>
+                    About Payment Tools
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    paddingHorizontal: 7,
+                    paddingVertical: 2,
+                    borderRadius: 999,
+                    backgroundColor: colors.accentSoft,
+                  }}
+                >
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 10, fontWeight: '700', color: colors.accent }}>
+                    v{APP_VERSION}
+                  </Text>
+                </View>
+              </Pressable>
+
               <View
                 style={{
                   flexDirection: 'row',
                   backgroundColor: colors.surfaceAlt,
-                  borderRadius: 10,
-                  padding: 3,
+                  borderRadius: 8,
+                  padding: 2,
                   borderWidth: 1,
                   borderColor: colors.border,
                 }}
@@ -348,14 +391,14 @@ export const DrawerMenu = ({
                   onPress={() => setThemeMode('light')}
                   style={{
                     flex: 1,
-                    paddingVertical: 7,
-                    borderRadius: 8,
+                    paddingVertical: 5,
+                    borderRadius: 6,
                     alignItems: 'center',
                     backgroundColor: !isDark ? colors.surface : 'transparent',
                     elevation: !isDark ? 1 : 0,
                   }}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: !isDark ? colors.text : colors.textMuted }}>
+                  <Text style={{ fontFamily: FONT.bold, fontSize: 11, color: !isDark ? colors.text : colors.textMuted }}>
                     Light
                   </Text>
                 </Pressable>
@@ -363,13 +406,13 @@ export const DrawerMenu = ({
                   onPress={() => setThemeMode('dark')}
                   style={{
                     flex: 1,
-                    paddingVertical: 7,
-                    borderRadius: 8,
+                    paddingVertical: 5,
+                    borderRadius: 6,
                     alignItems: 'center',
                     backgroundColor: isDark ? colors.surface : 'transparent',
                   }}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: isDark ? colors.text : colors.textMuted }}>
+                  <Text style={{ fontFamily: FONT.bold, fontSize: 11, color: isDark ? colors.text : colors.textMuted }}>
                     Dark
                   </Text>
                 </Pressable>

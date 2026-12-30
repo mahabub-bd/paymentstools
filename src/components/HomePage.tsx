@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { menuItems, TOOL_CATEGORIES } from '../data';
 import { useToolPreferences } from '../hooks/useToolPreferences';
+import { AboutModal } from './AboutModal';
 import { CommandPalette } from './CommandPalette';
 import { HomePageFooter } from './HomePageFooter';
 import { HomePageHeader } from './HomePageHeader';
@@ -15,6 +16,7 @@ const HomePage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<HomeCategoryFilter>('all');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const toolsSectionRef = useRef<HTMLElement>(null);
 
@@ -65,6 +67,7 @@ const HomePage = () => {
         activeCategory={activeCategory}
         onSelectCategory={handleJumpCategory}
         onOpenPalette={() => setPaletteOpen(true)}
+        onOpenAbout={() => setAboutOpen(true)}
       />
 
       <main className="flex-1">
@@ -102,6 +105,13 @@ const HomePage = () => {
       <HomePageFooter
         primaryToolId={primaryToolId}
         onOpenPalette={() => setPaletteOpen(true)}
+        onOpenAbout={() => setAboutOpen(true)}
+      />
+
+      <AboutModal
+        isOpen={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        totalTools={menuItems.length}
       />
 
       <CommandPalette

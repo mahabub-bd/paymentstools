@@ -17,6 +17,9 @@
   --color-foreground-muted-dark: #94a3b8;
   --color-border-dark: rgba(255, 255, 255, 0.1);
 
+  /* Typography */
+  --font-sans: 'Quicksand', system-ui, -apple-system, sans-serif;
+
   /* Custom breakpoints */
   --breakpoint-xs: 30rem; /* 480px */
 }
@@ -43,7 +46,11 @@ html {
 }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background-color: var(--color-background);
   color: var(--color-foreground);
 }

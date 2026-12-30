@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { cleanHex, isValidHex, xorHex } from '../../../../src/utils/paymentCrypto';
+import { useToolHandoff } from '../../handoff';
 import {
   ActionButton,
   CopyResultBox,
@@ -46,6 +47,7 @@ const genPan = (bin: string, targetLen: number): string => {
 
 /* ===================== 1. CARD GENERATOR ===================== */
 export const CardGeneratorScreen = () => {
+  const { sendToTool } = useToolHandoff();
   const [net, setNet] = useState<NativeNetworkId>('visa');
   const [bin, setBin] = useState('');
   const [card, setCard] = useState({ pan: '', expiry: '12/28', yymm: '2812', cvv: '123', sc: '201', holder: 'RAHMAN AHMED' });
@@ -101,6 +103,20 @@ export const CardGeneratorScreen = () => {
       </ScreenCard>
       <CopyResultBox accent label="PAN (Luhn Verified)" value={card.pan} />
       <CopyResultBox label="Track 2 Equivalent" value={t2} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <ActionButton
+          label="Send to PIN Block"
+          variant="secondary"
+          onPress={() => sendToTool('pinblock', { sourceTool: 'Card Generator', pan: card.pan })}
+          style={{ flex: 1 }}
+        />
+        <ActionButton
+          label="Send to PAN/BIN"
+          variant="secondary"
+          onPress={() => sendToTool('panbin', { sourceTool: 'Card Generator', pan: card.pan })}
+          style={{ flex: 1 }}
+        />
+      </View>
     </ScreenScroll>
   );
 };

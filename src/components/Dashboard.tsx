@@ -4,6 +4,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import type { MenuItem } from '../data';
 import { menuItems, TOOL_CATEGORIES } from '../data';
 import { useToolPreferences } from '../hooks/useToolPreferences';
+import { AboutModal } from './AboutModal';
 import { animationStyles } from './AppAnimations';
 import { AppFooter } from './AppFooter';
 import { AppHeader } from './AppHeader';
@@ -58,6 +59,11 @@ const IsoResponseProcessingRef = lazy(() => import('./IsoResponseProcessingRef')
 const EmvExtendedDecoders = lazy(() => import('./EmvExtendedDecoders'));
 const EmvQrDecoder = lazy(() => import('./EmvQrDecoder'));
 const CurrencyCountryRef = lazy(() => import('./CurrencyCountryRef'));
+const EmvDe55Inspector = lazy(() => import('./EmvDe55Inspector'));
+const Iso8583Comparator = lazy(() => import('./Iso8583Comparator'));
+const PanBinInspector = lazy(() => import('./PanBinInspector'));
+const BatchTestGenerator = lazy(() => import('./BatchTestGenerator'));
+const SavedProfilesManager = lazy(() => import('./SavedProfilesManager'));
 
 const ToolFallback = () => (
   <div className="w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6">
@@ -79,6 +85,7 @@ const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
   const [isAnimating, setIsAnimating] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -300,6 +307,7 @@ const Dashboard = () => {
           onToggleFavorite={activeItem ? () => toggleFavorite(activeItem.id) : undefined}
           onOpenPalette={() => setShowCommandPalette(true)}
           onShortcutsClick={() => setShowKeyboardShortcuts(true)}
+          onAboutClick={() => setShowAbout(true)}
           onMobileMenuClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
           showMobileMenu={mobileSidebarOpen}
         />
@@ -356,14 +364,26 @@ const Dashboard = () => {
                 <Route path="/emvdecoders" element={<EmvExtendedDecoders />} />
                 <Route path="/emvqr" element={<EmvQrDecoder />} />
                 <Route path="/iso4217" element={<CurrencyCountryRef />} />
+                <Route path="/de55inspector" element={<EmvDe55Inspector />} />
+                <Route path="/isocomparator" element={<Iso8583Comparator />} />
+                <Route path="/panbin" element={<PanBinInspector />} />
+                <Route path="/batchgen" element={<BatchTestGenerator />} />
+                <Route path="/profiles" element={<SavedProfilesManager />} />
               </Routes>
             </Suspense>
           </div>
         </div>
 
         {/* Footer */}
-        <AppFooter />
+        <AppFooter onOpenAbout={() => setShowAbout(true)} />
       </main>
+
+      {/* About Modal */}
+      <AboutModal
+        isOpen={showAbout}
+        onClose={() => setShowAbout(false)}
+        totalTools={menuItems.length}
+      />
 
       {/* Command Palette */}
       <CommandPalette

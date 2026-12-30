@@ -19,10 +19,10 @@ export const MenuIcon = ({ size = 20, color }: IconProps) => {
   );
 };
 
-/** Crisp left back arrow */
-export const BackIcon = ({ size = 20, color }: IconProps) => {
-  const stroke = Math.max(2, Math.round(size * 0.11));
-  const arm = size * 0.42;
+/** Crisp minimal left back chevron */
+export const BackIcon = ({ size = 15, color }: IconProps) => {
+  const stroke = Math.max(1.8, size * 0.13);
+  const arm = size * 0.44;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View
@@ -32,17 +32,7 @@ export const BackIcon = ({ size = 20, color }: IconProps) => {
           borderLeftWidth: stroke,
           borderBottomWidth: stroke,
           borderColor: color,
-          transform: [{ rotate: '45deg' }, { translateX: size * 0.06 }],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          width: size * 0.62,
-          height: stroke,
-          borderRadius: stroke,
-          backgroundColor: color,
-          transform: [{ translateX: size * 0.08 }],
+          transform: [{ rotate: '45deg' }, { translateX: size * 0.09 }],
         }}
       />
     </View>
@@ -350,6 +340,336 @@ export const ContactlessIcon = ({ size = 18, color }: IconProps) => {
           />
         );
       })}
+    </View>
+  );
+};
+
+/** ISO 8583 packet / signal bars icon */
+export const PacketIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.6, size * 0.1);
+  return (
+    <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center', gap: size * 0.13 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', width: size * 0.86, gap: size * 0.12 }}>
+        <View style={{ width: size * 0.22, height: size * 0.22, borderRadius: size * 0.11, backgroundColor: color }} />
+        <View style={{ flex: 1, height: stroke, borderRadius: stroke, backgroundColor: color }} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', width: size * 0.86, gap: size * 0.12 }}>
+        <View style={{ flex: 1, height: stroke, borderRadius: stroke, backgroundColor: color, opacity: 0.7 }} />
+        <View style={{ width: size * 0.22, height: size * 0.22, borderRadius: size * 0.11, backgroundColor: color }} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', width: size * 0.86, gap: size * 0.12 }}>
+        <View style={{ width: size * 0.22, height: size * 0.22, borderRadius: size * 0.11, backgroundColor: color, opacity: 0.7 }} />
+        <View style={{ flex: 1, height: stroke, borderRadius: stroke, backgroundColor: color }} />
+      </View>
+    </View>
+  );
+};
+
+/** EMV chip card icon */
+export const ChipCardIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.5, size * 0.095);
+  return (
+    <View
+      style={{
+        width: size * 0.94,
+        height: size * 0.7,
+        borderRadius: size * 0.16,
+        borderWidth: stroke,
+        borderColor: color,
+        padding: size * 0.12,
+        justifyContent: 'space-between',
+      }}
+    >
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View
+          style={{
+            width: size * 0.26,
+            height: size * 0.2,
+            borderRadius: 2,
+            backgroundColor: color,
+          }}
+        />
+        <View style={{ width: size * 0.18, height: stroke, borderRadius: stroke, backgroundColor: color, opacity: 0.65 }} />
+      </View>
+      <View style={{ width: size * 0.48, height: stroke, borderRadius: stroke, backgroundColor: color, opacity: 0.75 }} />
+    </View>
+  );
+};
+
+/** Crypto key icon */
+export const KeyIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.6, size * 0.1);
+  const ring = size * 0.44;
+  return (
+    <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: ring,
+          height: ring,
+          borderRadius: ring / 2,
+          borderWidth: stroke,
+          borderColor: color,
+        }}
+      />
+      <View style={{ width: size * 0.46, height: stroke, backgroundColor: color, marginLeft: -1, borderRadius: 1 }}>
+        <View
+          style={{
+            position: 'absolute',
+            right: size * 0.02,
+            top: stroke * 0.7,
+            width: stroke,
+            height: size * 0.17,
+            borderRadius: 1,
+            backgroundColor: color,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            right: size * 0.17,
+            top: stroke * 0.7,
+            width: stroke,
+            height: size * 0.13,
+            borderRadius: 1,
+            backgroundColor: color,
+          }}
+        />
+      </View>
+    </View>
+  );
+};
+
+/** PIN padlock icon */
+export const LockIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.5, size * 0.1);
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: size * 0.44,
+          height: size * 0.34,
+          borderTopLeftRadius: size * 0.22,
+          borderTopRightRadius: size * 0.22,
+          borderWidth: stroke,
+          borderBottomWidth: 0,
+          borderColor: color,
+          marginBottom: -1,
+        }}
+      />
+      <View
+        style={{
+          width: size * 0.7,
+          height: size * 0.48,
+          borderRadius: size * 0.14,
+          borderWidth: stroke,
+          borderColor: color,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View style={{ width: size * 0.14, height: size * 0.18, borderRadius: size * 0.07, backgroundColor: color }} />
+      </View>
+    </View>
+  );
+};
+
+/** Reference document / spec book icon */
+export const BookIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.5, size * 0.095);
+  return (
+    <View
+      style={{
+        width: size * 0.74,
+        height: size * 0.88,
+        borderRadius: size * 0.14,
+        borderWidth: stroke,
+        borderColor: color,
+        paddingHorizontal: size * 0.12,
+        justifyContent: 'center',
+        gap: size * 0.11,
+      }}
+    >
+      <View style={{ width: '100%', height: stroke, borderRadius: stroke, backgroundColor: color }} />
+      <View style={{ width: '80%', height: stroke, borderRadius: stroke, backgroundColor: color, opacity: 0.75 }} />
+      <View style={{ width: '60%', height: stroke, borderRadius: stroke, backgroundColor: color, opacity: 0.55 }} />
+    </View>
+  );
+};
+
+/** Utilities sliders icon */
+export const SlidersIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.5, size * 0.095);
+  const knob = size * 0.24;
+  return (
+    <View style={{ width: size, height: size, justifyContent: 'center', gap: size * 0.22 }}>
+      <View style={{ justifyContent: 'center' }}>
+        <View style={{ width: '100%', height: stroke, borderRadius: stroke, backgroundColor: color, opacity: 0.45 }} />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.18,
+            width: knob,
+            height: knob,
+            borderRadius: knob / 2,
+            backgroundColor: color,
+          }}
+        />
+      </View>
+      <View style={{ justifyContent: 'center' }}>
+        <View style={{ width: '100%', height: stroke, borderRadius: stroke, backgroundColor: color, opacity: 0.45 }} />
+        <View
+          style={{
+            position: 'absolute',
+            right: size * 0.18,
+            width: knob,
+            height: knob,
+            borderRadius: knob / 2,
+            backgroundColor: color,
+          }}
+        />
+      </View>
+    </View>
+  );
+};
+
+/** QR matrix icon */
+export const QrMatrixIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.5, size * 0.1);
+  const box = size * 0.36;
+  return (
+    <View style={{ width: size, height: size, justifyContent: 'space-between', padding: size * 0.06 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ width: box, height: box, borderRadius: 2, borderWidth: stroke, borderColor: color }} />
+        <View style={{ width: box, height: box, borderRadius: 2, borderWidth: stroke, borderColor: color }} />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <View style={{ width: box, height: box, borderRadius: 2, borderWidth: stroke, borderColor: color }} />
+        <View style={{ width: box, height: box, justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={{ width: box * 0.42, height: box * 0.42, backgroundColor: color, borderRadius: 1 }} />
+            <View style={{ width: box * 0.42, height: box * 0.42, backgroundColor: color, borderRadius: 1, opacity: 0.6 }} />
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={{ width: box * 0.42, height: box * 0.42, backgroundColor: color, borderRadius: 1, opacity: 0.6 }} />
+            <View style={{ width: box * 0.42, height: box * 0.42, backgroundColor: color, borderRadius: 1 }} />
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+/** Code / TLV tag icon */
+export const CodeTagIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.6, size * 0.105);
+  const arm = size * 0.3;
+  return (
+    <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: size * 0.18 }}>
+      <View
+        style={{
+          width: arm,
+          height: arm,
+          borderLeftWidth: stroke,
+          borderBottomWidth: stroke,
+          borderColor: color,
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+      <View
+        style={{
+          width: arm,
+          height: arm,
+          borderTopWidth: stroke,
+          borderRightWidth: stroke,
+          borderColor: color,
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+    </View>
+  );
+};
+
+/** Unified vector-style category suite icon */
+export const CategoryIcon = ({ category, size = 16, color }: { category: string; size?: number; color: string }) => {
+  switch (category) {
+    case 'iso8583':
+      return <PacketIcon size={size} color={color} />;
+    case 'emv':
+      return <ChipCardIcon size={size} color={color} />;
+    case 'crypto':
+      return <KeyIcon size={size} color={color} />;
+    case 'pin':
+      return <LockIcon size={size} color={color} />;
+    case 'reference':
+      return <BookIcon size={size} color={color} />;
+    case 'utilities':
+    default:
+      return <SlidersIcon size={size} color={color} />;
+  }
+};
+
+/** Unified vector-style tool icon with smart per-tool overrides */
+export const ToolIcon = ({
+  toolId,
+  category,
+  size = 15,
+  color,
+}: {
+  toolId: string;
+  category: string;
+  size?: number;
+  color: string;
+}) => {
+  if (toolId === 'emvqr') return <QrMatrixIcon size={size} color={color} />;
+  if (toolId === 'de55inspector' || toolId === 'tlv' || toolId === 'tlvbuilder' || toolId === 'tlvcomparator' || toolId === 'apduparser') {
+    return <CodeTagIcon size={size} color={color} />;
+  }
+  if (toolId === 'isocomparator') return <PacketIcon size={size} color={color} />;
+  if (toolId === 'cardgen' || toolId === 'trackgen' || toolId === 'panbin' || toolId === 'batchgen') {
+    return <ChipCardIcon size={size} color={color} />;
+  }
+  if (toolId === 'profiles') return <BookIcon size={size} color={color} />;
+  if (toolId === 'visapvv' || toolId === 'pinblock' || toolId === 'pinfromblock' || toolId === 'ibm3624' || toolId === 'cvvcalc') {
+    return <LockIcon size={size} color={color} />;
+  }
+  if (toolId === 'keyceremony' || toolId === 'desaes' || toolId === 'dukpt' || toolId === 'tr31' || toolId === 'thaleshsm' || toolId === 'maccalculator') {
+    return <KeyIcon size={size} color={color} />;
+  }
+  return <CategoryIcon category={category} size={size} color={color} />;
+};
+
+/** Info circle 'i' icon */
+export const InfoIcon = ({ size = 16, color }: IconProps) => {
+  const stroke = Math.max(1.6, size * 0.1);
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        borderWidth: stroke,
+        borderColor: color,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <View
+        style={{
+          width: stroke * 1.15,
+          height: stroke * 1.15,
+          borderRadius: stroke,
+          backgroundColor: color,
+          marginBottom: size * 0.08,
+        }}
+      />
+      <View
+        style={{
+          width: stroke * 1.05,
+          height: size * 0.3,
+          borderRadius: stroke,
+          backgroundColor: color,
+        }}
+      />
     </View>
   );
 };

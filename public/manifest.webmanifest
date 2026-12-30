@@ -1,0 +1,27 @@
+{
+  "name": "Payment Tools — ISO 8583, EMV & HSM Workbench",
+  "short_name": "PaymentTools",
+  "description": "Offline-ready payment engineering workbench for ISO 8583, EMV TLV/DE 55, HSM keys, DUKPT, TR-31, and PIN testing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090D16",
+  "theme_color": "#090D16",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

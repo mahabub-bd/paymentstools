@@ -14,7 +14,7 @@
       "package": "com.paymentstools.app",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#09090B",
+        "backgroundColor": "#090D16",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -23,6 +23,15 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Payment Tools to scan EMVCo and BanglaQR codes."
+        }
+      ]
+    ]
   }
 }

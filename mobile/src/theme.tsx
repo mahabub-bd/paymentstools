@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Text, useColorScheme, Vibration, View } from 'react-native';
+import { FONT } from './fonts';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -33,21 +34,21 @@ export interface AppPalette {
 }
 
 export const LIGHT_PALETTE: AppPalette = {
-  bg: '#F3F5F9',
+  bg: '#F4F6FB',
   surface: '#FFFFFF',
-  surfaceAlt: '#F1F5F9',
+  surfaceAlt: '#EEF2F8',
   surfaceElevated: '#FFFFFF',
-  border: '#E2E8F0',
+  border: '#E5EAF2',
   borderStrong: '#CBD5E1',
-  text: '#0F172A',
+  text: '#0B1220',
   textSecondary: '#475569',
   textMuted: '#64748B',
   primaryBg: '#2563EB',
   primaryText: '#FFFFFF',
   accent: '#2563EB',
-  accentSoft: '#EFF6FF',
+  accentSoft: '#E8F0FE',
   success: '#059669',
-  successSoft: '#ECFDF5',
+  successSoft: '#E6F9F1',
   danger: '#DC2626',
   dangerSoft: '#FEF2F2',
   warning: '#D97706',
@@ -57,35 +58,35 @@ export const LIGHT_PALETTE: AppPalette = {
   overlay: 'rgba(15, 23, 42, 0.48)',
   ripple: 'rgba(37, 99, 235, 0.12)',
   tabBarBg: '#FFFFFF',
-  tabIndicator: '#DBEAFE',
+  tabIndicator: '#E8F0FE',
 };
 
 export const DARK_PALETTE: AppPalette = {
-  bg: '#090A0F',
-  surface: '#12141C',
-  surfaceAlt: '#191C27',
-  surfaceElevated: '#1C202D',
-  border: '#232838',
-  borderStrong: '#333A4F',
+  bg: '#07090F',
+  surface: '#111520',
+  surfaceAlt: '#181E2E',
+  surfaceElevated: '#1C2335',
+  border: '#20283B',
+  borderStrong: '#313C55',
   text: '#F8FAFC',
   textSecondary: '#A8B3C7',
-  textMuted: '#737F96',
+  textMuted: '#76839B',
   primaryBg: '#3B82F6',
   primaryText: '#FFFFFF',
   accent: '#60A5FA',
-  accentSoft: '#162447',
+  accentSoft: '#162544',
   success: '#34D399',
-  successSoft: '#062C1E',
+  successSoft: '#072C20',
   danger: '#F87171',
   dangerSoft: '#3B1115',
   warning: '#FBBF24',
-  warningSoft: '#3B2506',
+  warningSoft: '#2E1E06',
   codeBg: '#05070C',
   codeText: '#34D399',
   overlay: 'rgba(0, 0, 0, 0.68)',
   ripple: 'rgba(96, 165, 250, 0.16)',
-  tabBarBg: '#10121A',
-  tabIndicator: '#1B2A4A',
+  tabBarBg: '#121726',
+  tabIndicator: '#1A2B4C',
 };
 
 export const CATEGORY_DOT_COLORS: Record<string, string> = {
@@ -94,16 +95,93 @@ export const CATEGORY_DOT_COLORS: Record<string, string> = {
   cyan: '#06B6D4',
   purple: '#8B5CF6',
   amber: '#F59E0B',
-  slate: '#64748B',
+  slate: '#F43F5E',
+  indigo: '#6366F1',
 };
 
-export const CATEGORY_TINTS: Record<string, { light: string; dark: string; borderLight: string; borderDark: string }> = {
-  blue: { light: '#EFF6FF', dark: '#13203D', borderLight: '#BFDBFE', borderDark: '#1E3A6D' },
-  green: { light: '#ECFDF5', dark: '#0B2920', borderLight: '#A7F3D0', borderDark: '#144D3A' },
-  cyan: { light: '#ECFEFF', dark: '#0B2730', borderLight: '#A5F3FC', borderDark: '#164E63' },
-  purple: { light: '#F5F3FF', dark: '#1F1638', borderLight: '#DDD6FE', borderDark: '#3B276B' },
-  amber: { light: '#FFFBEB', dark: '#2E1E0A', borderLight: '#FDE68A', borderDark: '#5C3C10' },
-  slate: { light: '#F1F5F9', dark: '#191E2A', borderLight: '#CBD5E1', borderDark: '#2E3647' },
+export const CATEGORY_TINTS: Record<
+  string,
+  {
+    light: string;
+    dark: string;
+    borderLight: string;
+    borderDark: string;
+    cardLight: string;
+    cardDark: string;
+    glowLight: string;
+    glowDark: string;
+  }
+> = {
+  blue: {
+    light: '#E8F1FF',
+    dark: '#1D2F52',
+    borderLight: '#DAE9FE',
+    borderDark: '#2A4270',
+    cardLight: '#F6FAFF',
+    cardDark: '#162238',
+    glowLight: 'rgba(59, 130, 246, 0.08)',
+    glowDark: 'rgba(96, 165, 250, 0.14)',
+  },
+  green: {
+    light: '#E2F8EE',
+    dark: '#163B30',
+    borderLight: '#CEF2E2',
+    borderDark: '#225747',
+    cardLight: '#F4FCF8',
+    cardDark: '#132924',
+    glowLight: 'rgba(16, 185, 129, 0.08)',
+    glowDark: 'rgba(52, 211, 153, 0.14)',
+  },
+  cyan: {
+    light: '#E0F7FC',
+    dark: '#153947',
+    borderLight: '#CBEFF7',
+    borderDark: '#205568',
+    cardLight: '#F3FCFE',
+    cardDark: '#122730',
+    glowLight: 'rgba(6, 182, 212, 0.08)',
+    glowDark: 'rgba(34, 211, 238, 0.14)',
+  },
+  purple: {
+    light: '#EFEAFF',
+    dark: '#2A214A',
+    borderLight: '#E4DBFE',
+    borderDark: '#413370',
+    cardLight: '#F9F7FF',
+    cardDark: '#1E1A33',
+    glowLight: 'rgba(139, 92, 246, 0.08)',
+    glowDark: 'rgba(167, 139, 250, 0.14)',
+  },
+  amber: {
+    light: '#FEF5D6',
+    dark: '#3D2E16',
+    borderLight: '#FCECC2',
+    borderDark: '#5C4520',
+    cardLight: '#FFFDF5',
+    cardDark: '#261F13',
+    glowLight: 'rgba(245, 158, 11, 0.08)',
+    glowDark: 'rgba(251, 191, 36, 0.14)',
+  },
+  slate: {
+    light: '#FFE9ED',
+    dark: '#3D1D2C',
+    borderLight: '#FDD9E0',
+    borderDark: '#5E2B42',
+    cardLight: '#FFF7F8',
+    cardDark: '#271721',
+    glowLight: 'rgba(244, 63, 94, 0.08)',
+    glowDark: 'rgba(251, 113, 133, 0.14)',
+  },
+  indigo: {
+    light: '#EAEFFF',
+    dark: '#222754',
+    borderLight: '#DCE3FE',
+    borderDark: '#363D7D',
+    cardLight: '#F6F8FF',
+    cardDark: '#191D38',
+    glowLight: 'rgba(99, 102, 241, 0.08)',
+    glowDark: 'rgba(129, 140, 248, 0.14)',
+  },
 };
 
 export const getCategoryTint = (colorKey: string, isDark: boolean) => {
@@ -112,6 +190,8 @@ export const getCategoryTint = (colorKey: string, isDark: boolean) => {
     dot: CATEGORY_DOT_COLORS[colorKey] || '#64748B',
     bg: isDark ? entry.dark : entry.light,
     border: isDark ? entry.borderDark : entry.borderLight,
+    cardBg: isDark ? entry.cardDark : entry.cardLight,
+    glow: isDark ? entry.glowDark : entry.glowLight,
   };
 };
 
@@ -183,7 +263,7 @@ export const AppThemeProvider = ({ children }: { children: React.ReactNode }) =>
       setToast({ message, tone });
       Animated.spring(toastAnim, {
         toValue: 1,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
         tension: 110,
         friction: 12,
       }).start();
@@ -192,7 +272,7 @@ export const AppThemeProvider = ({ children }: { children: React.ReactNode }) =>
         Animated.timing(toastAnim, {
           toValue: 0,
           duration: 180,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }).start(({ finished }) => {
           if (finished) setToast(null);
         });
@@ -256,8 +336,8 @@ export const AppThemeProvider = ({ children }: { children: React.ReactNode }) =>
               ) : null}
               <Text
                 style={{
+                  fontFamily: FONT.semibold,
                   fontSize: 13,
-                  fontWeight: '600',
                   color: isDark ? '#0F172A' : '#F8FAFC',
                 }}
               >

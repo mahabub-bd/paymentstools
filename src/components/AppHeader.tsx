@@ -17,6 +17,7 @@ interface AppHeaderProps {
   onToggleFavorite?: () => void;
   onOpenPalette: () => void;
   onShortcutsClick: () => void;
+  onAboutClick?: () => void;
   onMobileMenuClick?: () => void;
   showMobileMenu?: boolean;
 }
@@ -29,6 +30,7 @@ export const AppHeader = ({
   onToggleFavorite,
   onOpenPalette,
   onShortcutsClick,
+  onAboutClick,
   onMobileMenuClick,
   showMobileMenu,
 }: AppHeaderProps) => {
@@ -122,6 +124,20 @@ export const AppHeader = ({
               Ctrl K
             </kbd>
           </button>
+
+          {onAboutClick && (
+            <button
+              type="button"
+              onClick={onAboutClick}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+              title="About Payment Tools"
+              aria-label="About Payment Tools"
+            >
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </button>
+          )}
 
           <button
             type="button"

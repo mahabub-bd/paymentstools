@@ -10,6 +10,7 @@ interface HomePageHeaderProps {
   activeCategory: HomeCategoryFilter;
   onSelectCategory: (category: HomeCategoryFilter) => void;
   onOpenPalette: () => void;
+  onOpenAbout: () => void;
 }
 
 export const HomePageHeader = ({
@@ -18,32 +19,33 @@ export const HomePageHeader = ({
   activeCategory,
   onSelectCategory,
   onOpenPalette,
+  onOpenAbout,
 }: HomePageHeaderProps) => {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-zinc-800/90 dark:bg-zinc-950/95">
-      <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-10">
+    <header className="sticky top-0 z-40 border-b border-slate-200/75 bg-white/80 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/80">
+      <div className="mx-auto flex h-14 w-full max-w-400 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Left: Brand & Tool Count */}
         <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="flex items-center shrink-0">
-            <BrandLogo className="h-8 w-auto max-w-[168px]" />
+            <BrandLogo className="h-8 w-auto max-w-42" />
           </Link>
           <span className="hidden h-4 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
-          <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 sm:inline-block dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          <span className="hidden rounded-full border border-blue-200/80 bg-blue-50/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700 sm:inline-block dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
             {totalTools} tools
           </span>
         </div>
 
         {/* Center: Quick Category Navigation (xl+) */}
-        <nav className="hidden xl:flex items-center gap-1" aria-label="Tool categories">
+        <nav className="hidden xl:flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 dark:border-zinc-800 dark:bg-zinc-900/70" aria-label="Tool categories">
           <button
             type="button"
             onClick={() => onSelectCategory('all')}
-            className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
               activeCategory === 'all'
-                ? 'bg-slate-100 text-slate-950 dark:bg-zinc-900 dark:text-white'
-                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-100'
+                ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
+                : 'text-slate-600 hover:text-slate-950 dark:text-zinc-300 dark:hover:text-white'
             }`}
           >
             All
@@ -53,10 +55,10 @@ export const HomePageHeader = ({
               key={catId}
               type="button"
               onClick={() => onSelectCategory(catId as keyof typeof TOOL_CATEGORIES)}
-              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
                 activeCategory === catId
-                  ? 'bg-slate-100 text-slate-950 dark:bg-zinc-900 dark:text-white'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-100'
+                  ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-950 dark:text-zinc-300 dark:hover:text-white'
               }`}
             >
               {cat.label}
@@ -69,25 +71,25 @@ export const HomePageHeader = ({
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-950 dark:hover:text-zinc-100"
+            className="inline-flex h-8 items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 px-3 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-950 dark:hover:text-white"
             title="Quick jump (Ctrl+K)"
           >
-            <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <span className="hidden md:inline">Quick jump...</span>
-            <kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 font-mono text-[10px] text-slate-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">
+            <kbd className="rounded-full border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
               Ctrl K
             </kbd>
           </button>
 
           <Link
             to={`/app/${primaryToolId}`}
-            className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-3.5 text-xs font-bold text-white shadow-xs transition-all hover:from-blue-700 hover:to-cyan-700 dark:from-blue-500 dark:to-cyan-500"
           >
             Workspace
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
             </svg>
           </Link>
 
@@ -95,7 +97,7 @@ export const HomePageHeader = ({
             href="https://github.com/mahabub-bd/paymentstools"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
             title="GitHub Repository"
             aria-label="GitHub Repository"
           >
@@ -106,8 +108,20 @@ export const HomePageHeader = ({
 
           <button
             type="button"
+            onClick={onOpenAbout}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
+            title="About Payment Tools"
+            aria-label="About Payment Tools"
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
             onClick={toggleTheme}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >

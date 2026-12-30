@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { saveWebHandoff } from '../utils/toolChaining';
 import {
   CARD_NETWORK_THEMES,
   PaymentCardVisual,
@@ -208,6 +210,7 @@ const buildCard = (
 };
 
 const CardGenerator = ({ className = '' }: { className?: string }) => {
+  const navigate = useNavigate();
   const [selectedType, setSelectedType] = useState<CardNetworkId>('visa');
   const [customBin, setCustomBin] = useState('');
   const [lengthMode, setLengthMode] = useState<'standard' | '16' | '19'>('standard');
@@ -428,6 +431,42 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
                     className="px-2 py-0.5 text-[11px] font-medium rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 hover:border-slate-400 dark:hover:border-zinc-500"
                   >
                     {copiedKey === `t2-${card.id}` ? 'Copied ✓' : 'Track 2'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveWebHandoff({
+                        sourceTool: 'cardgen',
+                        timestamp: Date.now(),
+                        pan: card.panRaw,
+                        expiry: card.expiry,
+                        cvv: card.cvv,
+                        serviceCode: card.serviceCode,
+                      });
+                      navigate('/app/pinblock');
+                    }}
+                    className="px-2 py-0.5 text-[11px] font-semibold rounded border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white"
+                    title="Send PAN to PIN Block Calculator"
+                  >
+                    → PIN
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveWebHandoff({
+                        sourceTool: 'cardgen',
+                        timestamp: Date.now(),
+                        pan: card.panRaw,
+                        expiry: card.expiry,
+                        cvv: card.cvv,
+                        serviceCode: card.serviceCode,
+                      });
+                      navigate('/app/panbin');
+                    }}
+                    className="px-2 py-0.5 text-[11px] font-semibold rounded border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 hover:bg-violet-600 hover:text-white"
+                    title="Inspect PAN / BIN & Luhn"
+                  >
+                    → BIN
                   </button>
                   <button
                     type="button"
