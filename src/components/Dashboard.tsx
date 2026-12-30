@@ -1,12 +1,14 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import type { MenuItem } from '../data';
 import { menuItems, TOOL_CATEGORIES } from '../data';
+import { useToolPreferences } from '../hooks/useToolPreferences';
 import { animationStyles } from './AppAnimations';
 import { AppFooter } from './AppFooter';
 import { AppHeader } from './AppHeader';
 import { AppSidebar } from './AppSidebar';
+import { CommandPalette } from './CommandPalette';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { LoadingScreen } from './LoadingScreen';
 
@@ -46,6 +48,16 @@ const KnowledgeBase = lazy(() => import('./KnowledgeBase'));
 const IssuerEmvTestKeys = lazy(() => import('./IssuerEmvTestKeys'));
 const AidList = lazy(() => import('./AidList'));
 const NdcParser = lazy(() => import('./NdcParser'));
+const KeyCeremonyKcv = lazy(() => import('./KeyCeremonyKcv'));
+const DesAesCalculator = lazy(() => import('./DesAesCalculator'));
+const DukptCalculator = lazy(() => import('./DukptCalculator'));
+const Tr31Decoder = lazy(() => import('./Tr31Decoder'));
+const Ibm3624PinOffset = lazy(() => import('./Ibm3624PinOffset'));
+const Iso8583Builder = lazy(() => import('./Iso8583Builder'));
+const IsoResponseProcessingRef = lazy(() => import('./IsoResponseProcessingRef'));
+const EmvExtendedDecoders = lazy(() => import('./EmvExtendedDecoders'));
+const EmvQrDecoder = lazy(() => import('./EmvQrDecoder'));
+const CurrencyCountryRef = lazy(() => import('./CurrencyCountryRef'));
 
 const ToolFallback = () => (
   <div className="w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6">
@@ -66,9 +78,12 @@ const Dashboard = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
   const [isAnimating, setIsAnimating] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  const { favorites, recentTools, toggleFavorite, recordRecent, clearRecent } = useToolPreferences();
 
   // Get active menu from URL path
   const activeMenu = useMemo(() => {
@@ -100,10 +115,11 @@ const Dashboard = () => {
     localStorage.setItem('sidebarOpen', sidebarOpen.toString());
   }, [sidebarOpen]);
 
-  // Close mobile sidebar on route change
+  // Close mobile sidebar and record recent tool on route change
   useEffect(() => {
     setMobileSidebarOpen(false);
-  }, [location.pathname]);
+    recordRecent(activeMenu);
+  }, [location.pathname, activeMenu, recordRecent]);
 
   // Toggle category collapse
   const toggleCategory = (categoryId: string) => {
@@ -118,13 +134,22 @@ const Dashboard = () => {
     });
   };
 
+  // Expand or collapse all categories
+  const toggleAllCategories = () => {
+    const allIds = Object.keys(TOOL_CATEGORIES);
+    setCollapsedCategories(prev => {
+      const allCollapsed = allIds.every(id => prev.has(id));
+      return allCollapsed ? new Set() : new Set(allIds);
+    });
+  };
+
   // Handle menu change - navigate to route
-  const handleMenuChange = (menuId: string) => {
+  const handleMenuChange = useCallback((menuId: string) => {
     if (menuId === activeMenu) return;
     setIsAnimating(true);
     navigate(`/app/${menuId}`);
-    setTimeout(() => setIsAnimating(false), 300);
-  };
+    setTimeout(() => setIsAnimating(false), 180);
+  }, [activeMenu, navigate]);
 
   // Filter menu items
   const filteredMenuItems = useMemo(() => {
@@ -132,7 +157,9 @@ const Dashboard = () => {
     const query = searchQuery.toLowerCase();
     return menuItems.filter(item =>
       item.label.toLowerCase().includes(query) ||
-      item.description.toLowerCase().includes(query)
+      item.description.toLowerCase().includes(query) ||
+      item.id.toLowerCase().includes(query) ||
+      (item.group && item.group.toLowerCase().includes(query))
     );
   }, [searchQuery]);
 
@@ -154,6 +181,15 @@ const Dashboard = () => {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Command Palette: Ctrl+K / Cmd+K works anywhere
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowKeyboardShortcuts(false);
+        setShowCommandPalette(prev => !prev);
+        return;
+      }
+
+      if (showCommandPalette) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       // Skip if Ctrl or Cmd key is pressed (allows copy, paste, select all, etc.)
       if (e.ctrlKey || e.metaKey) return;
@@ -171,7 +207,7 @@ const Dashboard = () => {
         setShowKeyboardShortcuts(false);
         return;
       }
-      const shortcutItem = menuItems.find(item => item.shortcut === e.key.toLowerCase());
+      const shortcutItem = menuItems.find(item => item.shortcut && item.shortcut === e.key.toLowerCase());
       if (shortcutItem) {
         e.preventDefault();
         handleMenuChange(shortcutItem.id);
@@ -180,13 +216,14 @@ const Dashboard = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showKeyboardShortcuts]);
+  }, [showKeyboardShortcuts, showCommandPalette, handleMenuChange]);
 
   const getCategoryColor = (color: string) => {
     const colors: Record<string, string> = {
       blue: 'bg-blue-500',
-      green: 'bg-green-500',
-      purple: 'bg-purple-500',
+      green: 'bg-emerald-500',
+      cyan: 'bg-cyan-500',
+      purple: 'bg-violet-500',
       amber: 'bg-amber-500',
       slate: 'bg-slate-500',
     };
@@ -199,7 +236,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-black dark:to-zinc-950 overflow-hidden">
+    <div className="flex h-screen bg-slate-50 dark:bg-zinc-950 overflow-hidden">
       {/* Desktop Sidebar */}
       <div className="hidden lg:block h-full">
         <AppSidebar
@@ -207,12 +244,19 @@ const Dashboard = () => {
           searchQuery={searchQuery}
           collapsedCategories={collapsedCategories}
           activeMenu={activeMenu}
+          allMenuItems={menuItems}
           groupedMenuItems={groupedMenuItems}
           toolCategories={TOOL_CATEGORIES}
+          favorites={favorites}
+          recentTools={recentTools}
           onToggle={() => setSidebarOpen(!sidebarOpen)}
           onSearchChange={setSearchQuery}
           onToggleCategory={toggleCategory}
+          onToggleAllCategories={toggleAllCategories}
           onMenuChange={handleMenuChange}
+          onToggleFavorite={toggleFavorite}
+          onClearRecent={clearRecent}
+          onOpenPalette={() => setShowCommandPalette(true)}
           onToggleDarkMode={toggleTheme}
           onShowShortcuts={() => setShowKeyboardShortcuts(true)}
           darkMode={theme === 'dark'}
@@ -226,12 +270,19 @@ const Dashboard = () => {
         searchQuery={searchQuery}
         collapsedCategories={collapsedCategories}
         activeMenu={activeMenu}
+        allMenuItems={menuItems}
         groupedMenuItems={groupedMenuItems}
         toolCategories={TOOL_CATEGORIES}
+        favorites={favorites}
+        recentTools={recentTools}
         onToggle={() => setMobileSidebarOpen(!mobileSidebarOpen)}
         onSearchChange={setSearchQuery}
         onToggleCategory={toggleCategory}
+        onToggleAllCategories={toggleAllCategories}
         onMenuChange={handleMenuChange}
+        onToggleFavorite={toggleFavorite}
+        onClearRecent={clearRecent}
+        onOpenPalette={() => setShowCommandPalette(true)}
         onToggleDarkMode={toggleTheme}
         onShowShortcuts={() => setShowKeyboardShortcuts(true)}
         darkMode={theme === 'dark'}
@@ -245,14 +296,17 @@ const Dashboard = () => {
           activeItem={activeItem}
           getCategoryColor={getCategoryColor}
           toolCategories={TOOL_CATEGORIES}
+          isFavorite={activeItem ? favorites.includes(activeItem.id) : false}
+          onToggleFavorite={activeItem ? () => toggleFavorite(activeItem.id) : undefined}
+          onOpenPalette={() => setShowCommandPalette(true)}
           onShortcutsClick={() => setShowKeyboardShortcuts(true)}
           onMobileMenuClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
           showMobileMenu={mobileSidebarOpen}
         />
 
         {/* Content Area */}
-        <div className="px-4 py-6 flex-1">
-          <div className={`transition-all duration-500 ${isAnimating ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`}>
+        <div className="px-4 py-5 flex-1">
+          <div className={`transition-opacity duration-200 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
             <Suspense fallback={<ToolFallback />}>
               <Routes>
                 <Route path="/" element={<IsoBitmapEditor />} />
@@ -292,6 +346,16 @@ const Dashboard = () => {
                 <Route path="/emvtestkeys" element={<IssuerEmvTestKeys />} />
                 <Route path="/knowledgebase" element={<KnowledgeBase />} />
                 <Route path="/ndcparser" element={<NdcParser />} />
+                <Route path="/keyceremony" element={<KeyCeremonyKcv />} />
+                <Route path="/desaes" element={<DesAesCalculator />} />
+                <Route path="/dukpt" element={<DukptCalculator />} />
+                <Route path="/tr31" element={<Tr31Decoder />} />
+                <Route path="/ibm3624" element={<Ibm3624PinOffset />} />
+                <Route path="/isobuilder" element={<Iso8583Builder />} />
+                <Route path="/isoresponse" element={<IsoResponseProcessingRef />} />
+                <Route path="/emvdecoders" element={<EmvExtendedDecoders />} />
+                <Route path="/emvqr" element={<EmvQrDecoder />} />
+                <Route path="/iso4217" element={<CurrencyCountryRef />} />
               </Routes>
             </Suspense>
           </div>
@@ -299,18 +363,18 @@ const Dashboard = () => {
 
         {/* Footer */}
         <AppFooter />
-
-        {/* Home Button */}
-        <Link
-          to="/"
-          className="fixed bottom-6 right-6 p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 z-50"
-          title="Back to home"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-        </Link>
       </main>
+
+      {/* Command Palette */}
+      <CommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        menuItems={menuItems}
+        favorites={favorites}
+        recentTools={recentTools}
+        onSelectTool={handleMenuChange}
+        onToggleFavorite={toggleFavorite}
+      />
 
       {/* Keyboard Shortcuts Modal */}
       <KeyboardShortcutsModal

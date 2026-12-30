@@ -10,54 +10,127 @@ interface ToolCategories {
 }
 
 interface AppHeaderProps {
-  activeItem?: { label: string; description: string; category: string; icon: string } | null;
+  activeItem?: { id: string; label: string; description: string; category: string; icon: string } | null;
   getCategoryColor: (color: string) => string;
   toolCategories: ToolCategories;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  onOpenPalette: () => void;
   onShortcutsClick: () => void;
   onMobileMenuClick?: () => void;
   showMobileMenu?: boolean;
 }
 
-export const AppHeader = ({ activeItem, getCategoryColor, toolCategories, onShortcutsClick, onMobileMenuClick, showMobileMenu }: AppHeaderProps) => {
+export const AppHeader = ({
+  activeItem,
+  getCategoryColor,
+  toolCategories,
+  isFavorite = false,
+  onToggleFavorite,
+  onOpenPalette,
+  onShortcutsClick,
+  onMobileMenuClick,
+  showMobileMenu,
+}: AppHeaderProps) => {
+  const category = activeItem ? toolCategories[activeItem.category] : undefined;
+
   return (
-    <header className="bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-zinc-800/50 sticky top-0 z-10 transition-all duration-300">
-      <div className="px-3 sm:px-4 py-3 sm:py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-            {/* Mobile Menu Button */}
-            {onMobileMenuClick && (
-              <button
-                onClick={onMobileMenuClick}
-                className="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-all duration-300 text-slate-600 dark:text-slate-400 flex-shrink-0"
-                aria-label="Toggle menu"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  {showMobileMenu ? (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  ) : (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                  )}
-                </svg>
-              </button>
-            )}
-            <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center text-lg sm:text-xl text-white shadow-lg transition-all duration-500 flex-shrink-0 ${getCategoryColor((toolCategories as Record<string, { color: string }>)[activeItem?.category || 'utilities']?.color || 'slate')}`}>
-              {activeItem?.icon}
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-white truncate">
+    <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/95">
+      <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          {/* Mobile Menu Button */}
+          {onMobileMenuClick && (
+            <button
+              type="button"
+              onClick={onMobileMenuClick}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
+              aria-label="Toggle menu"
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {showMobileMenu ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
+          )}
+
+          <span className="shrink-0 text-lg leading-none">{activeItem?.icon || '🛠️'}</span>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-white">
                 {activeItem?.label || 'Payment Tools'}
-              </h2>
-              <p className="text-[10px] sm:text-xs text-slate-500 dark:text-zinc-500 truncate hidden xs:block">{activeItem?.description}</p>
+              </h1>
+              {category && (
+                <span className="hidden items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 sm:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                  <span className={`h-1.5 w-1.5 rounded-full ${getCategoryColor(category.color)}`} />
+                  {category.label}
+                </span>
+              )}
             </div>
+            {activeItem?.description && (
+              <p className="hidden truncate text-xs text-slate-500 sm:block dark:text-zinc-500">
+                {activeItem.description}
+              </p>
+            )}
           </div>
+        </div>
+
+        {/* Right Actions */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {activeItem && onToggleFavorite && (
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                isFavorite
+                  ? 'border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-400'
+                  : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-500 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
+              }`}
+              title={isFavorite ? 'Unpin tool' : 'Pin tool to sidebar'}
+              aria-label={isFavorite ? 'Unpin tool' : 'Pin tool'}
+            >
+              <svg
+                className="h-3.5 w-3.5"
+                fill={isFavorite ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+                />
+              </svg>
+            </button>
+          )}
+
           <button
-            onClick={onShortcutsClick}
-            className="p-1.5 sm:p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-all duration-300 text-slate-400 hover:scale-110 hover:rotate-12 flex-shrink-0"
-            title="Keyboard shortcuts (?)"
+            type="button"
+            onClick={onOpenPalette}
+            className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+            title="Quick jump (Ctrl+K)"
           >
-            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
+            <span className="hidden md:inline">Jump...</span>
+            <kbd className="hidden rounded border border-slate-200 bg-white px-1 py-0.5 font-mono text-[10px] sm:inline-block dark:border-zinc-700 dark:bg-zinc-950">
+              Ctrl K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={onShortcutsClick}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+            title="Keyboard shortcuts (?)"
+            aria-label="Keyboard shortcuts"
+          >
+            <span className="font-mono text-xs font-semibold">?</span>
           </button>
         </div>
       </div>

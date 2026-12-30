@@ -113,8 +113,8 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
     ws['!merges'] = [
       { s: { r: 0, c: 0 }, e: { r: 0, c: 4 } },
       { s: { r: 2, c: 1 }, e: { r: 2, c: 4 } },
-      { s: { r: 4, c: 1 }, e: { r: 4, c: 2 } },
-      { s: { r: 4, c: 4 }, e: { r: 4, c: 4 } }
+      { s: { r: 4, c: 1 }, e: { r: 4, c: 4 } },
+      { s: { r: 6, c: 1 }, e: { r: 6, c: 4 } }
     ];
 
     const borderStyle = { style: 'thin', color: { auto: 1 } };
@@ -140,7 +140,7 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
           }
         };
 
-        if (R === 7) {
+        if (R === 8) {
           ws[cellAddress].s = {
             ...ws[cellAddress].s,
             fill: { fgColor: { rgb: 'dbeafe' } },
@@ -171,21 +171,28 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
       const timer = setTimeout(() => {
         try {
           const cleanInput = input.replace(/\s/g, '');
-          console.log('Parsing message, length:', cleanInput.length);
-          console.log('First 100 chars:', cleanInput.substring(0, 100));
           const result = parseISO8583(cleanInput, { hasLengthPrefix, hasTPDU, msbFirstBitmap: true });
-          console.log('Parse result MTI:', result.mti);
-          console.log('Parse result bitmap:', result.primaryBitmap);
-          console.log('Parse result fields:', Object.keys(result.fields).length, 'fields');
-          console.log('Present fields:', result.presentFields);
           setParsedResult(result);
           const validation = validateISO8583(cleanInput, { hasLengthPrefix, hasTPDU });
           setValidationResult(validation);
         } catch (e) {
-          // Show error in warnings - don't set partial result to avoid type issues
-          console.error('Parse error:', e);
+          setParsedResult({
+            mti: '',
+            mtiDescription: '',
+            bitmap: '',
+            primaryBitmap: '',
+            presentFields: [],
+            fields: {},
+            rawMessage: input,
+            rawLength: input.length,
+            hasSecondaryBitmap: false,
+            hasTPDU,
+            tpdu: undefined,
+            lengthPrefix: undefined,
+            warnings: [(e as Error).message]
+          });
         }
-      }, 300);
+      }, 250);
       return () => clearTimeout(timer);
     } else if (input.trim().length === 0) {
       setParsedResult(null);
@@ -484,10 +491,10 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
                   <div className="hidden lg:block overflow-x-auto">
                     <table className="w-full text-sm" style={{ tableLayout: 'fixed' }}>
                       <colgroup>
-                        <col style={{ width: '50px' }} />
-                        <col style={{ width: '220px' }} />
-                        <col style={{ width: '180px' }} />
-                        <col style={{ width: '180px' }} />
+                        <col style={{ width: '76px' }} />
+                        <col style={{ width: '24%' }} />
+                        <col style={{ width: '34%' }} />
+                        <col style={{ width: '34%' }} />
                       </colgroup>
                       <thead>
                         <tr className="border-b border-slate-200 dark:border-zinc-700">
@@ -501,20 +508,20 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
                         {Object.entries(parsedResult.fields)
                           .filter(([key]) => key !== '0')
                           .sort(([a], [b]) => parseInt(a) - parseInt(b))
-                          .map(([fieldNum, field]: [string, any]) => {
+                          .map(([fieldNum, field]: [string, ParsedField]) => {
                             const decodedValue = field.displayValue || '<empty>';
-                            const shouldWrapDecoded = decodedValue.length > 72 || decodedValue.includes('\n');
+                            const emvHex = field.dataValue ?? field.rawValue.substring(field.lengthType === 'llllvar' ? 4 : 6);
 
                             return (
                               <tr
                                 key={fieldNum}
-                                className="border-b border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                                className="border-b border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 align-top"
                               >
-                                <td className="py-2 px-3 font-mono text-blue-600 dark:text-blue-400 text-xs font-bold">
+                                <td className="py-2 px-3 font-mono text-blue-600 dark:text-blue-400 text-xs font-bold whitespace-nowrap">
                                   {parseInt(fieldNum) === -2 ? 'Length' : parseInt(fieldNum) >= 0 ? fieldNum : 'TPDU'}
                                 </td>
                                 <td className="py-2 px-3 text-slate-700 dark:text-slate-300 text-xs">
-                                  <div className="font-medium truncate">{field.name}</div>
+                                  <div className="font-medium break-words">{field.name}</div>
                                   <div className="text-slate-500 dark:text-zinc-500 text-[10px] mt-0.5">
                                     {(() => {
                                       const fieldDef = ISO8583_FIELD_DEFINITIONS[parseInt(fieldNum)];
@@ -529,12 +536,12 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
                                   {field.rawValue}
                                 </td>
                                 <td className="py-2 px-3 text-slate-700 dark:text-slate-300 text-xs">
-                                  {fieldNum === '55' && field.rawValue && field.rawValue.length > 4 ? (
+                                  {fieldNum === '55' && emvHex.length > 0 ? (
                                     <div className="w-full">
-                                      <EmvTlvDisplay hexData={field.rawValue.substring(field.lengthType === 'llllvar' ? 4 : 6)} />
+                                      <EmvTlvDisplay hexData={emvHex} />
                                     </div>
                                   ) : (
-                                    <span className={shouldWrapDecoded ? 'block whitespace-pre-wrap break-words leading-relaxed' : 'block whitespace-nowrap overflow-hidden text-ellipsis'}>
+                                    <span className="block whitespace-pre-wrap break-words leading-relaxed">
                                       {decodedValue}
                                     </span>
                                   )}
@@ -586,8 +593,8 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
                               <div>
                                 <span className="text-[10px] text-slate-500 dark:text-zinc-500 uppercase tracking-wide">Decoded</span>
                                 <div className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-                                  {fieldNum === '55' && field.rawValue && field.rawValue.length > 4 ? (
-                                    <EmvTlvDisplay hexData={field.rawValue.substring(field.lengthType === 'llllvar' ? 4 : 6)} />
+                                  {fieldNum === '55' && (field.dataValue || field.rawValue.length > 4) ? (
+                                    <EmvTlvDisplay hexData={field.dataValue ?? field.rawValue.substring(field.lengthType === 'llllvar' ? 4 : 6)} />
                                   ) : (
                                     <span className="block whitespace-pre-wrap break-words leading-relaxed">
                                       {decodedValue}

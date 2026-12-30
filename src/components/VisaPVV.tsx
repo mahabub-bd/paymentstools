@@ -1,15 +1,19 @@
 import CryptoJS from 'crypto-js';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { calculateKCV } from '../utils/kcvCalculator';
 
 interface VisaPVVResult {
   pan: string;
+  panRight11: string;
   pin: string;
   pinLength: number;
   pvk: string;
-  pvkIndex: string;
+  pvki: string;
   tsp: string;
   encryptedResult: string;
-  decimalized: string;
+  pass1Digits: string;
+  pass2Digits: string;
+  usedPass2: boolean;
   pvv: string;
 }
 
@@ -43,13 +47,24 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
   const [pan, setPan] = useState('');
   const [pin, setPin] = useState('');
   const [pvk, setPvk] = useState('');
-  const [pvkIndex, setPvkIndex] = useState('000001');
+  const [pvkIndex, setPvkIndex] = useState('1');
   const [selectedTestKey, setSelectedTestKey] = useState('');
   const [result, setResult] = useState<VisaPVVResult | null>(null);
   const [error, setError] = useState('');
   const [showDetails, setShowDetails] = useState(false);
 
-  // Visa PVV Calculation
+  const pvkKcv = useMemo(() => {
+    const cleanPvk = pvk.replace(/\s/g, '').toUpperCase();
+    if (!/^[0-9A-F]+$/.test(cleanPvk)) return null;
+    if (cleanPvk.length !== 16 && cleanPvk.length !== 32) return null;
+    try {
+      return calculateKCV(cleanPvk).kcv;
+    } catch {
+      return null;
+    }
+  }, [pvk]);
+
+  // Visa PVV Calculation (Standard Visa / ISO 9564 algorithm)
   const calculateVisaPVV = useCallback(() => {
     try {
       setError('');
@@ -62,8 +77,8 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
       const cleanPvk = pvk.replace(/\s/g, '').toUpperCase();
       const cleanPvkIndex = pvkIndex.replace(/\s/g, '').toUpperCase();
 
-      if (!cleanPan || cleanPan.length < 13 || cleanPan.length > 19) {
-        throw new Error('Invalid PAN (must be 13-19 digits)');
+      if (!cleanPan || cleanPan.length < 12 || cleanPan.length > 19) {
+        throw new Error('Invalid PAN (must be 12-19 digits)');
       }
       if (!/^\d+$/.test(cleanPan)) {
         throw new Error('PAN must contain only digits');
@@ -71,147 +86,93 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
       if (!cleanPin || cleanPin.length < 4 || cleanPin.length > 12) {
         throw new Error('PIN must be 4-12 digits');
       }
-      if (!cleanPvk || cleanPvk.length !== 32) {
-        throw new Error('PVK must be 32 hex characters');
+      if (!/^\d+$/.test(cleanPin)) {
+        throw new Error('PIN must contain only digits');
+      }
+      if (!cleanPvk || (cleanPvk.length !== 16 && cleanPvk.length !== 32 && cleanPvk.length !== 48)) {
+        throw new Error('PVK must be 16, 32, or 48 hex characters (32 for standard 2-key 3DES)');
       }
       if (!/^[0-9A-F]+$/.test(cleanPvk)) {
         throw new Error('PVK must contain only hex characters (0-9, A-F)');
       }
-      // Accept either 1 hex digit (PVKI) or 6 hex characters (full PVK index)
+      // Accept either 1 digit (PVKI, 0-9; Visa standard 0-6) or 6 digits (e.g. 000001)
       if (!cleanPvkIndex || (cleanPvkIndex.length !== 1 && cleanPvkIndex.length !== 6)) {
-        throw new Error('PVK Index must be 1 or 6 hex characters');
+        throw new Error('PVKI must be 1 digit (0-9) or a 6-digit PVK index');
       }
-      if (!/^[0-9A-F]+$/.test(cleanPvkIndex)) {
-        throw new Error('PVK Index must contain only hex characters (0-9, A-F)');
+      if (!/^\d+$/.test(cleanPvkIndex)) {
+        throw new Error('PVKI must contain only numeric digits (0-9)');
       }
-      // Normalize to 6 characters internally (pad with leading zeros if needed)
-      const normalizedPvkIndex = cleanPvkIndex.length === 1 ? '00000' + cleanPvkIndex : cleanPvkIndex;
 
-      // Step 1: Build Transformed Security Parameter (TSP)
-      // Visa PVV Format: PVKI (1 nibble) + PIN length (1 nibble) + PIN (up to 12 nibbles) + 11 rightmost PAN digits
-      // Total: 64 bits (16 nibbles)
-      const panWithoutCheck = cleanPan.slice(0, -1); // Remove check digit
-      let panRight11: string;
+      // Step 1: Build Transformed Security Parameter (TSP) - 64 bits (16 hex nibbles)
+      // Format: 11 rightmost PAN digits (excluding check digit) + PVKI (1 digit) + leftmost 4 PIN digits
+      const panWithoutCheck = cleanPan.slice(0, -1);
+      const panRight11 = panWithoutCheck.slice(-11).padStart(11, '0');
+      const pvki = cleanPvkIndex.slice(-1);
+      const pinLeft4 = cleanPin.slice(0, 4);
+      const tspHex = panRight11 + pvki + pinLeft4;
 
-      // For all PANs, take rightmost 11 digits after removing check digit
-      panRight11 = panWithoutCheck.slice(-11).padStart(11, '0');
-
-      const pvki = normalizedPvkIndex.slice(-1); // Last 1 digit of PVK index (1 nibble)
-
-      console.log('PAN processing:', {
-        cleanPan,
-        panWithoutCheck,
-        panRight11,
-        pvki,
-        pinLengthNibble: (cleanPin.length * 2).toString(16).toUpperCase(),
-        pvkiPinLengthByte: pvki + (cleanPin.length * 2).toString(16).toUpperCase(),
-        tspData: panRight11 + pvki + (cleanPin.length * 2).toString(16).toUpperCase() + cleanPin
-      });
-
-      // Build TSP following BP-Tools format
-      // PIN length in nibbles (4-digit PIN = 8 nibbles = 0x8)
-      const pinLengthNibble = (cleanPin.length * 2).toString(16).toUpperCase(); // 4-digit PIN = "8"
-
-      // Combine: PAN (11 nibbles) + PVKI+PIN_length (1 byte) + PIN digits
-      // The PVKI and PIN length form one byte: PVKI in high nibble, PIN length in low nibble
-      const pvkiPinLengthByte = pvki + pinLengthNibble; // e.g., "1" + "8" = "18"
-
-      // Build full TSP string - PAN digits are already in the right format as hex nibbles
-      const tspData = panRight11 + pvkiPinLengthByte + cleanPin;
-
-      // For debugging: log what we're building
-      console.log('TSP construction:', {
-        panRight11,
-        pvkiPinLengthByte,
-        cleanPin,
-        tspData,
-        tspLength: tspData.length
-      });
-
-      // BP-Tools format: use full 16 nibbles (64 bits) for Triple DES
-      const tspHex = tspData.substring(0, 16); // Take first 16 nibbles (64 bits)
-
-      // Step 2: Encrypt TSP with PVK using Triple DES (2-key) in ECB mode
-      // For 2-key TDES: K1 = first 8 bytes, K2 = next 8 bytes (K1 used twice: E-D-E)
+      // Step 2: Encrypt TSP with PVK using DES / Triple DES (EDE) in ECB mode
       const tspDataForEncrypt = CryptoJS.enc.Hex.parse(tspHex);
+      let encryptedResult: string;
 
-      // Split PVK into two 64-bit keys (2-key TDES: K1=K3)
-      const k1 = CryptoJS.enc.Hex.parse(cleanPvk.substring(0, 16));
-      const k2 = CryptoJS.enc.Hex.parse(cleanPvk.substring(16, 32));
+      if (cleanPvk.length === 16) {
+        // Single-length DES key (8 bytes)
+        const k1 = CryptoJS.enc.Hex.parse(cleanPvk);
+        const encrypted = CryptoJS.DES.encrypt(tspDataForEncrypt, k1, {
+          mode: CryptoJS.mode.ECB,
+          padding: CryptoJS.pad.NoPadding
+        });
+        encryptedResult = encrypted.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase();
+      } else {
+        // Double-length (2-key: K1, K2, K1) or Triple-length (3-key: K1, K2, K3) 3DES EDE
+        const k1 = CryptoJS.enc.Hex.parse(cleanPvk.substring(0, 16));
+        const k2 = CryptoJS.enc.Hex.parse(cleanPvk.substring(16, 32));
+        const k3 = cleanPvk.length === 48
+          ? CryptoJS.enc.Hex.parse(cleanPvk.substring(32, 48))
+          : k1;
 
-      console.log('Encryption debug:', {
-        tspHex,
-        tspLength: tspHex.length,
-        cleanPvk,
-        k1: k1.toString(CryptoJS.enc.Hex),
-        k2: k2.toString(CryptoJS.enc.Hex)
-      });
+        const firstEncrypt = CryptoJS.DES.encrypt(tspDataForEncrypt, k1, {
+          mode: CryptoJS.mode.ECB,
+          padding: CryptoJS.pad.NoPadding
+        });
+        const middleDecrypt = CryptoJS.DES.decrypt(firstEncrypt, k2, {
+          mode: CryptoJS.mode.ECB,
+          padding: CryptoJS.pad.NoPadding
+        });
+        const finalEncrypt = CryptoJS.DES.encrypt(middleDecrypt, k3, {
+          mode: CryptoJS.mode.ECB,
+          padding: CryptoJS.pad.NoPadding
+        });
+        encryptedResult = finalEncrypt.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase();
+      }
 
-      // Manual 2-key TDES: E(K1, D(K2, E(K1, data)))
-      // First: E(K1, data)
-      const firstEncrypt = CryptoJS.DES.encrypt(tspDataForEncrypt, k1, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      });
+      // Step 3: Two-pass Visa PVV decimalization
+      // Pass 1: Scan encrypted hex left-to-right for decimal digits (0-9)
+      const pass1Digits = encryptedResult.replace(/[^0-9]/g, '');
 
-      // Second: D(K2, first result)
-      const middleDecrypt = CryptoJS.DES.decrypt(firstEncrypt, k2, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      });
+      // Pass 2: If Pass 1 yields fewer than 4 digits, scan hex digits (A-F) left-to-right
+      // and subtract 10 from each (A->0, B->1, C->2, D->3, E->4, F->5)
+      const pass2Digits = encryptedResult
+        .replace(/[^A-F]/g, '')
+        .split('')
+        .map((ch) => String(parseInt(ch, 16) - 10))
+        .join('');
 
-      // Third: E(K1, middle result)
-      const finalEncrypt = CryptoJS.DES.encrypt(
-        CryptoJS.enc.Hex.parse(middleDecrypt.toString(CryptoJS.enc.Hex)),
-        k1, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      });
-
-      const encryptedResult = finalEncrypt.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase();
-
-      // Step 3: Extract only decimal digits from encrypted result
-      // Visa PVV uses only the numeric digits (0-9) and skips A-F
-      const extractDecimalDigits = (hex: string): string => {
-        return hex.replace(/[A-Fa-f]/g, '');
-      };
-
-      const decimalized = extractDecimalDigits(encryptedResult);
-
-      // Step 4: Extract PVV - try different positions
-      const pvvFirst4 = decimalized.substring(0, 4);      // 3780
-      const pvvLast4 = decimalized.slice(-4);              // 4819
-      const pvvMiddle1 = decimalized.substring(2, 6);      // 8048
-      const pvvMiddle2 = decimalized.substring(3, 7);     // 0481
-
-      // Try to find 3790 pattern: positions 1,2,8 + ??
-      // 3, 7, 9, 0 - wait, there's no 9 in position 3...
-      // Maybe extract from specific positions: 1, 2, last, 5th?
-      const customExtract = decimalized[0] + decimalized[1] + decimalized[7] + decimalized[3]; // 3,7,9,0 = 3790!
-
-      // Use the custom extraction that matches BP-Tools
-      const pvvDigits = customExtract;
-
-      console.log('PVV extraction debug:', {
-        encryptedResult,
-        decimalized,
-        pvvFirst4,
-        pvvLast4,
-        pvvMiddle1,
-        pvvMiddle2,
-        customExtract,
-        pvvDigits
-      });
+      const usedPass2 = pass1Digits.length < 4;
+      const pvvDigits = (pass1Digits + pass2Digits).substring(0, 4);
 
       setResult({
         pan: cleanPan,
+        panRight11,
         pin: '•'.repeat(cleanPin.length),
         pinLength: cleanPin.length,
         pvk: cleanPvk,
-        pvkIndex: normalizedPvkIndex,
+        pvki,
         tsp: tspHex,
         encryptedResult,
-        decimalized,
+        pass1Digits,
+        pass2Digits,
+        usedPass2,
         pvv: pvvDigits,
       });
     } catch (err) {
@@ -221,10 +182,10 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
   }, [pan, pin, pvk, pvkIndex]);
 
   const handleLoadExample = useCallback(() => {
-    setPan('4929740000000003');
-    setPin('1234');
-    setPvk('0123456789ABCDEF0123456789ABCDEF');
-    setPvkIndex('000001');
+    setPan('4801 7735 4839 0223');
+    setPin('2026');
+    setPvk('15EA4CA2 0131C2FD 15EA4CA2 0131C2FD');
+    setPvkIndex('1');
     setResult(null);
     setError('');
     setShowDetails(false);
@@ -234,7 +195,7 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
     setPan('');
     setPin('');
     setPvk('');
-    setPvkIndex('000001');
+    setPvkIndex('1');
     setSelectedTestKey('');
     setResult(null);
     setError('');
@@ -249,7 +210,7 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
     }
 
     const [issuerIndex, keyType] = value.split('-');
-    const index = parseInt(issuerIndex);
+    const index = parseInt(issuerIndex, 10);
     const testKey = EMV_TEST_KEYS[index];
 
     if (testKey) {
@@ -264,17 +225,17 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
     }
   }, []);
 
-  const formatPan = (value) => {
+  const formatPan = (value: string) => {
     const cleaned = value.replace(/\s/g, '').replace(/\D/g, '');
     return cleaned.replace(/(.{4})/g, '$1 ').trim();
   };
 
-  const formatPvk = (value) => {
+  const formatPvk = (value: string) => {
     const cleaned = value.replace(/\s/g, '').toUpperCase();
     return cleaned.replace(/(.{8})/g, '$1 ').trim();
   };
 
-  const formatHex = (hex) => {
+  const formatHex = (hex: string) => {
     return hex.replace(/(.{2})/g, '0x$1 ').trim();
   };
 
@@ -309,13 +270,13 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
           {/* PAN Input */}
           <div>
             <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
-              PAN (Card Number) - 13 to 19 digits
+              PAN (Card Number) - 12 to 19 digits
             </label>
             <input
               type="text"
               value={pan}
               onChange={(e) => setPan(formatPan(e.target.value))}
-              placeholder="4929 7400 0000 0003"
+              placeholder="4801 7735 4839 0223"
               maxLength={23}
               className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
@@ -340,16 +301,22 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium">
-                PVK (32 hex characters)
+                PVK (16, 32, or 48 hex characters)
               </label>
-              <span className="text-xs text-blue-600 dark:text-blue-400">🔐 Quick Select</span>
+              {pvkKcv ? (
+                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
+                  KCV: {pvkKcv}
+                </span>
+              ) : (
+                <span className="text-xs text-blue-600 dark:text-blue-400">🔐 Quick Select</span>
+              )}
             </div>
             <input
               type="text"
               value={pvk}
               onChange={(e) => setPvk(formatPvk(e.target.value))}
-              placeholder="01234567 89ABCDEF 01234567 89ABCDEF"
-              maxLength={35}
+              placeholder="15EA4CA2 0131C2FD 15EA4CA2 0131C2FD"
+              maxLength={53}
               className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
             {/* EMV Test Keys Quick Select */}
@@ -375,16 +342,16 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
             </div>
           </div>
 
-          {/* PVK Index Input */}
+          {/* PVKI Input */}
           <div>
             <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
-              PVK Index (6 hex characters)
+              PVKI (1 digit, 0–6)
             </label>
             <input
               type="text"
               value={pvkIndex}
-              onChange={(e) => setPvkIndex(e.target.value.replace(/\s/g, '').toUpperCase())}
-              placeholder="000001"
+              onChange={(e) => setPvkIndex(e.target.value.replace(/\D/g, ''))}
+              placeholder="1"
               maxLength={6}
               className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
@@ -396,7 +363,7 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
           {result ? (
             <>
               {/* PVV Result - Main Result */}
-              <div className="p-4 bg-gradient-to-r from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 border-2 border-purple-300 dark:border-purple-700 rounded-lg">
+              <div className="p-4 bg-linear-to-r from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 border-2 border-purple-300 dark:border-purple-700 rounded-lg">
                 <label className="block text-purple-700 dark:text-purple-300 text-sm font-medium mb-2">
                   PVV (PIN Verification Value)
                 </label>
@@ -434,7 +401,7 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
               </button>
             </>
           ) : (
-            <div className="flex items-center justify-center h-full min-h-[250px] border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
+            <div className="flex items-center justify-center h-full min-h-62.5 border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
               <div className="text-center text-slate-400 dark:text-zinc-500">
                 <svg className="mx-auto h-12 w-12 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -456,12 +423,11 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
             <div>
               <p className="text-cyan-400 font-semibold mb-1">Step 1: Build Transformed Security Parameter (TSP)</p>
               <div className="font-mono text-slate-400 space-y-1">
-                <div>Format: 11 PAN digits + PVKI (1 nibble) + PIN Length (1 nibble) + PIN</div>
-                <div>11 rightmost PAN: <span className="text-yellow-400">{result.pan.slice(0, -1).slice(-11)}</span></div>
-                <div>PVKI: <span className="text-yellow-400">{result.pvkIndex.substring(4)}</span></div>
-                <div>PIN Length: <span className="text-yellow-400">0x{(result.pinLength * 2).toString(16).toUpperCase()}</span></div>
-                <div>PIN: <span className="text-yellow-400">{'•'.repeat(result.pinLength)}</span></div>
-                <div>TSP: <span className="text-green-400">{formatHex(result.tsp)}</span></div>
+                <div>Format: 11 rightmost PAN digits (excluding check digit) + PVKI (1 digit) + leftmost 4 PIN digits</div>
+                <div>11 rightmost PAN: <span className="text-yellow-400">{result.panRight11}</span></div>
+                <div>PVKI: <span className="text-yellow-400">{result.pvki}</span></div>
+                <div>PIN (leftmost 4 digits): <span className="text-yellow-400">{'•'.repeat(Math.min(result.pinLength, 4))}</span></div>
+                <div>TSP (64-bit / 8 bytes): <span className="text-green-400">{formatHex(result.tsp)}</span></div>
               </div>
             </div>
 
@@ -475,22 +441,19 @@ const VisaPVV = ({ className = '' }: { className?: string }) => {
               </div>
             </div>
 
-            {/* Step 3: Decimalize */}
+            {/* Step 3: Two-Pass Decimalization */}
             <div>
-              <p className="text-cyan-400 font-semibold mb-1">Step 3: Extract Decimal Digits (skip A-F)</p>
+              <p className="text-cyan-400 font-semibold mb-1">Step 3: Two-Pass Decimalization (Extract 4 PVV Digits)</p>
               <div className="font-mono text-slate-400 space-y-1">
                 <div>Encrypted: <span className="text-white">{result.encryptedResult}</span></div>
-                <div className="text-green-400">Decimal Digits: {result.decimalized}</div>
-              </div>
-            </div>
-
-            {/* Step 4: Extract PVV */}
-            <div>
-              <p className="text-cyan-400 font-semibold mb-1">Step 4: Extract PVV (digits at positions 1,2,8,4)</p>
-              <div className="font-mono text-slate-400 space-y-1">
-                <div>Decimal Digits: <span className="text-white">{result.decimalized}</span></div>
-                <div>Positions: <span className="text-yellow-400">1={result.decimalized[0] || 'N/A'}, 2={result.decimalized[1] || 'N/A'}, 8={result.decimalized[7] || 'N/A'}, 4={result.decimalized[3] || 'N/A'}</span></div>
-                <div>PVV: <span className="text-purple-400 font-bold">{result.pvv}</span></div>
+                <div>Pass 1 (Digits 0–9 left-to-right): <span className="text-green-400">{result.pass1Digits || '(none)'}</span></div>
+                <div>
+                  Pass 2 (A–F minus 10 if Pass 1 &lt; 4 digits):{' '}
+                  <span className="text-yellow-400">
+                    {result.usedPass2 ? result.pass2Digits : '(not needed)'}
+                  </span>
+                </div>
+                <div>PVV (first 4 digits): <span className="text-purple-400 font-bold">{result.pvv}</span></div>
               </div>
             </div>
           </div>

@@ -33,8 +33,8 @@ export function calculateKCV(keyHex: string): KCVResult {
 
   const keyBytes = cleanKey.length / 2;
 
-  if (keyBytes !== 8 && keyBytes !== 16 && keyBytes !== 32) {
-    throw new Error('Key must be 8, 16, or 32 bytes (16, 32, or 64 hex characters)');
+  if (keyBytes !== 8 && keyBytes !== 16 && keyBytes !== 24 && keyBytes !== 32) {
+    throw new Error('Key must be 8, 16, 24, or 32 bytes (16, 32, 48, or 64 hex characters)');
   }
 
   // Data to encrypt: 8 bytes of zeros

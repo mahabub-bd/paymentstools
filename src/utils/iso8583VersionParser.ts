@@ -65,6 +65,7 @@ export interface ParsedField {
   number: number;
   name: string;
   rawValue: string;
+  dataValue?: string;
   displayValue: string;
   length: number;
   type: FieldType;
@@ -385,6 +386,7 @@ export function parseISO8583(
       }
 
       const declaredLength = parseInt(lengthPrefix, 16);
+      const actualPayloadBytes = (cleanHex.length - 4) / 2;
       result.lengthPrefix = lengthPrefix;
       result.fields[-2] = {
         number: -2,
@@ -396,6 +398,11 @@ export function parseISO8583(
         lengthType: LengthType.FIXED,
         isPresent: true
       };
+      if (actualPayloadBytes !== declaredLength) {
+        result.warnings.push(
+          `Length prefix declares ${declaredLength} bytes, but payload is ${actualPayloadBytes} bytes`
+        );
+      }
       pos += 4;
     }
 
@@ -424,24 +431,24 @@ export function parseISO8583(
       throw new Error('Message too short (minimum 20 hex characters required after TPDU)');
     }
 
-    // Parse MTI (4 chars, could be hex "0200" or hex-encoded ASCII "31313030")
+    // Parse MTI (4 hex chars BCD e.g. "0200", or 8 hex chars ASCII e.g. "30323030")
     let mtiHex = cleanHex.substring(pos, pos + 4);
     let mtiDecoded = mtiHex;
+    let isAsciiEncoded = false;
 
-    // Check if MTI is hex-encoded ASCII (8 chars = 4 bytes in hex format)
-    if (cleanHex.length >= pos + 8 && /^3[0-9]{3}$/.test(cleanHex.substring(pos, pos + 4))) {
-      // Check if the next 4 chars also look like hex-encoded ASCII
-      const next4 = cleanHex.substring(pos + 4, pos + 8);
-      if (/^3[0-9]{3}$/.test(next4)) {
-        // This is hex-encoded ASCII format (e.g., "31313030" = "1100")
-        mtiHex = cleanHex.substring(pos, pos + 8);
+    // Check if MTI is hex-encoded ASCII (8 hex chars = 4 ASCII digits)
+    if (cleanHex.length >= pos + 8) {
+      const asciiMtiCandidate = cleanHex.substring(pos, pos + 8);
+      if (isAsciiNumericHex(asciiMtiCandidate)) {
+        mtiHex = asciiMtiCandidate;
         mtiDecoded = hexToAscii(mtiHex);
+        isAsciiEncoded = true;
         pos += 8;
       } else {
         pos += 4;
       }
     } else {
-      // Standard hex format (4 chars)
+      // Standard 2-byte BCD format (4 hex chars)
       pos += 4;
     }
 
@@ -468,8 +475,11 @@ export function parseISO8583(
     result.bitmap = primaryBitmap;
     pos += bitmapLength;
 
-    // Check for secondary bitmap (bit 1 of primary bitmap)
-    const hasSecondary = (BigInt('0x' + primaryBitmap) & BigInt(1)) !== BigInt(0);
+    // Check for secondary bitmap (Bit 1 of primary bitmap: MSB 0x80 of byte 0 for standard MSB-first)
+    const firstBitmapByte = parseInt(primaryBitmap.substring(0, 2), 16);
+    const hasSecondary = msbFirstBitmap
+      ? (firstBitmapByte & 0x80) !== 0
+      : (firstBitmapByte & 0x01) !== 0;
     result.hasSecondaryBitmap = hasSecondary;
 
     if (hasSecondary) {
@@ -487,8 +497,8 @@ export function parseISO8583(
     // Parse present fields from bitmap
     result.presentFields = parseBitmapFields(result.bitmap, msbFirstBitmap);
 
-    // Detect if message is in mixed format (hex structure + ASCII data)
-    const mixedFormat = isMixedFormat(cleanHex);
+    // Detect if message is in mixed format (hex structure + raw ASCII data)
+    const mixedFormat = isMixedFormat(cleanHex, positionAfterBitmap);
 
     const dataFields = result.presentFields.filter(field => field > 1);
     const lastDataField = dataFields[dataFields.length - 1];
@@ -519,9 +529,9 @@ export function parseISO8583(
       }
 
       try {
-        // Special handling for DE35 (Track 2) - variable length with '=' or 'D' separator
+        // Special handling for DE35 (Track 2) - packed BCD or ASCII-hex with '=' or 'D' separator
         if (fieldNum === 35) {
-          const track2Data = parseTrack2Data(cleanHex, pos);
+          const track2Data = parseTrack2Data(cleanHex, pos, isAsciiEncoded);
           result.fields[fieldNum] = track2Data;
           pos += track2Data.rawValue.length;
           continue;
@@ -535,7 +545,28 @@ export function parseISO8583(
           continue;
         }
 
-        let parsedField = parseFieldMixed(cleanHex, pos, fieldDef, mixedFormat);
+        // Special handling for DE64 / DE128 MAC: support both 4-byte (8 hex) and standard 8-byte (16 hex) MAC
+        if ((fieldNum === 64 || fieldNum === 128) && fieldNum === lastDataField) {
+          const remainingHex = cleanHex.length - pos;
+          if (remainingHex === 16 || remainingHex === 8) {
+            const macHex = cleanHex.substring(pos, pos + remainingHex);
+            result.fields[fieldNum] = {
+              number: fieldNum,
+              name: fieldDef.name,
+              rawValue: macHex,
+              dataValue: macHex,
+              displayValue: macHex.toUpperCase(),
+              length: remainingHex / 2,
+              type: FieldType.BINARY,
+              lengthType: LengthType.FIXED,
+              isPresent: true
+            };
+            pos += remainingHex;
+            continue;
+          }
+        }
+
+        let parsedField = parseFieldMixed(cleanHex, pos, fieldDef, mixedFormat, isAsciiEncoded);
 
         if (fieldNum === 60 && fieldNum === lastDataField) {
           parsedField = absorbPrintableTrailingData(cleanHex, pos, parsedField);
@@ -599,7 +630,7 @@ export function parseISO8583(
 
     // Add debug info
     result.debugInfo = {
-      bitmapBinary: primaryBitmap.split('').map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join(' '),
+      bitmapBinary: result.bitmap.split('').map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join(' '),
       positionAfterBitmap,
       finalPosition: pos,
       messageLength: cleanHex.length,
@@ -726,48 +757,62 @@ function parseField(
 
 /**
  * Parse Track 2 data (DE35)
- * Track 2 format: LLVAR + PAN + "=" + service code + expiration + discretionary data
+ * Track 2 format: LLVAR + PAN + "=" or "D" + expiration + service code + discretionary data
+ * Supports both packed BCD (nibble-packed) and ASCII-hex encodings
  */
-function parseTrack2Data(message: string, pos: number): ParsedField {
-  // Parse length indicator - can be 2-char ASCII or 4-char hex
+function parseTrack2Data(message: string, pos: number, isAsciiEncoded: boolean = false): ParsedField {
   let lengthHex: string;
   let length: number;
   let dataStartOffset: number;
+  let asciiLength = false;
 
+  const fourCharLen = message.substring(pos, pos + 4);
   const twoCharLen = message.substring(pos, pos + 2);
-  if (/^[0-9]{2}$/.test(twoCharLen)) {
-    // ASCII length format (e.g., "20" = 20 chars)
+
+  if (isAsciiEncoded && fourCharLen.length === 4 && isAsciiNumericHex(fourCharLen)) {
+    lengthHex = fourCharLen;
+    length = parseInt(hexToAscii(fourCharLen), 10);
+    dataStartOffset = 4;
+    asciiLength = true;
+  } else if (/^[0-9]{2}$/.test(twoCharLen)) {
     length = parseInt(twoCharLen, 10);
     lengthHex = twoCharLen;
     dataStartOffset = 2;
   } else {
-    // Hex length format (4 hex chars = 2 bytes)
-    lengthHex = message.substring(pos, pos + 4);
+    lengthHex = fourCharLen;
     length = parseInt(lengthHex, 16);
     dataStartOffset = 4;
   }
 
-  // Extract Track 2 data
-  const track2Hex = message.substring(pos + dataStartOffset, pos + dataStartOffset + length * 2);
-
-  // Try to convert to ASCII for display
-  let displayValue = track2Hex;
-  try {
-    const asciiValue = hexToAscii(track2Hex);
-    // If it looks like valid Track 2 data, use ASCII
-    if (/^\d{10,19}[=D]\d{4}/.test(asciiValue) || asciiValue.includes(';') || asciiValue.includes('=')) {
-      displayValue = asciiValue;
+  // Check whether Track 2 payload is ASCII-hex (2 hex chars per Track 2 char) or packed BCD (1 nibble per char, byte-aligned)
+  const asciiCandidate = message.substring(pos + dataStartOffset, pos + dataStartOffset + length * 2);
+  let useAsciiPayload = asciiLength || isAsciiEncoded;
+  if (!useAsciiPayload && asciiCandidate.length === length * 2 && isPrintableAsciiHex(asciiCandidate)) {
+    const decoded = hexToAscii(asciiCandidate);
+    if (/^\d{10,19}[=D]\d{4}/.test(decoded)) {
+      useAsciiPayload = true;
     }
-  } catch {
-    // Keep hex
+  }
+
+  const dataHexLength = useAsciiPayload ? length * 2 : Math.ceil(length / 2) * 2;
+  const available = Math.max(0, message.length - pos - dataStartOffset);
+  const track2Hex = message.substring(pos + dataStartOffset, pos + dataStartOffset + Math.min(dataHexLength, available));
+
+  let displayValue = track2Hex;
+  if (useAsciiPayload) {
+    displayValue = hexToAscii(track2Hex);
+  } else {
+    // Packed BCD Track 2: trim trailing 'F' padding nibble if odd length
+    displayValue = track2Hex.substring(0, length).replace(/F$/i, '');
   }
 
   return {
     number: 35,
     name: 'Track 2 Data',
     rawValue: lengthHex + track2Hex,
-    displayValue: displayValue,
-    length: length,
+    dataValue: track2Hex,
+    displayValue,
+    length,
     type: FieldType.TRACK2,
     lengthType: LengthType.LLVAR,
     isPresent: true
@@ -901,6 +946,7 @@ function parseICCData(message: string, pos: number): ParsedField {
     number: 55,
     name: 'ICC Related Data',
     rawValue: lengthIndicator + iccHex,
+    dataValue: iccHex,
     displayValue: formatTLVData(iccHex),
     length,
     type: FieldType.BINARY,
@@ -917,11 +963,9 @@ function isHex(str: string): boolean {
 }
 
 /**
- * Detect if the message is in mixed format (hex structure + ASCII data)
+ * Detect if the message is in mixed format (hex structure + raw ASCII data)
  */
-function isMixedFormat(message: string): boolean {
-  // Skip TPDU (10 chars) + MTI (4 chars) + Bitmap (16 chars) = 30 chars
-  const dataStart = 30;
+function isMixedFormat(message: string, dataStart: number = 30): boolean {
   if (message.length <= dataStart) return false;
 
   // Check if the data portion contains non-hex characters
@@ -936,7 +980,8 @@ function parseFieldMixed(
   message: string,
   pos: number,
   fieldDef: FieldDefinition,
-  isMixed: boolean
+  isMixed: boolean,
+  isAsciiEncoded: boolean = false
 ): ParsedField {
   if (pos >= message.length) {
     throw new Error('Unexpected end of message');
@@ -1075,23 +1120,73 @@ function parseFieldMixed(
         rawValue = message.substring(pos);
       }
     } else if (fieldDef.type === FieldType.NUMERIC) {
-      // NUMERIC: check if length is in ASCII (2 digits) or BCD/hex (4 chars) format
+      // NUMERIC LLVAR:
+      // - ASCII-encoded message: 4 hex chars ASCII length (e.g. "3136" = "16") + length * 2 hex chars
+      // - Packed BCD message: 2 hex chars BCD length (e.g. "16" or "19") + ceil(length / 2) * 2 hex chars
+      const fourCharLen = message.substring(pos, pos + 4);
       const twoCharLen = message.substring(pos, pos + 2);
-      if (/^[0-9]{2}$/.test(twoCharLen)) {
-        // ASCII length format (e.g., "16" = 16 digits)
+
+      if (isAsciiEncoded && fourCharLen.length === 4 && isAsciiNumericHex(fourCharLen)) {
+        const length = parseInt(hexToAscii(fourCharLen), 10);
+        dataLength = length * 2;
+        lengthIndicator = fourCharLen;
+        const actualDataLength = Math.min(dataLength, message.length - pos - 4);
+        const dataHex = message.substring(pos + 4, pos + 4 + actualDataLength);
+        rawValue = lengthIndicator + dataHex;
+        return {
+          number: fieldDef.number,
+          name: fieldDef.name,
+          rawValue,
+          dataValue: dataHex,
+          displayValue: hexToAscii(dataHex),
+          length: rawValue.length,
+          type: fieldDef.type,
+          lengthType: fieldDef.lengthType,
+          isPresent: true
+        };
+      } else if (/^[0-9]{2}$/.test(twoCharLen)) {
         const length = parseInt(twoCharLen, 10);
-        dataLength = length * 2; // Data is hex-encoded ASCII (2 hex chars per digit)
+        const useAsciiPayload = isAsciiEncoded || isMixed;
+        dataLength = useAsciiPayload ? (isMixed ? length : length * 2) : Math.ceil(length / 2) * 2;
         lengthIndicator = twoCharLen;
-        // Don't read beyond message length
         const actualDataLength = Math.min(dataLength, message.length - pos - 2);
-        rawValue = lengthIndicator + message.substring(pos + 2, pos + 2 + actualDataLength);
+        const dataHex = message.substring(pos + 2, pos + 2 + actualDataLength);
+        rawValue = lengthIndicator + dataHex;
+
+        let displayValue: string;
+        if (isMixed) {
+          displayValue = dataHex;
+        } else if (isAsciiEncoded) {
+          displayValue = hexToAscii(dataHex);
+        } else {
+          // Packed BCD numeric LLVAR (e.g. PAN): trim padding nibble if odd digit count
+          displayValue =
+            dataHex.length > length
+              ? dataHex.endsWith('F') || dataHex.endsWith('f')
+                ? dataHex.slice(0, length)
+                : dataHex.startsWith('0')
+                  ? dataHex.slice(dataHex.length - length)
+                  : dataHex.slice(0, length)
+              : dataHex;
+        }
+
+        return {
+          number: fieldDef.number,
+          name: fieldDef.name,
+          rawValue,
+          dataValue: dataHex,
+          displayValue,
+          length: rawValue.length,
+          type: fieldDef.type,
+          lengthType: fieldDef.lengthType,
+          isPresent: true
+        };
       } else {
-        // BCD or hex length format (4 hex chars)
-        lengthIndicator = message.substring(pos, pos + 4);
+        // Binary hex length format (4 hex chars)
+        lengthIndicator = fourCharLen;
         if (/^[0-9A-Fa-f]{4}$/.test(lengthIndicator)) {
           const length = parseInt(lengthIndicator, 16);
-          dataLength = length * 2;
-          // Don't read beyond message length
+          dataLength = Math.ceil(length / 2) * 2;
           const actualDataLength = Math.min(dataLength, message.length - pos - 4);
           rawValue = lengthIndicator + message.substring(pos + 4, pos + 4 + actualDataLength);
         } else {
@@ -1106,27 +1201,30 @@ function parseFieldMixed(
       rawValue = lengthIndicator + message.substring(pos + 4, pos + 4 + dataLength);
     }
   } else if (fieldDef.lengthType === LengthType.LLLVAR) {
-    // For numeric fields in this format, length is often 3 ASCII chars
+    // For numeric LLLVAR fields
     if (fieldDef.type === FieldType.NUMERIC) {
-      // Check if length is in ASCII format (3 decimal digits)
-      const threeCharLen = message.substring(pos, pos + 3);
-      if (/^[0-9]{3}$/.test(threeCharLen)) {
-        // ASCII length format (e.g., "091" = 91 digits)
-        const length = parseInt(threeCharLen, 10);
-        dataLength = length * 2; // Data is hex-encoded ASCII (2 hex chars per digit)
-        lengthIndicator = threeCharLen;
-        rawValue = lengthIndicator + message.substring(pos + 3, pos + 3 + dataLength);
-      } else {
-        // BCD or hex length format (6 hex chars)
-        lengthIndicator = message.substring(pos, pos + 6);
-        if (/^[0-9A-Fa-f]{6}$/.test(lengthIndicator)) {
-          const length = parseInt(lengthIndicator, 16);
-          dataLength = length * 2;
-          rawValue = lengthIndicator + message.substring(pos + 6, pos + 6 + dataLength);
-        } else {
-          throw new Error('Invalid length indicator format');
-        }
-      }
+      const parsedLength = parseVariableLengthPrefix(message, pos, 3);
+      lengthIndicator = parsedLength.lengthIndicator;
+      const useAsciiPayload = isAsciiEncoded || parsedLength.dataStartOffset === 6;
+      dataLength = useAsciiPayload ? parsedLength.length * 2 : Math.ceil(parsedLength.length / 2) * 2;
+      const actualDataLength = Math.min(dataLength, message.length - pos - parsedLength.dataStartOffset);
+      const dataHex = message.substring(
+        pos + parsedLength.dataStartOffset,
+        pos + parsedLength.dataStartOffset + actualDataLength
+      );
+      rawValue = lengthIndicator + dataHex;
+      const displayValue = useAsciiPayload ? hexToAscii(dataHex) : dataHex.slice(0, parsedLength.length);
+      return {
+        number: fieldDef.number,
+        name: fieldDef.name,
+        rawValue,
+        dataValue: dataHex,
+        displayValue,
+        length: rawValue.length,
+        type: fieldDef.type,
+        lengthType: fieldDef.lengthType,
+        isPresent: true
+      };
     } else if (isMixed && fieldDef.type === FieldType.ALPHANUMERIC) {
       // Mixed format: length is in ASCII (3 chars)
       lengthIndicator = message.substring(pos, pos + 3);
@@ -1179,11 +1277,10 @@ function parseFieldMixed(
         isPresent: true
       };
     } else if (fieldDef.type === FieldType.NUMERIC) {
-      // For numeric fixed-length fields, determine if data is hex-encoded ASCII or BCD
-      // Hex-encoded ASCII: each digit is 1 byte (2 hex chars), e.g., "3030" = "00"
-      // BCD: each digit is 1 nibble (1 hex char), e.g., "00" = "00"
-
-      dataLength = getFixedNumericDataLength(message, pos, fieldDef.maxLength, isMixed);
+      // For numeric fixed-length fields:
+      // - ASCII-hex message (8-char MTI): each digit is 1 byte (2 hex chars), e.g., "3030" = "00"
+      // - BCD message (4-char MTI): byte-aligned BCD, ceil(digitLength / 2) * 2 hex chars
+      dataLength = getFixedNumericDataLength(message, pos, fieldDef.maxLength, isMixed || isAsciiEncoded);
       rawValue = message.substring(pos, pos + dataLength);
     } else {
       // Hex format for other types
@@ -1193,7 +1290,7 @@ function parseFieldMixed(
   }
 
   // Convert to display value
-  const displayValue = convertToDisplayValue(rawValue, fieldDef.type, fieldDef.lengthType, fieldDef.number);
+  const displayValue = convertToDisplayValue(rawValue, fieldDef.type, fieldDef.lengthType, fieldDef.number, isAsciiEncoded);
 
   return {
     number: fieldDef.number,
@@ -1215,7 +1312,8 @@ function convertToDisplayValue(
   hex: string,
   type: FieldType,
   lengthType: LengthType,
-  fieldNumber?: number
+  fieldNumber?: number,
+  isAsciiEncoded: boolean = false
 ): string {
   if (!hex) return '';
 
@@ -1338,74 +1436,22 @@ function convertToDisplayValue(
   }
 
   if (type === FieldType.NUMERIC) {
-    // Numeric fields can be:
-    // 1. BCD format (each hex char = 1 digit) - return as is
-    // 2. Hex-encoded ASCII (2 hex chars = 1 digit) - convert to ASCII
-    // Check if data is hex-encoded ASCII (pairs of hex chars that decode to digits '0'-'9')
-    if (dataHex.length % 2 === 0 && /^[0-9A-Fa-f]+$/.test(dataHex)) {
-      // Try to decode as ASCII and check if result is all digits
+    const fieldDef = fieldNumber ? ISO8583_FIELD_DEFINITIONS[fieldNumber] : undefined;
+
+    if (isAsciiEncoded && dataHex.length % 2 === 0 && /^[0-9A-Fa-f]+$/.test(dataHex)) {
       const asciiValue = hexToAscii(dataHex);
       if (/^[0-9]+$/.test(asciiValue)) {
-        dataHex = asciiValue; // Convert to decoded ASCII digits
-        // Truncate to correct length for fixed-length fields
-        if (lengthType === LengthType.FIXED) {
-          // ISO 8583 fixed-length numeric field lengths
-          const fixedLengths: Record<number, number> = {
-            3: 6,   // Processing Code
-            4: 12,  // Transaction Amount
-            5: 12,  // Settlement Amount
-            6: 12,  // Billing Amount
-            7: 10,  // Transmission Date & Time
-            8: 8,   // Billing Amount
-            9: 8,   // Conversion Rate
-            10: 8,  // Conversion Rate
-            11: 6,  // STAN
-            12: 6,   // Processing Time (Local)
-            13: 4,  // Local Transaction Date
-            14: 4,  // Expiration Date
-            15: 6,  // Date Settlement
-            16: 4,  // Conversion Date
-            17: 4,  // Capture Date
-            18: 4,  // Merchant Type
-            22: 3,  // POS Entry Mode
-            25: 2,  // POS Condition Code
-            26: 2,  // POS PIN Capture Code
-            32: 11, // Acquiring Institution ID Code
-            33: 11, // Forwarding Institution ID Code
-            35: 37, // Track 2 Data (max length)
-            36: 104, // Track 3 Data (max length)
-            37: 12, // Retrieval Reference Number
-            38: 6,  // Authorization Code
-            39: 2,  // Response Code
-            40: 3,  // Service Code
-            41: 8,  // Card Acceptor Terminal ID
-            42: 15, // Card Acceptor ID Code
-            43: 40, // Card Acceptor Name/Location
-            44: 99, // Additional Response Data
-            45: 75, // Track 1 Data (max length)
-            48: 999, // Additional Data - Private (max length)
-            49: 3,  // Currency Code
-            50: 3,  // Currency Code
-            51: 3,  // Currency Code
-            52: 16, // PIN Data
-            53: 16, // Security Related Control Information
-            54: 120, // Additional Amounts (max length)
-            55: 255, // ICC Related Data (max length)
-            56: 35,  // Original Data Elements
-            57: 999, // Reserved (max length)
-            58: 100, // Reserved (max length)
-            59: 999, // Reserved (max length)
-            60: 999, // Reserved (max length)
-            61: 15000, // Long Additional Data
-            62: 999, // Reserved (max length)
-            63: 999, // Reserved (max length)
-            64: 8    // Message Authentication Code (MAC), displayed as 8 hex chars / 4 bytes
-          };
-          if (fieldNumber && fixedLengths[fieldNumber]) {
-            dataHex = dataHex.substring(0, fixedLengths[fieldNumber]);
-          }
-        }
+        dataHex = asciiValue;
       }
+    } else if (
+      lengthType === LengthType.FIXED &&
+      fieldDef &&
+      fieldDef.maxLength % 2 === 1 &&
+      dataHex.length === fieldDef.maxLength + 1 &&
+      dataHex.startsWith('0')
+    ) {
+      // Byte-aligned odd-length BCD numeric field (e.g. n3 "0051" -> "051", "0840" -> "840")
+      dataHex = dataHex.substring(1);
     }
 
     // Special handling for Processing Code (DE3) - after numeric conversion
@@ -1536,14 +1582,17 @@ function getFixedNumericDataLength(
   digitLength: number,
   forceAscii: boolean = false
 ): number {
-  const asciiHexLength = digitLength * 2;
-  const asciiCandidate = message.substring(pos, pos + asciiHexLength);
-
-  if (forceAscii || (asciiCandidate.length === asciiHexLength && isAsciiNumericHex(asciiCandidate))) {
-    return asciiHexLength;
+  if (forceAscii) {
+    const asciiHexLength = digitLength * 2;
+    const asciiCandidate = message.substring(pos, pos + asciiHexLength);
+    if (asciiCandidate.length === asciiHexLength && isAsciiNumericHex(asciiCandidate)) {
+      return asciiHexLength;
+    }
+    return digitLength;
   }
 
-  return digitLength;
+  // Standard ISO 8583 BCD fixed numeric fields are byte-aligned (2 nibbles per byte)
+  return Math.ceil(digitLength / 2) * 2;
 }
 
 /**
@@ -1677,14 +1726,18 @@ export function validateISO8583(
     errors.push('Message too short');
   }
 
-  // Check MTI format
-  const mti = cleanHex.substring(pos, pos + 4);
-  if (!/^[0-9A-Fa-f]{4}$/.test(mti)) {
+  // Check MTI format (4 hex chars BCD or 8 hex chars ASCII-encoded)
+  let mtiLen = 4;
+  const mti8 = cleanHex.substring(pos, pos + 8);
+  const mti4 = cleanHex.substring(pos, pos + 4);
+  if (mti8.length === 8 && isAsciiNumericHex(mti8)) {
+    mtiLen = 8;
+  } else if (!/^[0-9A-Fa-f]{4}$/.test(mti4)) {
     errors.push('Invalid MTI format');
   }
 
-  // Check bitmap format
-  const bitmap = cleanHex.substring(pos + 4, pos + 20);
+  // Check bitmap format (16 hex chars after MTI)
+  const bitmap = cleanHex.substring(pos + mtiLen, pos + mtiLen + 16);
   if (!/^[0-9A-Fa-f]{16}$/.test(bitmap)) {
     errors.push('Invalid bitmap format');
   }

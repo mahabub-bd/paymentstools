@@ -14,10 +14,12 @@ export const menuItems: MenuItem[] = [
   // ISO 8583 Tools
   { id: 'bitmap', label: 'Bitmap Editor', icon: '🔢', category: 'iso8583', group: 'Message Tools', description: 'Create and edit ISO 8583 bitmaps', shortcut: '1' },
   { id: 'parser', label: 'Message Parser', icon: '📨', category: 'iso8583', group: 'Message Tools', description: 'Parse ISO 8583 messages', shortcut: '2' },
+  { id: 'isobuilder', label: 'ISO 8583 Builder', icon: '🧱', category: 'iso8583', group: 'Message Tools', description: 'Build & pack ISO 8583 BCD/ASCII messages', shortcut: '' },
   { id: 'mtireference', label: 'MTI Reference', icon: '📋', category: 'iso8583', group: 'References', description: 'Message Type Identifier codes', shortcut: '3' },
+  { id: 'isoresponse', label: 'DE 39 & DE 3 Ref', icon: '📑', category: 'iso8583', group: 'References', description: 'Response codes (DE 39) & Processing code (DE 3) decoder', shortcut: '' },
   { id: 'posentry', label: 'POS Entry Mode', icon: '🖥️', category: 'iso8583', group: 'POS & ATM', description: 'Decode Field 22 - POS Entry Mode', shortcut: '5' },
   { id: 'poscondition', label: 'POS Condition', icon: '📍', category: 'iso8583', group: 'POS & ATM', description: 'Decode Field 25 - POS Condition Code', shortcut: 'p' },
-  { id: 'ndcparser', label: 'NDC Parser', icon: '🏧', category: 'iso8583', group: 'POS & ATM', description: 'Parse NDC+ messages and transaction logs', shortcut: 'x' },
+  { id: 'ndcparser', label: 'NDC Parser', icon: '🏧', category: 'iso8583', group: 'POS & ATM', description: 'Parse NDC+ messages and transaction logs', shortcut: 'h' },
   { id: 'maccalculator', label: 'MAC Calculator', icon: '🔐', category: 'iso8583', group: 'Security', description: 'Calculate ISO 8583 MAC', shortcut: 'm' },
   { id: 'thaleshsm', label: 'Thales HSM', icon: '🔒', category: 'iso8583', group: 'Security', description: 'Thales HSM Commands Reference', shortcut: '4' },
 
@@ -37,17 +39,27 @@ export const menuItems: MenuItem[] = [
   { id: 'cvr', label: 'CVR', icon: '✓', category: 'emv', group: 'Data Decoders', description: 'Card Verification Results decoder', shortcut: 'x' },
   { id: 'terminalcaps', label: 'Terminal Capabilities', icon: '🖲️', category: 'emv', group: 'Data Decoders', description: 'Tag 9F33 - Terminal Capabilities', shortcut: 'q' },
   { id: 'tsi', label: 'TSI Decoder', icon: '📊', category: 'emv', group: 'Data Decoders', description: 'Tag 9B - Transaction Status Information', shortcut: 's' },
+  { id: 'emvdecoders', label: 'CVM List / AUC / 9F40', icon: '🎛️', category: 'emv', group: 'Data Decoders', description: 'Decode Tags 8E (CVM List), 9F07 (AUC), 9F40', shortcut: '' },
+  { id: 'emvqr', label: 'EMVCo QR Decoder', icon: '📱', category: 'emv', group: 'QR Payments', description: 'Decode BanglaQR / EMVCo MPM QR & verify CRC-16', shortcut: '' },
+
+  // Crypto & HSM Tools
+  { id: 'keyceremony', label: 'Key Ceremony & KCV', icon: '🔑', category: 'crypto', group: 'Key Management', description: 'XOR key components, DES odd parity, 3DES & AES KCV', shortcut: '' },
+  { id: 'desaes', label: 'DES / 3DES / AES Calc', icon: '🛡️', category: 'crypto', group: 'Symmetric Crypto', description: 'ECB/CBC encrypt, decrypt, padding & AES-CMAC', shortcut: '' },
+  { id: 'dukpt', label: 'DUKPT Derivation', icon: '🗝️', category: 'crypto', group: 'Key Management', description: 'ANSI X9.24-1 3DES DUKPT IPEK, PEK, MAC & Data keys', shortcut: '' },
+  { id: 'tr31', label: 'TR-31 Key Block', icon: '📦', category: 'crypto', group: 'Key Management', description: 'Decode ANSI X9.143 TR-31 headers & optional blocks', shortcut: '' },
 
   // PIN Tools
   { id: 'pinblock', label: 'PIN Block', icon: '🔐', category: 'pin', group: 'PIN Blocks', description: 'Calculate PIN blocks', shortcut: '8' },
   { id: 'pinfromblock', label: 'PIN from Block', icon: '🔓', category: 'pin', group: 'PIN Blocks', description: 'Extract PIN from PIN block', shortcut: '9' },
   { id: 'visapvv', label: 'Visa PVV', icon: '💳', category: 'pin', group: 'Verification Values', description: 'Visa PIN Verification Value', shortcut: '0' },
+  { id: 'ibm3624', label: 'IBM 3624 PIN Offset', icon: '🔢', category: 'pin', group: 'Verification Values', description: 'IBM 3624 Natural PIN, Offset & Verification', shortcut: '' },
   { id: 'cvvcalc', label: 'CVV Calculator', icon: '🔢', category: 'pin', group: 'Verification Values', description: 'Calculate CVV/CVC values', shortcut: 'c' },
 
   // Reference
   { id: 'servicecode', label: 'Service Codes', icon: '🔑', category: 'reference', group: 'Card References', description: 'Card service codes reference', shortcut: 'w' },
   { id: 'mcclist', label: 'MCC List', icon: '🏪', category: 'reference', group: 'Card References', description: 'Merchant Category Codes', shortcut: 'e' },
   { id: 'aidlist', label: 'AID List', icon: '📋', category: 'reference', group: 'Card References', description: 'EMV Application Identifiers', shortcut: 'i' },
+  { id: 'iso4217', label: 'Currency & Country', icon: '🌍', category: 'reference', group: 'ISO Codes', description: 'ISO 4217 currency & ISO 3166-1 country numeric codes', shortcut: '' },
   { id: 'paymentkeys', label: 'Payment Keys', icon: '🔑', category: 'reference', group: 'Key References', description: 'TMK, TPK, TAK, ZMK, ZPK, ZAK, LMK', shortcut: 'k' },
   { id: 'emvtestkeys', label: 'EMV Test Keys', icon: '🔐', category: 'reference', group: 'Key References', description: 'Issuer EMV test keys', shortcut: 'j' },
   { id: 'knowledgebase', label: 'Knowledge Base', icon: '📚', category: 'reference', group: 'Learning', description: 'Payment system articles & guides', shortcut: 'l' },

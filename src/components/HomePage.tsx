@@ -1,44 +1,101 @@
-import { useEffect, useState } from 'react';
-import { menuItems } from '../data';
-import { HomePageBackground } from './HomePageBackground';
-import { HomePageDecorations } from './HomePageDecorations';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { menuItems, TOOL_CATEGORIES } from '../data';
+import { useToolPreferences } from '../hooks/useToolPreferences';
+import { CommandPalette } from './CommandPalette';
 import { HomePageFooter } from './HomePageFooter';
 import { HomePageHeader } from './HomePageHeader';
 import { HomePageHero } from './HomePageHero';
 import { HomePageTools } from './HomePageTools';
 
-const HomePage = () => {
-  const [loaded, setLoaded] = useState(false);
+export type HomeCategoryFilter = 'all' | 'pinned' | keyof typeof TOOL_CATEGORIES;
 
+const HomePage = () => {
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<HomeCategoryFilter>('all');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const { favorites, recentTools, toggleFavorite, recordRecent } = useToolPreferences();
+
+  // Global keyboard shortcuts: Ctrl+K / Cmd+K for Command Palette, '/' for inline search
   useEffect(() => {
-    setTimeout(() => setLoaded(true), 100);
-  }, []);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+
+      if (
+        e.key === '/' &&
+        !paletteOpen &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement)
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [paletteOpen]);
+
+  const handleOpenTool = (toolId: string) => {
+    recordRecent(toolId);
+    navigate(`/app/${toolId}`);
+  };
+
+  const primaryToolId = recentTools[0] || favorites[0] || 'bitmap';
 
   return (
-    <div className="min-h-screen transition-colors duration-200 relative">
-      {/* Header with theme toggle */}
-      <HomePageHeader loaded={loaded} />
+    <div className="min-h-screen flex flex-col bg-white text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-150">
+      <HomePageHeader
+        totalTools={menuItems.length}
+        primaryToolId={primaryToolId}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
 
-      {/* Background effects */}
-      <HomePageBackground loaded={loaded} />
+      <main className="flex-1">
+        <HomePageHero
+          totalTools={menuItems.length}
+          totalCategories={Object.keys(TOOL_CATEGORIES).length}
+          primaryToolId={primaryToolId}
+          favorites={favorites}
+          recentTools={recentTools}
+          menuItems={menuItems}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onOpenTool={handleOpenTool}
+        />
 
-      {/* Decorative floating elements */}
-      <HomePageDecorations loaded={loaded} />
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
+          <HomePageTools
+            menuItems={menuItems}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            onOpenTool={handleOpenTool}
+            searchInputRef={searchInputRef}
+          />
+        </section>
+      </main>
 
-      {/* Content wrapper with z-index */}
-      <div className="relative z-10 pointer-events-auto">
-        {/* Hero Section */}
-        <HomePageHero loaded={loaded} />
+      <HomePageFooter />
 
-        {/* Main Content */}
-        <div className="container mx-auto px-3 sm:px-4 lg:px-6 pb-4">
-          {/* Tools Grid */}
-          <HomePageTools menuItems={menuItems} loaded={loaded} />
-        </div>
-
-        {/* Footer */}
-        <HomePageFooter loaded={loaded} />
-      </div>
+      <CommandPalette
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        menuItems={menuItems}
+        favorites={favorites}
+        recentTools={recentTools}
+        onSelectTool={handleOpenTool}
+        onToggleFavorite={toggleFavorite}
+      />
     </div>
   );
 };
