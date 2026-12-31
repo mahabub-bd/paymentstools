@@ -1,6 +1,7 @@
 # Dependencies & build output
 node_modules
 dist
+data
 .vite
 
 # Mobile React Native / Android project (not needed for web container)

@@ -147,19 +147,20 @@ npx tsc --noEmit    # Run strict TypeScript typecheck
 
 ## Docker & Dokploy Deployment
 
-Payment Workbench includes a hardened multi-stage [Dockerfile](Dockerfile) (`node:22-alpine` builder + `nginxinc/nginx-unprivileged:1.27-alpine` runtime), [nginx.conf](nginx.conf) (SPA fallback, gzip, cache headers, `/healthz`), and [docker-compose.yml](docker-compose.yml).
+Payment Workbench includes a hardened multi-stage [Dockerfile](Dockerfile) (`node:24-alpine` builder + unprivileged `node:24-alpine` runtime), an embedded zero-dependency SQLite visitor counter server ([server/index.mjs](server/index.mjs) using Node's built-in `node:sqlite`), and [docker-compose.yml](docker-compose.yml).
 
 ### Run with Docker Compose
 
 ```bash
-# Build and start on http://localhost:8080
+# Build and start on http://localhost:8080 (persists SQLite DB in paybench-data volume)
 docker compose up -d --build
 
 # Or specify a custom host port
 PORT=3000 docker compose up -d --build
 
-# Verify container health
+# Verify container health & visitor API
 curl http://localhost:8080/healthz
+curl http://localhost:8080/api/visits
 ```
 
 ### Dokploy / Coolify / PaaS Settings
@@ -171,6 +172,8 @@ curl http://localhost:8080/healthz
 | **Docker Context Path** | `.` |
 | **Container Port** | `8080` |
 | **Health Check Path** | `/healthz` |
+| **Persistent Volume Mount** | Mount Path: `/data` (persists `/data/visits.db` across redeploys) |
+| **Optional Env Vars** | `INITIAL_VISITS=0` (seed starting count on fresh DB) |
 
 ---
 
@@ -204,7 +207,7 @@ See [`mobile/README.md`](mobile/README.md) for local setup and Gradle APK build 
 
 - **Web:** React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 7, CryptoJS, SheetJS (`xlsx`)
 - **Mobile:** Expo SDK 58, React Native 0.88, TypeScript, Hermes, `expo-camera`, `expo-clipboard`, AsyncStorage
-- **Deployment:** Multi-stage Docker (`node:22-alpine` → `nginx-unprivileged:1.27-alpine`), PWA Service Worker
+- **Deployment:** Multi-stage Docker (`node:24-alpine` SPA + embedded `node:sqlite` server), persistent `/data` volume, PWA Service Worker
 
 ---
 

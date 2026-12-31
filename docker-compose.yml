@@ -7,15 +7,22 @@ services:
     container_name: payment-workbench
     ports:
       - "${PORT:-8080}:8080"
+    environment:
+      - PORT=8080
+      - DB_PATH=/data/visits.db
+      - INITIAL_VISITS=${INITIAL_VISITS:-0}
+    volumes:
+      - paybench-data:/data
     restart: unless-stopped
     read_only: true
     tmpfs:
       - /tmp
-      - /var/cache/nginx
-      - /var/run
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1"]
       interval: 30s
       timeout: 3s
       retries: 3
       start_period: 5s
+
+volumes:
+  paybench-data:

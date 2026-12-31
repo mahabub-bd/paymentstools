@@ -1,5 +1,6 @@
 import { APP_AUTHOR, APP_EMAIL, APP_VERSION } from './AboutModal';
 import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
+import { VisitorCounter } from './VisitorCounter';
 
 interface AppFooterProps {
   onOpenAbout?: () => void;
@@ -17,6 +18,7 @@ export const AppFooter = ({ onOpenAbout }: AppFooterProps) => {
             <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
               v{APP_VERSION}
             </span>
+            <VisitorCounter />
             <span className="text-slate-300 dark:text-zinc-700">·</span>
             <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
               {APP_AUTHOR}

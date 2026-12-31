@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { APP_VERSION } from './AboutModal';
 import { BrandLogo } from './BrandLogo';
 import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
+import { VisitorCounter } from './VisitorCounter';
 
 interface HomePageFooterProps {
   primaryToolId: string;
@@ -44,6 +45,7 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: Ho
           <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
             v{APP_VERSION}
           </span>
+          <VisitorCounter />
           <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
           <p className="hidden text-xs font-medium text-slate-600 sm:inline-block dark:text-zinc-300">
             All ISO 8583, EMV, and cryptographic operations execute locally in your browser.
