@@ -60,7 +60,7 @@ const HomePage = () => {
   const primaryToolId = recentTools[0] || favorites[0] || 'bitmap';
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-150">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-white text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-150">
       <HomePageHeader
         totalTools={menuItems.length}
         primaryToolId={primaryToolId}
@@ -84,7 +84,7 @@ const HomePage = () => {
 
         <section
           ref={toolsSectionRef}
-          className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10 py-8 scroll-mt-14"
+          className="mx-auto w-full max-w-[1600px] px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-8 scroll-mt-14"
         >
           <HomePageTools
             menuItems={menuItems}

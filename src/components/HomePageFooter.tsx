@@ -22,11 +22,11 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: Ho
               Open-Source &amp; Free Forever
             </span>
             <span className="mx-2 hidden text-slate-300 sm:inline dark:text-zinc-700">·</span>
-            <span className="block text-xs text-slate-600 sm:inline dark:text-zinc-400">
+            <span className="hidden text-xs text-slate-600 sm:inline dark:text-zinc-400">
               Enjoying Payment Workbench? Support paybench.dev hosting via GitHub Sponsors or BanglaQR (BD).
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <BuyMeCoffeeButton variant="card" label="GitHub Sponsors" defaultTab="global" />
             <BuyMeCoffeeButton
               variant="pill"
@@ -57,11 +57,11 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: Ho
           >
             Workspace
           </Link>
-          <span aria-hidden="true">·</span>
+          <span className="hidden sm:inline" aria-hidden="true">·</span>
           <button
             type="button"
             onClick={onOpenPalette}
-            className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
+            className="hidden sm:inline transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
           >
             Quick Jump
           </button>

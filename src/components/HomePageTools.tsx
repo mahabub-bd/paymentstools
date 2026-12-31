@@ -127,8 +127,8 @@ export const HomePageTools = ({
 
   const gridClass =
     density === 'compact'
-      ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
-      : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
+      ? 'grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
+      : 'grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
 
   const renderCard = (item: MenuItem) => {
     const isPinned = favorites.includes(item.id);
@@ -183,7 +183,7 @@ export const HomePageTools = ({
               </svg>
             </button>
             {item.shortcut && (
-              <kbd className="rounded border border-slate-200/90 bg-white/80 px-1 py-0.5 font-mono text-[10px] font-semibold leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
+              <kbd className="hidden sm:inline-block rounded border border-slate-200/90 bg-white/80 px-1 py-0.5 font-mono text-[10px] font-semibold leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
                 {item.shortcut}
               </kbd>
             )}
@@ -204,7 +204,7 @@ export const HomePageTools = ({
             onOpenTool(item.id);
           }
         }}
-        className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:hover:shadow-black/30 ${cardSurface}`}
+        className={`group relative flex min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-2.5 sm:p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:hover:shadow-black/30 ${cardSurface}`}
       >
         {/* Subtle Ambient Corner Glow */}
         <span
@@ -212,17 +212,17 @@ export const HomePageTools = ({
           className={`pointer-events-none absolute -top-7 -right-7 h-20 w-20 rounded-full blur-xl transition-opacity duration-200 opacity-75 group-hover:opacity-100 ${glowClass}`}
         />
 
-        <div className="relative">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-2xs transition-transform duration-150 group-hover:scale-105 ${iconBadgeClass}`}>
-                <ToolIcon toolId={item.id} category={item.category} className="h-4 w-4" />
+        <div className="relative min-w-0">
+          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+              <span className={`flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border shadow-2xs transition-transform duration-150 group-hover:scale-105 ${iconBadgeClass}`}>
+                <ToolIcon toolId={item.id} category={item.category} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </span>
               <div className="min-w-0">
-                <h3 className="truncate text-[13.5px] font-bold tracking-tight text-slate-950 dark:text-white">
+                <h3 className="truncate text-xs sm:text-[13.5px] font-bold tracking-tight text-slate-950 dark:text-white">
                   {item.label}
                 </h3>
-                <span className={`mt-0.5 inline-block max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-bold ${pillClass}`}>
+                <span className={`mt-0.5 inline-block max-w-full truncate rounded-full px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold ${pillClass}`}>
                   {item.group || cat.label}
                 </span>
               </div>
@@ -258,19 +258,19 @@ export const HomePageTools = ({
                 </svg>
               </button>
               {item.shortcut && (
-                <kbd className="rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
+                <kbd className="hidden sm:inline-block rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
                   {item.shortcut}
                 </kbd>
               )}
             </div>
           </div>
 
-          <div className="mt-2.5 flex items-end justify-between gap-2">
-            <p className="line-clamp-2 flex-1 text-xs font-medium leading-[1.45] text-slate-600 dark:text-zinc-300">
+          <div className="mt-1.5 sm:mt-2.5 flex items-end justify-between gap-1.5 sm:gap-2">
+            <p className="line-clamp-1 sm:line-clamp-2 flex-1 text-[11px] sm:text-xs font-medium leading-[1.35] sm:leading-[1.45] text-slate-600 dark:text-zinc-300">
               {item.description}
             </p>
             <svg
-              className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-slate-900 dark:text-zinc-500 dark:group-hover:text-white"
+              className="hidden sm:block h-3.5 w-3.5 shrink-0 text-slate-400 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-slate-900 dark:text-zinc-500 dark:group-hover:text-white"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -284,11 +284,11 @@ export const HomePageTools = ({
   };
 
   return (
-    <div>
+    <div className="min-w-0 w-full">
       {/* Sticky Search & Filter Toolbar */}
-      <div className="sticky top-14 z-30 -mx-4 sm:-mx-6 lg:-mx-8 xl:-mx-10 mb-7 border-b border-slate-200/80 bg-white/85 px-4 sm:px-6 lg:px-8 xl:px-10 py-3.5 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/85">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky top-14 z-30 -mx-3 sm:-mx-6 lg:-mx-8 xl:-mx-10 mb-5 sm:mb-7 border-b border-slate-200/80 bg-white/90 px-3 sm:px-6 lg:px-8 xl:px-10 py-2.5 sm:py-3.5 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/90">
+        <div className="flex flex-col gap-2 sm:gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             {/* Pill Search Input */}
             <div className="relative w-full sm:max-w-md">
               <svg
@@ -327,8 +327,8 @@ export const HomePageTools = ({
               )}
             </div>
 
-            {/* Right Controls: Count + Pill Density Toggle */}
-            <div className="flex items-center justify-between gap-3 sm:justify-end">
+            {/* Right Controls: Count + Pill Density Toggle (Tablet/Desktop) */}
+            <div className="hidden sm:flex items-center justify-between gap-3 sm:justify-end">
               <span className="font-mono text-xs font-semibold text-slate-600 dark:text-zinc-300">
                 {filteredItems.length} of {menuItems.length} tools
               </span>
@@ -363,13 +363,13 @@ export const HomePageTools = ({
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
             <button
               type="button"
               onClick={() => onCategoryChange('all')}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                 activeCategory === 'all'
-                  ? 'border-blue-600 bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-2xs dark:border-blue-500 dark:from-blue-500 dark:to-cyan-500'
+                  ? 'border-blue-600 bg-linear-to-r from-blue-600 to-cyan-600 text-white shadow-2xs dark:border-blue-500 dark:from-blue-500 dark:to-cyan-500'
                   : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white'
               }`}
             >
@@ -404,7 +404,7 @@ export const HomePageTools = ({
                   onClick={() => onCategoryChange(catId as keyof typeof TOOL_CATEGORIES)}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                     isActive
-                      ? 'border-blue-600 bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-2xs dark:border-blue-500 dark:from-blue-500 dark:to-cyan-500'
+                      ? 'border-blue-600 bg-linear-to-r from-blue-600 to-cyan-600 text-white shadow-2xs dark:border-blue-500 dark:from-blue-500 dark:to-cyan-500'
                       : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white'
                   }`}
                 >

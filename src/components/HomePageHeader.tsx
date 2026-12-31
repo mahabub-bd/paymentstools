@@ -26,11 +26,11 @@ export const HomePageHeader = ({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/75 bg-white/80 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/80">
-      <div className="mx-auto flex h-14 w-full max-w-400 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-10">
+      <div className="mx-auto flex h-14 w-full max-w-400 items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 xl:px-10">
         {/* Left: Brand & Tool Count */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link to="/" className="flex items-center shrink-0">
-            <BrandLogo className="h-8 w-auto" />
+            <BrandLogo className="h-7 sm:h-8 w-auto" />
           </Link>
           <span className="hidden h-4 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
           <span className="hidden rounded-full border border-blue-200/80 bg-blue-50/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700 sm:inline-block dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
@@ -68,18 +68,19 @@ export const HomePageHeader = ({
         </nav>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-8 items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 px-3 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-950 dark:hover:text-white"
+            className="inline-flex h-8 w-8 sm:w-auto items-center justify-center sm:justify-start gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 sm:px-3 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-950 dark:hover:text-white"
             title="Quick jump (Ctrl+K)"
+            aria-label="Quick jump"
           >
             <svg className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <span className="hidden md:inline">Quick jump...</span>
-            <kbd className="rounded-full border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
+            <kbd className="hidden sm:inline-block rounded-full border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
               Ctrl K
             </kbd>
           </button>
@@ -94,13 +95,13 @@ export const HomePageHeader = ({
             </svg>
           </Link>
 
-          <BuyMeCoffeeButton variant="pill" label="Support" className="hidden sm:inline-flex h-8 px-3 text-xs" />
+          <BuyMeCoffeeButton variant="pill" label="Support" className="hidden md:inline-flex h-8 px-3 text-xs" />
 
           <a
             href="https://github.com/mahabub-bd/paymentstools"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
             title="GitHub Repository"
             aria-label="GitHub Repository"
           >
@@ -112,7 +113,7 @@ export const HomePageHeader = ({
           <button
             type="button"
             onClick={onOpenAbout}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
             title="About Payment Workbench"
             aria-label="About Payment Workbench"
           >

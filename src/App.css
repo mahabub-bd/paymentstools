@@ -43,6 +43,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -53,6 +54,7 @@ body {
   text-rendering: optimizeLegibility;
   background-color: var(--color-background);
   color: var(--color-foreground);
+  overflow-x: clip;
 }
 
 html.dark body {
@@ -85,6 +87,16 @@ html.dark ::-webkit-scrollbar-thumb {
 
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(82, 82, 91, 0.85);
+}
+
+/* Hide scrollbars cleanly on horizontal pill/menu scrollers */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Unified Workbench Density & Focus Polish */

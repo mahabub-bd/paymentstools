@@ -21,17 +21,17 @@ export const BrandLogo = ({ className = '', iconOnly }: BrandLogoProps) => {
   }
 
   return (
-    <span className={`inline-flex items-center gap-2 shrink-0 select-none ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 sm:gap-2 shrink-0 select-none ${className}`}>
       <img
         src={logoMark}
         alt=""
         aria-hidden="true"
-        className={`${isLarge ? 'h-11 w-11 rounded-2xl' : 'h-7 w-7 rounded-lg'} shrink-0 object-contain shadow-xs`}
+        className={`${isLarge ? 'h-11 w-11 rounded-2xl' : 'h-6 w-6 sm:h-7 sm:w-7 rounded-lg'} shrink-0 object-contain shadow-xs`}
         draggable={false}
       />
       <span
         className={`${
-          isLarge ? 'text-2xl' : 'text-[15px]'
+          isLarge ? 'text-2xl' : 'text-[13.5px] sm:text-[15px]'
         } font-extrabold tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap`}
       >
         Payment <span className="text-blue-600 dark:text-blue-400">Workbench</span>

@@ -136,19 +136,19 @@ export const HomePageHero = ({
         />
       </div>
 
-      <div className="relative mx-auto w-full max-w-400 px-4 sm:px-6 lg:px-8 xl:px-10 py-10 sm:py-14">
-        <div className="grid items-center gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,0.9fr)]">
+      <div className="relative mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-12">
+        <div className="grid items-center gap-6 sm:gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,0.9fr)]">
           {/* Left Column */}
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3.5 py-1 font-mono text-[11px] font-semibold text-blue-700 shadow-2xs backdrop-blur-xs dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-0.5 sm:py-1 font-mono text-[10px] sm:text-[11px] font-semibold text-blue-700 shadow-2xs backdrop-blur-xs dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              Payment Engineering Workbench · 100% Local
+              {totalTools} Payment Tools · 100% Local
             </div>
 
-            <h1 className="mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-[46px] dark:text-white">
+            <h1 className="mt-3 sm:mt-5 text-2xl font-bold leading-[1.15] tracking-tight text-slate-950 sm:text-4xl lg:text-[46px] dark:text-white">
               Modern payment card utilities for{' '}
               <span className="bg-linear-to-r from-blue-600 via-cyan-600 to-emerald-600 bg-clip-text text-transparent dark:from-cyan-400 dark:via-blue-400 dark:to-emerald-400">
                 ISO 8583, EMV &amp; PIN
@@ -156,18 +156,18 @@ export const HomePageHero = ({
               testing.
             </h1>
 
-            <p className="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-slate-600 sm:text-base dark:text-zinc-300">
+            <p className="mt-2.5 sm:mt-4 max-w-2xl line-clamp-2 sm:line-clamp-none text-xs sm:text-base font-medium leading-relaxed text-slate-600 dark:text-zinc-300">
               Parse and build ISO 8583 messages, decode EMV TLV tags and BanglaQR payloads, run Key Ceremonies, derive DUKPT keys, inspect TR-31 blocks, and verify PINs — directly in your browser.
             </p>
 
             {/* Primary Actions */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <Link
                 to={`/app/${primaryToolId}`}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all duration-150 hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-blue-600/30 dark:from-blue-500 dark:to-cyan-500 dark:shadow-blue-500/20"
+                className="inline-flex h-9 sm:h-11 items-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-4 sm:px-6 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all duration-150 hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-blue-600/30 dark:from-blue-500 dark:to-cyan-500 dark:shadow-blue-500/20"
               >
                 Open Workspace
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
               </Link>
@@ -175,7 +175,7 @@ export const HomePageHero = ({
               <button
                 type="button"
                 onClick={onOpenPalette}
-                className="inline-flex h-11 items-center gap-2.5 rounded-full border border-slate-200/90 bg-white/90 px-5 text-sm font-semibold text-slate-800 shadow-xs backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
+                className="hidden sm:inline-flex h-11 items-center gap-2.5 rounded-full border border-slate-200/90 bg-white/90 px-5 text-sm font-semibold text-slate-800 shadow-xs backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
               >
                 <svg className="h-4 w-4 text-blue-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -187,9 +187,9 @@ export const HomePageHero = ({
               </button>
             </div>
 
-            {/* Quick Access Chips */}
+            {/* Quick Access Chips (Desktop/Tablet) */}
             {quickItems.length > 0 && (
-              <div className="mt-6 flex flex-wrap items-center gap-2">
+              <div className="mt-6 hidden sm:flex flex-wrap items-center gap-2">
                 <span className="mr-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   {quickLabel}:
                 </span>
@@ -211,8 +211,8 @@ export const HomePageHero = ({
               </div>
             )}
 
-            {/* Modern Glass Metrics Pills */}
-            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+            {/* Modern Glass Metrics Pills (Desktop/Tablet) */}
+            <div className="mt-7 hidden sm:flex flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-2.5 rounded-2xl border border-blue-200/70 bg-blue-50/60 px-3.5 py-2 dark:border-blue-900/50 dark:bg-blue-950/25">
                 <span className="font-mono text-base font-bold text-blue-700 dark:text-blue-300">{totalTools}</span>
                 <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Utilities</span>
@@ -228,8 +228,8 @@ export const HomePageHero = ({
             </div>
           </div>
 
-          {/* Right Column - Modern Live Inspector Window */}
-          <div className="relative">
+          {/* Right Column - Modern Live Inspector Window (Desktop) */}
+          <div className="relative hidden lg:block min-w-0 w-full">
             {/* Soft Backlight Halo */}
             <div
               aria-hidden="true"
@@ -245,13 +245,13 @@ export const HomePageHero = ({
                     <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
                   </div>
-                  <div className="inline-flex rounded-full border border-slate-200/80 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
+                  <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full border border-slate-200/80 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
                     {(['iso', 'emv', 'crypto'] as SpecimenTab[]).map((t) => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setSpecimenTab(t)}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
+                        className={`shrink-0 rounded-full px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11px] font-bold transition-all ${
                           specimenTab === t
                             ? 'bg-linear-to-r from-blue-600 to-cyan-600 text-white shadow-2xs dark:from-blue-500 dark:to-cyan-500'
                             : 'text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white'
@@ -286,19 +286,21 @@ export const HomePageHero = ({
                     key={row.tag + row.value}
                     type="button"
                     onClick={() => onOpenTool(row.toolId)}
-                    className="group grid w-full grid-cols-[58px_124px_minmax(0,1fr)_16px] items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-blue-50/50 dark:hover:bg-blue-950/25"
+                    className="group grid w-full grid-cols-[50px_minmax(0,1fr)_14px] sm:grid-cols-[58px_124px_minmax(0,1fr)_16px] items-center gap-2 px-3 sm:px-4 py-2.5 text-left transition-colors hover:bg-blue-50/50 dark:hover:bg-blue-950/25"
                   >
-                    <span className="inline-flex w-fit rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
+                    <span className="inline-flex w-fit rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] sm:text-[10.5px] font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
                       {row.tag}
                     </span>
-                    <span className="truncate font-mono text-xs font-bold text-slate-950 dark:text-white">
-                      {row.value}
-                    </span>
-                    <span className="truncate text-xs font-medium text-slate-600 dark:text-zinc-300">
-                      {row.desc}
-                    </span>
+                    <div className="min-w-0 sm:contents">
+                      <span className="block truncate font-mono text-xs font-bold text-slate-950 dark:text-white">
+                        {row.value}
+                      </span>
+                      <span className="block truncate text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300">
+                        {row.desc}
+                      </span>
+                    </div>
                     <svg
-                      className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:text-zinc-500 dark:group-hover:text-cyan-400"
+                      className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:text-zinc-500 dark:group-hover:text-cyan-400"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
