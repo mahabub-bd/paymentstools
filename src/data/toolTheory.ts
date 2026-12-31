@@ -110,6 +110,26 @@ export const TOOL_THEORY: Record<string, ToolTheoryEntry> = {
       },
     ],
   },
+  ndcparser: {
+    standard: 'NCR APTRA Advance NDC / NDC+ · ATM-to-Host Framing',
+    columns: [
+      {
+        heading: '1. NDC Message Framing',
+        body: 'NCR Direct Connect (NDC+) frames ATM messages with ASCII control bytes: <STX> (0x02) start, <FS> (0x1C) field separator, <GS> (0x1D) subfield/group separator, and <ETX> (0x03) end.',
+        highlights: ['Class 1 (ATM→Host): Transaction Request / Unsolicited Status', 'Class 2 (ATM→Host): Solicited Status', 'Class 4 (Host→ATM): Transaction Reply · Class 1/3: Terminal/Data Cmd'],
+      },
+      {
+        heading: '2. Device Identifier Graphics (DIG)',
+        body: 'Solicited and unsolicited status blocks carry a 1-char DIG identifying the ATM hardware module alongside its error severity and M-status diagnostic bytes.',
+        highlights: ['D = Card Reader · E = Cash Dispenser (CDM) · F = Depository', 'G = Receipt Printer · H = Journal Printer · L = Encryptor (EPP)', 'Severity 0=No Error · 1=Routine · 2=Warning · 3=Suspend · 4=Fatal'],
+      },
+      {
+        heading: '3. EMV Chip Data in NDC+',
+        body: 'EMV chip transactions pass smart-card BER-TLV tags inside NDC+ Transaction Request Buffer 5 (CAM / ICC data) and return Issuer Auth (Tag 91) and Scripts (71/72) in the Class 4 Reply.',
+        highlights: ['LUNO identifies the logical ATM unit number', 'TVN / Time Variant Number ties reply to request', 'Upload full port logs (<Out / In>) for end-to-end txn triage'],
+      },
+    ],
+  },
   poscondition: {
     standard: 'ISO 8583 DE 25 · 2-Digit POS Condition Code',
     columns: [
