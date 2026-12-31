@@ -1,200 +1,111 @@
-# Contributing to Payment Tools
+# Contributing to Payment Workbench
 
-Thank you for your interest in contributing to Payment Tools! We welcome contributions from the community.
+Thank you for contributing to **Payment Workbench** ([paybench.dev](https://paybench.dev))! Contributions — bug fixes, new payment protocol tools, test vectors, and documentation improvements — are always welcome.
 
 ## Table of Contents
 
 - [How to Contribute](#how-to-contribute)
-  - [Reporting Bugs](#reporting-bugs)
-  - [Suggesting Features](#suggesting-features)
-  - [Pull Requests](#pull-requests)
 - [Development Setup](#development-setup)
-- [Available Scripts](#available-scripts)
 - [Project Structure](#project-structure)
-- [Adding New Tools](#adding-new-tools)
-- [Code Style Guidelines](#code-style-guidelines)
-- [Commit Messages](#commit-messages)
+- [Adding a New Tool](#adding-a-new-tool)
+- [Design & Code Guidelines](#design--code-guidelines)
+- [Verification Checklist](#verification-checklist)
 
 ## How to Contribute
 
-### Reporting Bugs
-
-Before creating bug reports, please check existing issues to avoid duplicates. When creating a bug report, include:
-
-- **Clear title** describing the bug
-- **Description** of what happened
-- **Steps to reproduce** the issue
-- **Expected behavior**
-- **Screenshots** if applicable
-- **Environment** details (OS, browser, Node version)
-
-### Suggesting Features
-
-Feature suggestions are welcome! Please provide:
-
-- **Clear title** for the feature
-- **Detailed description** of the proposed feature
-- **Use cases** for the feature
-- **Alternatives** considered
-
-### Pull Requests
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Add tests if applicable
-5. Ensure your code follows the project's style
-6. Commit your changes (`git commit -m 'Add amazing feature'`)
-7. Push to the branch (`git push origin feature/amazing-feature`)
-8. Open a Pull Request
+1. **Bug Reports:** Open an issue with clear steps to reproduce, sample test vector (synthetic/non-production data only!), expected output, and actual output.
+2. **Feature Requests:** Describe the payment specification (ISO 8583, EMVCo, ANSI X9, PCI, HSM) and a reference test vector when possible.
+3. **Pull Requests:**
+   ```bash
+   git checkout -b feat/your-feature
+   # make changes & verify build
+   git commit -m "feat: add your feature"
+   git push origin feat/your-feature
+   ```
 
 ## Development Setup
 
 ### Prerequisites
 
-- Node.js 18+ 
-- pnpm (recommended) or npm/yarn
+- **Node.js 22+** (18+ supported)
+- **pnpm** (recommended)
 
-### Clone and Install
+### Web App
 
 ```bash
-# Clone your fork
-git clone https://github.com/your-username/paymentstools.git
-
-# Navigate to the directory
+git clone https://github.com/mahabub-bd/paymentstools.git
 cd paymentstools
-
-# Install dependencies (using pnpm is recommended)
 pnpm install
-```
-
-### Start Development Server
-
-```bash
 pnpm run dev
 ```
 
-The application will open at `http://localhost:5173`
+### Android App (`mobile/`)
 
-## Available Scripts
+See [mobile/README.md](mobile/README.md) for Expo & local Gradle APK build instructions.
+
+### Available Scripts
 
 ```bash
-# Development
-pnpm run dev          # Start development server
-
-# Production
-pnpm run build        # Build for production
-pnpm run preview      # Preview production build locally
+pnpm run dev        # Start Vite dev server (http://localhost:3000)
+pnpm run build      # Build production bundle into dist/
+pnpm run preview    # Preview production bundle locally
+npx tsc --noEmit    # Strict TypeScript check
 ```
 
 ## Project Structure
 
-```
-paymenttools/
+```text
+paymentstools/
 ├── src/
-│   ├── components/              # React components
-│   │   ├── HomePage.tsx        # Landing page
-│   │   ├── Dashboard.tsx       # Main app layout with routing
-│   │   ├── AppSidebar.tsx      # Navigation sidebar
-│   │   ├── AppHeader.tsx       # Header component
-│   │   ├── AppFooter.tsx       # Footer component
-│   │   ├── KeyboardShortcutsModal.tsx  # Keyboard shortcuts modal
-│   │   │
-│   │   ├── ISO 8583 Tools/
-│   │   │   ├── IsoBitmapEditor.tsx
-│   │   │   ├── Iso8583VersionParser.tsx
-│   │   │   ├── MtiReference.tsx
-│   │   │   ├── Iso8583MacCalculator.tsx
-│   │   │   ├── ThalesHsmCommands.tsx
-│   │   │   └── PosEntryModeDecoder.tsx
-│   │   │
-│   │   ├── EMV Tools/
-│   │   │   ├── EmvTlvParser.tsx
-│   │   │   ├── EmvTlvBuilder.tsx
-│   │   │   ├── EmvTlvComparator.tsx
-│   │   │   ├── CavvDecoder.tsx
-│   │   │   ├── EmvNfcTags.tsx
-│   │   │   ├── EmvRIDReference.tsx
-│   │   │   ├── EmvCryptogramCalculator.tsx
-│   │   │   ├── TvrDecoder.tsx
-│   │   │   ├── CvmResultsDecoder.tsx
-│   │   │   ├── AipDecoder.tsx
-│   │   │   ├── IadDecoder.tsx
-│   │   │   ├── CvrDecoder.tsx
-│   │   │   └── TerminalCapabilitiesDecoder.tsx
-│   │   │
-│   │   ├── PIN Tools/
-│   │   │   ├── PinBlockCalculator.tsx
-│   │   │   ├── PinFromPinBlock.tsx
-│   │   │   ├── VisaPVV.tsx
-│   │   │   └── CvvCalculator.tsx
-│   │   │
-│   │   ├── Reference/
-│   │   │   ├── ServiceCodeList.tsx
-│   │   │   ├── MccList.tsx
-│   │   │   ├── AidList.tsx
-│   │   │   ├── PaymentKeysReference.tsx
-│   │   │   └── KnowledgeBase.tsx
-│   │   │
-│   │   └── Utilities/
-│   │       ├── CardGenerator.tsx
-│   │       ├── TrackGenerator.tsx
-│   │       └── ConverterTools.tsx
-│   │
-│   ├── contexts/               # React contexts
-│   │   └── ThemeContext.tsx   # Dark/light mode context
-│   │
-│   ├── data/                   # Static data and configuration
-│   │   ├── menuItems.ts       # Tool menu items and shortcuts
-│   │   ├── categories.ts       # Tool categories configuration
-│   │   └── index.ts           # Data exports
-│   │
-│   ├── utils/                  # Utility functions
-│   │   ├── iso8583VersionParser.ts  # ISO 8583 parsing utilities
-│   │   ├── iso8583VersionParser/    # ISO 8583 parser modules
-│   │   ├── pinBlockUtils.ts    # PIN block calculations
-│   │   ├── kcvCalculator.ts    # Key Check Value calculator
-│   │   └── validation.ts       # Input validation utilities
-│   │
-│   ├── assets/                 # Images and logos
-│   ├── App.tsx                # Root app component
-│   ├── App.css                # Global styles
-│   └── main.tsx               # Application entry point
-│
-├── public/                     # Static assets
-├── images/                     # Card brand images
-├── index.html                  # HTML template
-├── vite.config.ts             # Vite configuration
-├── tailwind.config.js         # Tailwind CSS configuration
-├── tsconfig.json              # TypeScript configuration
-└── package.json               # Dependencies and scripts
+│   ├── components/            # Web UI shell + 51 payment tool components
+│   │   ├── Dashboard.tsx      # Workspace layout, routing & ToolTheoryCard host
+│   │   ├── AppHeader.tsx      # Compact top bar (theme, pin, Jump, Support)
+│   │   ├── AppSidebar.tsx     # Collapsible category sidebar
+│   │   ├── SupportModal.tsx   # GitHub Sponsors + BanglaQR support modal
+│   │   ├── ToolTheoryCard.tsx # Auto-rendered 3-column engineering reference
+│   │   └── *.tsx              # ISO 8583, EMV, Crypto/HSM, PIN, Reference & Utility tools
+│   ├── data/
+│   │   ├── categories.ts      # Tool category metadata
+│   │   ├── menuItems.ts       # All 51 tool definitions & shortcuts
+│   │   └── toolTheory.ts      # Engineering theory reference entries per tool
+│   ├── hooks/
+│   │   └── useToolPreferences.ts # Favorites & recent tools persistence
+│   └── utils/                 # Shared pure TS crypto, ISO 8583, EMV TLV & validation engines
+├── mobile/                    # React Native (Expo) Android app sharing src/utils & src/data
+├── public/                    # PWA manifest, service worker, SEO sitemap/robots, assets
+├── Dockerfile                 # Multi-stage Node 22 + unprivileged Nginx build
+├── nginx.conf                 # SPA fallback, gzip, cache & security headers
+└── docker-compose.yml         # Local / VPS production compose stack
 ```
 
-## Adding New Tools
-
-To add a new tool to the application, follow these steps:
+## Adding a New Tool
 
 ### 1. Create the Component
 
-Create a new component file in `src/components/`:
+Place your component in `src/components/YourNewTool.tsx` following the compact, full-width workbench style:
 
 ```tsx
-// src/components/YourNewTool.tsx
 import { useState } from 'react';
 
-interface YourNewToolProps {
-  className?: string;
-}
-
-const YourNewTool = ({ className = '' }: YourNewToolProps) => {
+const YourNewTool = ({ className = '' }: { className?: string }) => {
   const [input, setInput] = useState('');
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
-      <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
-        Your New Tool
-      </h1>
-      {/* Your tool UI */}
+    <div
+      className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden ${className}`}
+    >
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50">
+        <div>
+          <h1 className="text-sm font-bold text-slate-900 dark:text-white">Your New Tool</h1>
+          <p className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
+            Standard · Protocol Summary
+          </p>
+        </div>
+      </div>
+
+      <div className="p-4">
+        {/* Compact form & output */}
+      </div>
     </div>
   );
 };
@@ -202,133 +113,29 @@ const YourNewTool = ({ className = '' }: YourNewToolProps) => {
 export default YourNewTool;
 ```
 
-### 2. Register the Tool
+### 2. Register Metadata, Route & Theory
 
-Add your tool to the menu items in `src/data/menuItems.ts`:
+1. Add the menu entry in `src/data/menuItems.ts` (`id`, `label`, `icon`, `category`, `group`, `description`, `shortcut`).
+2. Lazy-import and add `<Route path="/yournewtool" element={<YourNewTool />} />` in `src/components/Dashboard.tsx`.
+3. Add a 3-column engineering reference entry for `yournewtool` in `src/data/toolTheory.ts`.
+4. (Optional) Add the corresponding mobile screen in `mobile/src/screens/tools/` and register it in `mobile/src/screens/ToolScreenRegistry.tsx`.
 
-```typescript
-export const menuItems: MenuItem[] = [
-  // ... existing tools
-  {
-    id: 'yournewtool',                    // Unique ID for routing
-    label: 'Your New Tool',                // Display name
-    icon: '🔧',                            // Emoji icon
-    category: 'iso8583',                   // Category: iso8583, emv, pin, reference, utilities
-    description: 'Description of your tool',
-    shortcut: 'n'                          // Single character shortcut
-  },
-];
-```
+## Design & Code Guidelines
 
-### 3. Add the Route
+- **Full-Width Compact Workbench:** Avoid outer `max-w-*` caps on tool pages; use `bg-white dark:bg-zinc-950`, `border-slate-200 dark:border-zinc-800`, `rounded-xl`, `h-9` monospace inputs, and crisp `blue-600` primary CTAs (avoid pastel rainbow gradients).
+- **Shared Crypto & Parsers:** Put reusable cryptographic/protocol logic inside `src/utils/` with zero browser-only globals so both web and `mobile/` can share it.
+- **Test Vectors Only:** Never commit live keys, real PANs, or proprietary bank data. Verify crypto logic against published NIST / ISO / EMVCo / Visa / Mastercard test vectors.
+- **Conventional Commits:** `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`.
 
-Import your component in `src/components/Dashboard.tsx` and add the route:
+## Verification Checklist
 
-```tsx
-const YourNewTool = lazy(() => import('./YourNewTool'));
+Before opening a PR, confirm:
 
-// In the Routes component:
-<Route path="/yournewtool" element={<YourNewTool />} />
-```
-
-### 4. Add Category (if needed)
-
-If you're adding a new category, update `src/data/categories.ts`:
-
-```typescript
-export const TOOL_CATEGORIES = {
-  // ... existing categories
-  newcategory: {
-    id: 'newcategory',
-    label: 'New Category',
-    icon: '📁',
-    color: 'purple',  // blue, green, purple, amber, or slate
-  }
-} as const;
-```
-
-### 5. Update Documentation
-
-Don't forget to update:
-- [README.md](README.md) - Add your tool to the Available Tools section
-- Keyboard shortcuts table
-- Feature list (if applicable)
-
-## Code Style Guidelines
-
-### General
-
-- Use **TypeScript** for all new files
-- Follow existing code formatting and indentation
-- Use **functional components** with hooks
-- Keep components small and focused (ideally under 300 lines)
-
-### Naming Conventions
-
-- **Components**: PascalCase (e.g., `PinBlockCalculator.tsx`)
-- **Functions**: camelCase (e.g., `calculateLuhn()`)
-- **Constants**: UPPER_SNAKE_CASE for constants, camelCase for others
-- **Interfaces/Types**: PascalCase (e.g., `MenuItem`, `ParseResult`)
-
-### TypeScript Best Practices
-
-- Define interfaces for props and complex objects
-- Avoid `any` - use proper types or `unknown` when necessary
-- Use readonly for immutable properties
-- Export types that will be used by other modules
-
-### Styling
-
-- Use **Tailwind CSS** classes for styling
-- Follow the existing color scheme (slate-xxx, blue-xxx, etc.)
-- Support both light and dark modes (`dark:` prefix)
-- Make components responsive (sm:, md:, lg: breakpoints)
-
-### Performance
-
-- Use `useCallback` for event handlers passed to children
-- Use `useMemo` for expensive computations
-- Implement proper input validation and error handling
-- Use lazy loading for routes (already configured)
-
-## Commit Messages
-
-Use clear, descriptive commit messages following conventional commits format:
-
-```
-type(scope): description
-
-# Types:
-feat:     New feature
-fix:      Bug fix
-docs:     Documentation changes
-style:    Code style changes (formatting, etc.)
-refactor: Code refactoring
-perf:     Performance improvements
-test:     Adding or updating tests
-chore:    Maintenance tasks
-```
-
-Examples:
-- `feat: add CAVV decoder for 3D Secure`
-- `fix: correct TLV parser for nested tags`
-- `docs: update README with new tools`
-- `refactor: simplify state management in TLV builder`
-- `style: format code with prettier`
-
-## Testing
-
-Currently, the project does not have automated tests. However, when contributing:
-
-- Manually test your changes in different browsers
-- Test on different screen sizes (mobile, tablet, desktop)
-- Verify dark/light mode functionality
-- Test keyboard shortcuts for new tools
-
-## Questions?
-
-Feel free to open an issue for any questions about contributing!
+- [ ] `npx tsc --noEmit` exits with `0` errors
+- [ ] `pnpm run build` succeeds cleanly
+- [ ] Light mode and Dark mode both look crisp on desktop and mobile viewports
+- [ ] If touching `mobile/` or shared `src/utils/`, `cd mobile && npx tsc --noEmit` exits with `0` errors
 
 ## License
 
-By contributing to this project, you agree that your contributions will be licensed under the same [MIT License](LICENSE) as the project.
+By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
