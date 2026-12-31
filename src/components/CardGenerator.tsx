@@ -54,7 +54,7 @@ const CARD_TYPES: Record<CardNetworkId, CardTypeConfig> = {
   },
   takapay: {
     name: 'TakaPay',
-    prefixes: ['50'],
+    prefixes: ['6400'],
     defaultLength: 16,
     cvvLength: 3,
   },
@@ -109,10 +109,9 @@ const generateCardholderName = (): string => {
   return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
 };
 
-const generateServiceCode = (): string => {
-  const codes = ['101', '201', '220', '120', '206'];
-  return codes[Math.floor(Math.random() * codes.length)];
-};
+const DEFAULT_SERVICE_CODE = '226';
+
+const generateServiceCode = (): string => DEFAULT_SERVICE_CODE;
 
 const generateExpiryDate = (): { display: string; yymm: string } => {
   const now = new Date();
@@ -317,12 +316,21 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
                 setSelectedType(id);
                 setCustomBin('');
               }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 active
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
               }`}
             >
+              {CARD_NETWORK_THEMES[id].logo && (
+                <span className="inline-flex h-4 w-6 items-center justify-center rounded bg-white px-0.5">
+                  <img
+                    src={CARD_NETWORK_THEMES[id].logo!}
+                    alt={CARD_NETWORK_THEMES[id].name}
+                    className="h-3 w-auto max-w-[20px] object-contain"
+                  />
+                </span>
+              )}
               {CARD_NETWORK_THEMES[id].name}
             </button>
           );

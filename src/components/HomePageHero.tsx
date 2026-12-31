@@ -87,6 +87,8 @@ const BRAND_LOGOS = [
   { name: 'TakaPay', src: '/images/takapay.png' },
   { name: 'UnionPay', src: '/images/unionpay.png' },
   { name: 'Amex', src: '/images/amex.png' },
+  { name: 'JCB', src: '/images/jcb.png' },
+  { name: 'Discover', src: '/images/discover.png' },
 ];
 
 export const HomePageHero = ({

@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import React, { useState } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -9,6 +10,8 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
+  type ImageSourcePropType,
   type TextInputProps,
 } from 'react-native';
 import { FONT } from '../fonts';
@@ -275,7 +278,7 @@ export const PillTabs = <T extends string>({
   active,
   onChange,
 }: {
-  items: { id: T; label: string }[];
+  items: { id: T; label: string; logo?: ImageSourcePropType }[];
   active: T;
   onChange: (id: T) => void;
 }) => {
@@ -297,7 +300,10 @@ export const PillTabs = <T extends string>({
               }}
               android_ripple={{ color: colors.ripple }}
               style={{
-                paddingHorizontal: 10,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                paddingHorizontal: item.logo ? 8 : 10,
                 paddingVertical: 5,
                 borderRadius: 999,
                 borderWidth: 1,
@@ -305,6 +311,21 @@ export const PillTabs = <T extends string>({
                 backgroundColor: isActive ? colors.primaryBg : colors.surface,
               }}
             >
+              {item.logo ? (
+                <View
+                  style={{
+                    width: 22,
+                    height: 15,
+                    borderRadius: 4,
+                    backgroundColor: '#FFFFFF',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 2,
+                  }}
+                >
+                  <Image source={item.logo} resizeMode="contain" style={{ width: 18, height: 11 }} />
+                </View>
+              ) : null}
               <Text
                 style={{
                   fontFamily: FONT.semibold,
@@ -581,6 +602,18 @@ export const SwitchRow = ({
 
 export type NativeNetworkId = 'visa' | 'mastercard' | 'amex' | 'discover' | 'jcb' | 'unionpay' | 'takapay';
 
+export const NETWORK_LOGOS: Record<NativeNetworkId, ImageSourcePropType> = {
+  visa: require('../../assets/brands/visa.png'),
+  mastercard: require('../../assets/brands/mastercard.png'),
+  amex: require('../../assets/brands/amex.png'),
+  discover: require('../../assets/brands/discover.png'),
+  jcb: require('../../assets/brands/jcb.png'),
+  unionpay: require('../../assets/brands/unionpay.png'),
+  takapay: require('../../assets/brands/takapay.png'),
+};
+
+const LIGHT_BACKING_NETWORKS = new Set<NativeNetworkId>(['visa', 'discover', 'takapay']);
+
 const NETWORK_BG: Record<NativeNetworkId, { bg: string; sheen: string; badge: string; label: string }> = {
   visa: { bg: '#102152', sheen: 'rgba(56, 189, 248, 0.14)', badge: '#38BDF8', label: 'VISA' },
   mastercard: { bg: '#161922', sheen: 'rgba(239, 68, 68, 0.13)', badge: '#F87171', label: 'MASTERCARD' },
@@ -590,6 +623,8 @@ const NETWORK_BG: Record<NativeNetworkId, { bg: string; sheen: string; badge: st
   unionpay: { bg: '#09343D', sheen: 'rgba(45, 212, 191, 0.15)', badge: '#2DD4BF', label: 'UNIONPAY' },
   takapay: { bg: '#073524', sheen: 'rgba(52, 211, 153, 0.16)', badge: '#FCA5A5', label: 'TAKAPAY' },
 };
+
+const ISO_CARD_RATIO = 85.6 / 53.98; // Exact ISO/IEC 7810 ID-1 ratio (1.5858:1)
 
 export const NativePaymentCard = ({
   network,
@@ -612,6 +647,8 @@ export const NativePaymentCard = ({
   flipped: boolean;
   onFlip: () => void;
 }) => {
+  const { width: windowWidth } = useWindowDimensions();
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
   const theme = NETWORK_BG[network] || NETWORK_BG.visa;
   const digits = pan.replace(/\D/g, '');
   const formattedPan =
@@ -619,180 +656,245 @@ export const NativePaymentCard = ({
       ? `${digits.slice(0, 4)} ${digits.slice(4, 10)} ${digits.slice(10, 15)}`
       : (digits || '••••••••••••••••').replace(/(.{4})/g, '$1 ').trim();
 
+  // Full width on phones; cap cleanly on tablets/desktop so card never grows overly tall
+  const isWideViewport = windowWidth > 520;
+  const computedHeight = measuredWidth ? Math.round(measuredWidth / ISO_CARD_RATIO) : undefined;
+
   return (
-    <Pressable
-      onPress={() => {
-        triggerHaptic(8);
-        onFlip();
-      }}
+    <View
       style={{
         width: '100%',
-        maxWidth: 292,
-        aspectRatio: 85.6 / 53.98,
+        maxWidth: isWideViewport ? 380 : undefined,
         alignSelf: 'center',
-        borderRadius: 13,
-        backgroundColor: theme.bg,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.18)',
-        overflow: 'hidden',
-        justifyContent: 'space-between',
-        padding: flipped ? 0 : 12,
-        elevation: 5,
-        shadowColor: '#000',
-        shadowOpacity: 0.25,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 4 },
+      }}
+      onLayout={(e) => {
+        const w = e.nativeEvent.layout.width;
+        if (w > 0 && Math.abs(w - (measuredWidth ?? 0)) > 1) {
+          setMeasuredWidth(w);
+        }
       }}
     >
-      {/* Decorative Ambient Glow */}
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: -42,
-          right: -32,
-          width: 145,
-          height: 145,
-          borderRadius: 72.5,
-          backgroundColor: theme.sheen,
+      <Pressable
+        onPress={() => {
+          triggerHaptic(8);
+          onFlip();
         }}
-      />
+        style={{
+          width: '100%',
+          height: computedHeight,
+          aspectRatio: computedHeight ? undefined : ISO_CARD_RATIO,
+          borderRadius: 14,
+          backgroundColor: theme.bg,
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.18)',
+          overflow: 'hidden',
+          justifyContent: 'space-between',
+          padding: flipped ? 0 : 14,
+          elevation: 5,
+          shadowColor: '#000',
+          shadowOpacity: 0.25,
+          shadowRadius: 10,
+          shadowOffset: { width: 0, height: 4 },
+        }}
+      >
+        {/* Decorative Ambient Glow */}
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: -42,
+            right: -32,
+            width: 145,
+            height: 145,
+            borderRadius: 72.5,
+            backgroundColor: theme.sheen,
+          }}
+        />
 
-      {!flipped ? (
-        <>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
-              <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.14)' }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, fontWeight: '700', color: '#F1F5F9', letterSpacing: 0.6 }}>
-                  TEST CARD
+        {!flipped ? (
+          <>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
+                <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.14)' }}>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, fontWeight: '700', color: '#F1F5F9', letterSpacing: 0.6 }}>
+                    TEST CARD
+                  </Text>
+                </View>
+                {serviceCode ? (
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 9, color: 'rgba(255,255,255,0.72)' }}>
+                    SC {serviceCode}
+                  </Text>
+                ) : null}
+              </View>
+              {LIGHT_BACKING_NETWORKS.has(network) ? (
+                <View
+                  style={{
+                    height: 24,
+                    paddingHorizontal: 7,
+                    borderRadius: 6,
+                    backgroundColor: 'rgba(255,255,255,0.95)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Image
+                    source={NETWORK_LOGOS[network]}
+                    resizeMode="contain"
+                    style={{ width: 46, height: 15 }}
+                  />
+                </View>
+              ) : (
+                <Image
+                  source={NETWORK_LOGOS[network]}
+                  resizeMode="contain"
+                  style={{ width: 42, height: 24 }}
+                />
+              )}
+            </View>
+
+            {/* Realistic EMV Chip + Contactless */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View
+                  style={{
+                    width: 36,
+                    height: 26,
+                    borderRadius: 5,
+                    backgroundColor: '#E5B94C',
+                    borderWidth: 1,
+                    borderColor: 'rgba(255,255,255,0.5)',
+                    overflow: 'hidden',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <View style={{ position: 'absolute', left: 0, right: 0, height: 1, top: 8, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                  <View style={{ position: 'absolute', left: 0, right: 0, height: 1, bottom: 8, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                  <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, left: 11, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                  <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, right: 11, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+                  <View style={{ width: 14, height: 9, borderWidth: 1, borderColor: 'rgba(0,0,0,0.35)', borderRadius: 2, backgroundColor: '#F3D27A' }} />
+                </View>
+                <ContactlessIcon size={18} color="rgba(255,255,255,0.72)" />
+              </View>
+              <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(16,185,129,0.16)' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, fontWeight: '700', color: '#6EE7B7' }}>
+                  LUHN OK · Flip ↻
                 </Text>
               </View>
-              {serviceCode ? (
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 9, color: 'rgba(255,255,255,0.72)' }}>
-                  SC {serviceCode}
-                </Text>
-              ) : null}
             </View>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 12, fontWeight: '800', color: theme.badge, letterSpacing: 1.4 }}>
-              {theme.label}
-            </Text>
-          </View>
 
-          {/* Realistic EMV Chip + Contactless */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {/* PAN & Footer */}
+            <View>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ fontFamily: MONO_FONT, fontSize: 16, fontWeight: '700', color: '#FFFFFF', letterSpacing: 1.8 }}
+              >
+                {formattedPan}
+              </Text>
               <View
                 style={{
-                  width: 36,
-                  height: 26,
-                  borderRadius: 5,
-                  backgroundColor: '#E5B94C',
-                  borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.5)',
-                  overflow: 'hidden',
-                  justifyContent: 'center',
-                  alignItems: 'center',
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginTop: 8,
+                  paddingTop: 6,
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: 'rgba(255,255,255,0.18)',
                 }}
               >
-                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, top: 8, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ position: 'absolute', left: 0, right: 0, height: 1, bottom: 8, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, left: 11, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ position: 'absolute', top: 0, bottom: 0, width: 1, right: 11, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-                <View style={{ width: 14, height: 9, borderWidth: 1, borderColor: 'rgba(0,0,0,0.35)', borderRadius: 2, backgroundColor: '#F3D27A' }} />
+                <View style={{ flex: 1, paddingRight: 8 }}>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                    CARD HOLDER
+                  </Text>
+                  <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
+                    {holder || 'TEST CARDHOLDER'}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', marginRight: 12 }}>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                    VALID THRU
+                  </Text>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 11, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
+                    {expiry}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
+                    CVV
+                  </Text>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 11, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
+                    {cvv}
+                  </Text>
+                </View>
               </View>
-              <ContactlessIcon size={18} color="rgba(255,255,255,0.72)" />
             </View>
-            <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(16,185,129,0.16)' }}>
-              <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, fontWeight: '700', color: '#6EE7B7' }}>
-                LUHN OK · Flip ↻
-              </Text>
-            </View>
-          </View>
-
-          {/* PAN & Footer */}
-          <View>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ fontFamily: MONO_FONT, fontSize: 14.5, fontWeight: '700', color: '#FFFFFF', letterSpacing: 1.6 }}
-            >
-              {formattedPan}
-            </Text>
+          </>
+        ) : (
+          <View style={{ flex: 1, paddingTop: 16, paddingBottom: 11 }}>
+            {/* Magnetic Stripe — ISO/IEC 7811-2 Top Position (~5.54 mm from top edge) */}
             <View
               style={{
+                height: 38,
+                backgroundColor: '#050608',
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderBottomWidth: StyleSheet.hairlineWidth,
+                borderColor: 'rgba(255,255,255,0.12)',
                 flexDirection: 'row',
                 justifyContent: 'space-between',
-                marginTop: 7,
-                paddingTop: 5,
-                borderTopWidth: StyleSheet.hairlineWidth,
-                borderTopColor: 'rgba(255,255,255,0.18)',
+                alignItems: 'center',
+                paddingHorizontal: 14,
               }}
             >
-              <View style={{ flex: 1, paddingRight: 8 }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
-                  CARD HOLDER
-                </Text>
-                <Text numberOfLines={1} style={{ fontSize: 10.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
-                  {holder || 'TEST CARDHOLDER'}
-                </Text>
-              </View>
-              <View style={{ alignItems: 'flex-end', marginRight: 12 }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
-                  VALID THRU
-                </Text>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 10.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
-                  {expiry}
-                </Text>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: 'rgba(255,255,255,0.58)', letterSpacing: 0.7 }}>
-                  CVV
-                </Text>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 10.5, fontWeight: '700', color: '#FFFFFF', marginTop: 1 }}>
-                  {cvv}
-                </Text>
-              </View>
-            </View>
-          </View>
-        </>
-      ) : (
-        <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 10 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 13 }}>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: 'rgba(255,255,255,0.6)' }}>
-              ISO 7813 MAGNETIC STRIPE
-            </Text>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 9, fontWeight: '700', color: '#E2E8F0' }}>
-              Front ↻
-            </Text>
-          </View>
-          <View style={{ height: 30, backgroundColor: '#050608', justifyContent: 'center', alignItems: 'flex-end', paddingHorizontal: 13 }}>
-            <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: '#64748B', letterSpacing: 1 }}>
-              TRACK 1 · TRACK 2
-            </Text>
-          </View>
-          <View style={{ paddingHorizontal: 13 }}>
-            <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 5, overflow: 'hidden' }}>
-              <View style={{ flex: 1, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: '#F1F5F9', justifyContent: 'center' }}>
-                <Text numberOfLines={1} style={{ fontSize: 10.5, fontStyle: 'italic', color: '#475569' }}>
-                  {holder || 'Authorized Signature'}
-                </Text>
-              </View>
-              <View style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: '#64748B' }}>CVV</Text>
-                <Text style={{ fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '800', color: '#0F172A' }}>{cvv}</Text>
-              </View>
-            </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 7 }}>
-              <Text style={{ fontFamily: MONO_FONT, fontSize: 9, color: 'rgba(255,255,255,0.78)' }}>
-                {serviceCode ? `SC: ${serviceCode}` : ''} {pvv ? ` · PVV: ${pvv}` : ''}
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: '#64748B', letterSpacing: 0.9 }}>
+                ISO 7813
               </Text>
-              <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: 'rgba(255,255,255,0.52)' }}>
-                85.6 × 53.98 MM
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 7.5, color: '#94A3B8', letterSpacing: 1 }}>
+                TRACK 1 · TRACK 2
               </Text>
             </View>
+
+            {/* Signature Panel + CVV Box */}
+            <View style={{ paddingHorizontal: 14, marginTop: 12 }}>
+              <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 5, overflow: 'hidden' }}>
+                <View style={{ flex: 1, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: '#F1F5F9', justifyContent: 'center' }}>
+                  <Text numberOfLines={1} style={{ fontSize: 10.5, fontStyle: 'italic', color: '#475569' }}>
+                    {holder || 'Authorized Signature'}
+                  </Text>
+                </View>
+                <View style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 7, color: '#64748B' }}>CVV</Text>
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '800', color: '#0F172A' }}>{cvv}</Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Bottom Metadata & Flip Back */}
+            <View
+              style={{
+                marginTop: 'auto',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingHorizontal: 14,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 9, color: 'rgba(255,255,255,0.78)' }}>
+                  {serviceCode ? `SC: ${serviceCode}` : ''} {pvv ? ` · PVV: ${pvv}` : ''}
+                </Text>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: 'rgba(255,255,255,0.48)' }}>
+                  85.6 × 53.98 MM
+                </Text>
+              </View>
+              <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.12)' }}>
+                <Text style={{ fontFamily: MONO_FONT, fontSize: 8.5, fontWeight: '700', color: '#E2E8F0' }}>
+                  Front ↻
+                </Text>
+              </View>
+            </View>
           </View>
-        </View>
-      )}
-    </Pressable>
+        )}
+      </Pressable>
+    </View>
   );
 };

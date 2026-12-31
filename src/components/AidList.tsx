@@ -107,7 +107,7 @@ const AID_GROUPS = [
     category: 'JCB',
     range: 'A000000065',
     icon: '🟣',
-    logo: '/images/jcb.jpg',
+    logo: '/images/jcb.png',
     description: 'JCB payment applications',
     codes: [
       { aid: 'A00000006510', application: 'JCB (Generic)', priority: '01' },

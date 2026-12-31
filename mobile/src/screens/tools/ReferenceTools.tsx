@@ -26,7 +26,7 @@ const SC_D3: Record<string, string> = {
 };
 
 export const ServiceCodeScreen = () => {
-  const [code, setCode] = useState('201');
+  const [code, setCode] = useState('226');
   const c = code.replace(/\D/g, '').padStart(3, '0').slice(-3);
   return (
     <ScreenScroll>

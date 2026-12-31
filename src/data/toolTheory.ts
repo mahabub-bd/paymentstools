@@ -516,7 +516,7 @@ export const TOOL_THEORY: Record<string, ToolTheoryEntry> = {
       {
         heading: '1. PAN & BIN Structure',
         body: 'A PAN consists of a 6–8 digit Issuer Identification Number (IIN/BIN), variable account number, and final Luhn Mod-10 check digit.',
-        highlights: ['Visa: 4 (16d) · MasterCard: 51–55 / 2221–2720', 'Amex: 34 / 37 (15d) · TakaPay: 604843 (16d)', 'ISO 7812-1 expanded BINs from 6 to 8 digits'],
+        highlights: ['Visa: 4 (16d) · MasterCard: 51–55 / 2221–2720', 'Amex: 34 / 37 (15d) · TakaPay: 6400 (16d)', 'ISO 7812-1 expanded BINs from 6 to 8 digits'],
       },
       {
         heading: '2. Luhn Check Digit (Mod-10)',

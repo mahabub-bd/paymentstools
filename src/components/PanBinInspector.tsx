@@ -6,7 +6,7 @@ import { consumeWebHandoff, saveWebHandoff } from '../utils/toolChaining';
 const SAMPLE_PANS = [
   { label: 'Visa', value: '4532015112830366' },
   { label: 'Mastercard', value: '5425233430109903' },
-  { label: 'TakaPay (NPSB)', value: '5021990012345675' },
+  { label: 'TakaPay (NPSB)', value: '6400000012345677' },
   { label: 'Amex', value: '378282246310005' },
 ];
 
@@ -78,7 +78,7 @@ const PanBinInspector = ({ className = '' }: { className?: string }) => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="4532 0151 1283 0366 or 502199"
+          placeholder="4532 0151 1283 0366 or 640000"
           className="w-full px-3.5 py-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-sm bg-slate-50 dark:bg-zinc-900 text-slate-950 dark:text-white focus:outline-none focus:border-blue-500"
         />
       </div>

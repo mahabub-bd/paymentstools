@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export type CardNetworkId =
   | 'visa'
@@ -51,7 +51,7 @@ export const CARD_NETWORK_THEMES: Record<CardNetworkId, CardNetworkTheme> = {
     id: 'discover',
     name: 'Discover',
     shortName: 'DISCOVER',
-    logo: null,
+    logo: '/images/discover.png',
     surfaceStyle: 'linear-gradient(135deg, #1f140d 0%, #432512 52%, #180f09 100%)',
     accentGlow: 'radial-gradient(circle at 85% 18%, rgba(251, 146, 60, 0.28), transparent 55%)',
     chipTone: 'gold',
@@ -60,7 +60,7 @@ export const CARD_NETWORK_THEMES: Record<CardNetworkId, CardNetworkTheme> = {
     id: 'jcb',
     name: 'JCB',
     shortName: 'JCB',
-    logo: '/images/jcb.jpg',
+    logo: '/images/jcb.png',
     surfaceStyle: 'linear-gradient(135deg, #181333 0%, #2d2261 52%, #120e26 100%)',
     accentGlow: 'radial-gradient(circle at 85% 18%, rgba(167, 139, 250, 0.26), transparent 55%)',
     chipTone: 'silver',
@@ -168,6 +168,9 @@ export const PaymentCardVisual = ({
 }: PaymentCardVisualProps) => {
   const [internalFlipped, setInternalFlipped] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  useEffect(() => {
+    setLogoError(false);
+  }, [network]);
   const isFlipped = controlledFlipped !== undefined ? controlledFlipped : internalFlipped;
   const theme = CARD_NETWORK_THEMES[network] || CARD_NETWORK_THEMES.visa;
   const formattedPan = formatCardPan(pan, network);
@@ -232,14 +235,23 @@ export const PaymentCardVisual = ({
 
               <div className="flex items-center gap-1.5">
                 {theme.logo && !logoError ? (
-                  <div className="flex h-6 items-center rounded bg-white/95 px-1.5 py-0.5 shadow-xs">
+                  ['visa', 'discover', 'takapay'].includes(network) ? (
+                    <div className="flex h-6 items-center rounded-md bg-white/95 px-1.5 py-0.5 shadow-xs">
+                      <img
+                        src={theme.logo}
+                        alt={theme.name}
+                        onError={() => setLogoError(true)}
+                        className="h-3.5 w-auto max-w-[54px] object-contain"
+                      />
+                    </div>
+                  ) : (
                     <img
                       src={theme.logo}
                       alt={theme.name}
                       onError={() => setLogoError(true)}
-                      className="h-3.5 w-auto max-w-[52px] object-contain"
+                      className="h-6 w-auto max-w-[52px] object-contain drop-shadow-xs"
                     />
-                  </div>
+                  )
                 ) : (
                   <span className="font-mono text-[11px] font-bold tracking-widest text-white">
                     {theme.shortName}
@@ -329,33 +341,19 @@ export const PaymentCardVisual = ({
             transform: 'rotateY(180deg)',
           }}
         >
-          <div className="relative flex h-full flex-col justify-between py-3">
-            <div className="flex items-center justify-between px-3.5">
-              <span className="font-mono text-[8px] uppercase tracking-widest text-white/50">
-                ISO 7813 Magnetic Stripe
+          <div className="relative flex h-full flex-col pt-4 pb-3">
+            {/* Magnetic Stripe — ISO/IEC 7811-2 Top Position (~5.54 mm from top edge) */}
+            <div className="flex h-10 w-full items-center justify-between border-y border-white/10 bg-zinc-950/95 px-3.5">
+              <span className="font-mono text-[7.5px] uppercase tracking-widest text-zinc-500">
+                ISO 7813
               </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleFlip();
-                }}
-                className="inline-flex h-5 items-center gap-1 rounded border border-white/15 bg-white/10 px-1.5 font-mono text-[9px] text-white/85 transition-colors hover:bg-white/20"
-                title="Flip to card front"
-              >
-                Front ↻
-              </button>
-            </div>
-
-            {/* Magnetic Stripe */}
-            <div className="flex h-9 w-full items-center justify-end border-y border-white/10 bg-zinc-950/95 px-3.5">
-              <span className="font-mono text-[8px] tracking-widest text-zinc-500">
+              <span className="font-mono text-[8px] tracking-widest text-zinc-400">
                 TRACK 1 · TRACK 2
               </span>
             </div>
 
             {/* Signature Panel + CVV Box */}
-            <div className="px-3.5">
+            <div className="mt-3 px-3.5">
               <div className="flex items-stretch overflow-hidden rounded border border-white/20 bg-white">
                 <div
                   className="flex flex-1 items-center truncate px-2.5 py-1.5 text-[11px] italic text-slate-600"
@@ -373,14 +371,26 @@ export const PaymentCardVisual = ({
                   <span className="font-mono text-xs font-bold text-slate-900">{cvv || '000'}</span>
                 </div>
               </div>
+            </div>
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] text-white/75">
-                <div className="flex items-center gap-2.5">
-                  {serviceCode && <span>SC: <strong className="text-white">{serviceCode}</strong></span>}
-                  {pvv && <span>PVV: <strong className="text-white">{pvv}</strong></span>}
-                </div>
+            {/* Bottom Metadata & Flip Back */}
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 px-3.5 font-mono text-[9px] text-white/75">
+              <div className="flex items-center gap-2.5">
+                {serviceCode && <span>SC: <strong className="text-white">{serviceCode}</strong></span>}
+                {pvv && <span>PVV: <strong className="text-white">{pvv}</strong></span>}
                 <span className="text-[8px] text-white/45">85.6 × 53.98 MM</span>
               </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleFlip();
+                }}
+                className="inline-flex h-5 items-center gap-1 rounded border border-white/15 bg-white/10 px-1.5 font-mono text-[9px] text-white/85 transition-colors hover:bg-white/20"
+                title="Flip to card front"
+              >
+                Front ↻
+              </button>
             </div>
           </div>
         </div>

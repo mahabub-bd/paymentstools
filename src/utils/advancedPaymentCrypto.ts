@@ -328,8 +328,8 @@ export function detectCardScheme(digits: string): {
   if (/^3[47]/.test(digits)) {
     return { scheme: 'American Express', category: 'International Charge / Credit (15 digits)', issuerHint: 'Amex (34 / 37 prefix, 4-digit CID)' };
   }
-  if (/^50/.test(digits)) {
-    return { scheme: 'TakaPay / Domestic NPSB', category: 'Bangladesh Domestic Debit Scheme', issuerHint: 'Bangladesh Bank NPSB TakaPay / Maestro range (50xxxx)' };
+  if (/^6400/.test(digits)) {
+    return { scheme: 'TakaPay / Domestic NPSB', category: 'Bangladesh Domestic Debit Scheme', issuerHint: 'Bangladesh Bank NPSB TakaPay range (6400xx)' };
   }
   if (/^62/.test(digits)) {
     return { scheme: 'UnionPay', category: 'International / APAC Scheme', issuerHint: 'China UnionPay (62xxxx)' };
@@ -825,7 +825,7 @@ const SCHEME_PREFIX_MAP: Record<string, { label: string; prefix: string; length:
   visa: { label: 'Visa', prefix: '453201', length: 16 },
   mastercard: { label: 'Mastercard', prefix: '542523', length: 16 },
   amex: { label: 'Amex', prefix: '378282', length: 15 },
-  takapay: { label: 'TakaPay', prefix: '502199', length: 16 },
+  takapay: { label: 'TakaPay', prefix: '640000', length: 16 },
   unionpay: { label: 'UnionPay', prefix: '622126', length: 16 },
   discover: { label: 'Discover', prefix: '601100', length: 16 },
 };
@@ -865,7 +865,7 @@ export function generateBatchCards(params: {
   const prefix = (params.customBin || '').replace(/\D/g, '') || cfg.prefix;
   const totalLen = cfg.length;
   const safeCount = Math.max(1, Math.min(500, params.count));
-  const sc = (params.serviceCode || '201').replace(/\D/g, '').padEnd(3, '1').slice(0, 3);
+  const sc = (params.serviceCode || '226').replace(/\D/g, '').padEnd(3, '6').slice(0, 3);
   const pik = cleanHex(params.pikHex || '0123456789ABCDEFFEDCBA9876543210');
   const pvk = cleanHex(params.pvkHex || '11111111111111112222222222222222');
   const cvk = cleanHex(params.cvkHex || '0123456789ABCDEFFEDCBA9876543210');

@@ -6,12 +6,12 @@ const BatchTestGenerator = ({ className = '' }: { className?: string }) => {
   const [scheme, setScheme] = useState('visa');
   const [customBin, setCustomBin] = useState('');
   const [count, setCount] = useState(25);
-  const [serviceCode, setServiceCode] = useState('201');
+  const [serviceCode, setServiceCode] = useState('226');
   const [pikHex, setPikHex] = useState('0123456789ABCDEFFEDCBA9876543210');
   const [pvkHex, setPvkHex] = useState('11111111111111112222222222222222');
   const [cvkHex, setCvkHex] = useState('0123456789ABCDEFFEDCBA9876543210');
   const [rows, setRows] = useState<BatchCardRow[]>(() =>
-    generateBatchCards({ scheme: 'visa', count: 10 })
+    generateBatchCards({ scheme: 'visa', count: 10, serviceCode: '226' })
   );
 
   const handleGenerate = () => {
@@ -91,7 +91,7 @@ const BatchTestGenerator = ({ className = '' }: { className?: string }) => {
           >
             <option value="visa">Visa (453201)</option>
             <option value="mastercard">Mastercard (542523)</option>
-            <option value="takapay">TakaPay / NPSB (502199)</option>
+            <option value="takapay">TakaPay / NPSB (640000)</option>
             <option value="amex">American Express (378282)</option>
             <option value="unionpay">UnionPay (622126)</option>
             <option value="discover">Discover (601100)</option>

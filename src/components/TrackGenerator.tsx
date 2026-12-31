@@ -20,7 +20,7 @@ const CARD_BRANDS: Record<CardNetworkId, BrandTrackConfig> = {
   discover: { name: 'Discover', bins: ['601100', '650000'], panLength: 16, cvvLength: 3 },
   jcb: { name: 'JCB', bins: ['353011', '356600'], panLength: 16, cvvLength: 3 },
   unionpay: { name: 'UnionPay', bins: ['620000', '622126'], panLength: 16, cvvLength: 3 },
-  takapay: { name: 'TakaPay', bins: ['500000', '980000'], panLength: 16, cvvLength: 3 },
+  takapay: { name: 'TakaPay', bins: ['640000', '640001', '640010'], panLength: 16, cvvLength: 3 },
 };
 
 const SERVICE_CODES = [
@@ -99,7 +99,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
   const [cardBin, setCardBin] = useState('480177');
   const [cardholderName, setCardholderName] = useState('BD USER');
   const [expiration, setExpiration] = useState('2812'); // YYMM
-  const [serviceCode, setServiceCode] = useState('201');
+  const [serviceCode, setServiceCode] = useState('226');
   const [cvv, setCvv] = useState('123');
   const [pvv, setPvv] = useState('2460');
   const [pvki, setPvki] = useState('1');
@@ -144,7 +144,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
         return;
       }
       if (!/^\d{3}$/.test(serviceCode)) {
-        setError('Service Code must be exactly 3 digits (e.g. 201).');
+        setError('Service Code must be exactly 3 digits (e.g. 226).');
         return;
       }
       if (!/^\d{3,4}$/.test(cvv)) {
@@ -195,7 +195,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
     setCardBin('480177');
     setCardholderName('BD USER');
     setExpiration('2812');
-    setServiceCode('201');
+    setServiceCode('226');
     setCvv('123');
     setPvv('2460');
     setPvki('1');
@@ -226,12 +226,21 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
             key={brandId}
             type="button"
             onClick={() => handleBrandChange(brandId)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               selectedBrand === brandId
                 ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
             }`}
           >
+            {CARD_NETWORK_THEMES[brandId].logo && (
+              <span className="inline-flex h-4 w-6 items-center justify-center rounded bg-white px-0.5">
+                <img
+                  src={CARD_NETWORK_THEMES[brandId].logo!}
+                  alt={CARD_NETWORK_THEMES[brandId].name}
+                  className="h-3 w-auto max-w-[20px] object-contain"
+                />
+              </span>
+            )}
             {CARD_NETWORK_THEMES[brandId].name}
           </button>
         ))}

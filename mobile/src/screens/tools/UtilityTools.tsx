@@ -8,6 +8,7 @@ import {
   ErrorBanner,
   KeyValueRow,
   MonoInput,
+  NETWORK_LOGOS,
   NativePaymentCard,
   PillTabs,
   ScreenCard,
@@ -19,7 +20,7 @@ const NETWORKS: Record<NativeNetworkId, { label: string; bin: string; len: numbe
   visa: { label: 'Visa', bin: '480177', len: 16, cvvLen: 3 },
   mastercard: { label: 'Mastercard', bin: '512345', len: 16, cvvLen: 3 },
   amex: { label: 'Amex', bin: '378282', len: 15, cvvLen: 4 },
-  takapay: { label: 'TakaPay', bin: '500000', len: 16, cvvLen: 3 },
+  takapay: { label: 'TakaPay', bin: '640000', len: 16, cvvLen: 3 },
   unionpay: { label: 'UnionPay', bin: '620000', len: 16, cvvLen: 3 },
   jcb: { label: 'JCB', bin: '353011', len: 16, cvvLen: 3 },
   discover: { label: 'Discover', bin: '601100', len: 16, cvvLen: 3 },
@@ -50,7 +51,7 @@ export const CardGeneratorScreen = () => {
   const { sendToTool } = useToolHandoff();
   const [net, setNet] = useState<NativeNetworkId>('visa');
   const [bin, setBin] = useState('');
-  const [card, setCard] = useState({ pan: '', expiry: '12/28', yymm: '2812', cvv: '123', sc: '201', holder: 'RAHMAN AHMED' });
+  const [card, setCard] = useState({ pan: '', expiry: '12/28', yymm: '2812', cvv: '123', sc: '226', holder: 'RAHMAN AHMED' });
   const [flipped, setFlipped] = useState(false);
 
   const generate = useCallback(
@@ -60,7 +61,7 @@ export const CardGeneratorScreen = () => {
       const cvv = Array.from({ length: cfg.cvvLen }, () => Math.floor(Math.random() * 10)).join('');
       const names = ['RAHMAN AHMED', 'TANVIR HASAN', 'FATEMA AKTER', 'IMRAN HOSSAIN', 'NAHID CHOWDHURY'];
       const holder = names[Math.floor(Math.random() * names.length)];
-      setCard({ pan, expiry: '12/28', yymm: '2812', cvv, sc: '201', holder });
+      setCard({ pan, expiry: '12/28', yymm: '2812', cvv, sc: '226', holder });
     },
     [net, bin]
   );
@@ -75,7 +76,11 @@ export const CardGeneratorScreen = () => {
   return (
     <ScreenScroll>
       <PillTabs
-        items={(Object.keys(NETWORKS) as NativeNetworkId[]).map((id) => ({ id, label: NETWORKS[id].label }))}
+        items={(Object.keys(NETWORKS) as NativeNetworkId[]).map((id) => ({
+          id,
+          label: NETWORKS[id].label,
+          logo: NETWORK_LOGOS[id],
+        }))}
         active={net}
         onChange={(id) => {
           setNet(id);
@@ -83,18 +88,17 @@ export const CardGeneratorScreen = () => {
           generate(id, '');
         }}
       />
+      <NativePaymentCard
+        network={net}
+        pan={card.pan}
+        holder={card.holder}
+        expiry={card.expiry}
+        cvv={card.cvv}
+        serviceCode={card.sc}
+        flipped={flipped}
+        onFlip={() => setFlipped((f) => !f)}
+      />
       <ScreenCard>
-        <NativePaymentCard
-          network={net}
-          pan={card.pan}
-          holder={card.holder}
-          expiry={card.expiry}
-          cvv={card.cvv}
-          serviceCode={card.sc}
-          flipped={flipped}
-          onFlip={() => setFlipped((f) => !f)}
-        />
-        <View style={{ height: 12 }} />
         <MonoInput label="Custom BIN (Optional)" keyboardType="numeric" value={bin} onChangeText={(v) => setBin(v.replace(/\D/g, ''))} placeholder={`Default: ${NETWORKS[net].bin}`} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <ActionButton label="Generate New Card" onPress={() => generate(net, bin)} style={{ flex: 1 }} />
@@ -127,7 +131,7 @@ export const TrackGeneratorScreen = () => {
   const [bin, setBin] = useState('480177');
   const [holder, setHolder] = useState('BD USER');
   const [yymm, setYymm] = useState('2812');
-  const [sc, setSc] = useState('201');
+  const [sc, setSc] = useState('226');
   const [cvv, setCvv] = useState('123');
   const [pvv, setPvv] = useState('2460');
   const [disc, setDisc] = useState('1246012300000');
@@ -157,7 +161,11 @@ export const TrackGeneratorScreen = () => {
   return (
     <ScreenScroll>
       <PillTabs
-        items={(Object.keys(NETWORKS) as NativeNetworkId[]).map((id) => ({ id, label: NETWORKS[id].label }))}
+        items={(Object.keys(NETWORKS) as NativeNetworkId[]).map((id) => ({
+          id,
+          label: NETWORKS[id].label,
+          logo: NETWORK_LOGOS[id],
+        }))}
         active={net}
         onChange={(id) => {
           setNet(id);
@@ -165,19 +173,17 @@ export const TrackGeneratorScreen = () => {
           setPan(genPan(NETWORKS[id].bin, NETWORKS[id].len));
         }}
       />
-      <ScreenCard>
-        <NativePaymentCard
-          network={net}
-          pan={pan}
-          holder={holder}
-          expiry={expiryDisplay}
-          cvv={cvv}
-          pvv={pvv}
-          serviceCode={sc}
-          flipped={flipped}
-          onFlip={() => setFlipped((f) => !f)}
-        />
-      </ScreenCard>
+      <NativePaymentCard
+        network={net}
+        pan={pan}
+        holder={holder}
+        expiry={expiryDisplay}
+        cvv={cvv}
+        pvv={pvv}
+        serviceCode={sc}
+        flipped={flipped}
+        onFlip={() => setFlipped((f) => !f)}
+      />
       <ScreenCard>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}><MonoInput label="BIN" keyboardType="numeric" value={bin} onChangeText={setBin} /></View>

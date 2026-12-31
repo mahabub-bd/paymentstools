@@ -289,7 +289,7 @@ export const Ibm3624Screen = () => {
 export const CvvCalcScreen = () => {
   const [pan, setPan] = useState('4801773548390223');
   const [expiry, setExpiry] = useState('2812');
-  const [sc, setSc] = useState('101');
+  const [sc, setSc] = useState('226');
   const [cvk, setCvk] = useState('0123456789ABCDEFFEDCBA9876543210');
   const [res, setRes] = useState<{ block1: string; block2: string; enc: string; cvv: string } | null>(null);
   const [err, setErr] = useState('');

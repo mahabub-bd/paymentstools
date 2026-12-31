@@ -632,9 +632,10 @@ export const ToolIcon = ({
   if (toolId === 'visapvv' || toolId === 'pinblock' || toolId === 'pinfromblock' || toolId === 'ibm3624' || toolId === 'cvvcalc') {
     return <LockIcon size={size} color={color} />;
   }
-  if (toolId === 'keyceremony' || toolId === 'desaes' || toolId === 'dukpt' || toolId === 'tr31' || toolId === 'thaleshsm' || toolId === 'maccalculator') {
+  if (toolId === 'emvkeyscript' || toolId === 'keyceremony' || toolId === 'desaes' || toolId === 'dukpt' || toolId === 'tr31' || toolId === 'thaleshsm' || toolId === 'maccalculator') {
     return <KeyIcon size={size} color={color} />;
   }
+  if (toolId === 'threeds2') return <LockIcon size={size} color={color} />;
   return <CategoryIcon category={category} size={size} color={color} />;
 };
 

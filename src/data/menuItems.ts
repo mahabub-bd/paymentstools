@@ -33,6 +33,8 @@ export const menuItems: MenuItem[] = [
   { id: 'emvtags', label: 'EMV & NFC Tags', icon: '🏷️', category: 'emv', group: 'References', description: 'Complete EMV & NFC tag reference', shortcut: '7' },
   { id: 'emvrid', label: 'RID Reference', icon: '📇', category: 'emv', group: 'References', description: 'Registered Application Provider IDs', shortcut: 'r' },
   { id: 'emvcryptogram', label: 'Cryptogram Calc', icon: '🔐', category: 'emv', group: 'Cryptography', description: 'Calculate ARQC/ARPC for EMV', shortcut: 'a' },
+  { id: 'emvkeyscript', label: 'EMV UDK & Scripts', icon: '🔑', category: 'emv', group: 'Cryptography', description: 'Derive UDK (Opt A/B), SK-AC/SMI/SMC & build Tag 91 ARPC + Tag 71/72 Scripts', shortcut: '' },
+  { id: 'threeds2', label: '3DS 2.x Inspector', icon: '🛡️', category: 'emv', group: 'Cryptography', description: 'Parse AReq/ARes/CReq/CRes/RReq/RRes JSON, ECI, transStatus & CAVV', shortcut: '' },
   { id: 'cavv', label: 'CAVV Decoder', icon: '🔐', category: 'emv', group: 'Cryptography', description: 'Decode Cardholder Authentication Verification Value', shortcut: 'z' },
   { id: 'tvr', label: 'TVR', icon: '🧾', category: 'emv', group: 'Data Decoders', description: 'Tag 95 decoder', shortcut: 'v' },
   { id: 'cvmresults', label: 'CVM Results', icon: '✅', category: 'emv', group: 'Data Decoders', description: 'Tag 9F34 decoder', shortcut: 'y' },

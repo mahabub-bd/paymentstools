@@ -60,6 +60,10 @@ import {
   ServiceCodeScreen,
 } from './tools/ReferenceTools';
 import {
+  EmvKeyScriptScreen,
+  ThreeDsInspectorScreen,
+} from './tools/ThreeDsAndEmvScriptTools';
+import {
   CardGeneratorScreen,
   ConverterScreen,
   TrackGeneratorScreen,
@@ -88,6 +92,8 @@ export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
   emvtags: EmvTagsRefScreen,
   emvrid: EmvRidScreen,
   emvcryptogram: EmvCryptogramScreen,
+  emvkeyscript: EmvKeyScriptScreen,
+  threeds2: ThreeDsInspectorScreen,
   cavv: CavvDecoderScreen,
   tvr: TvrScreen,
   cvmresults: CvmResultsScreen,

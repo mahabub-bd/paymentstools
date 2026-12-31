@@ -137,7 +137,7 @@ const CvvCalculator = ({ className = '' }: { className?: string }) => {
   const handleLoadExample = useCallback(() => {
     const p = '4929 7400 0000 0003';
     const ex = '2512';
-    const sc = '101';
+    const sc = '226';
     const k = '01234567 89ABCDEF 01234567 89ABCDEF';
     setPan(p);
     setExpiry(ex);
@@ -266,7 +266,7 @@ const CvvCalculator = ({ className = '' }: { className?: string }) => {
                   Service Code (3d)
                 </label>
                 <div className="flex gap-1">
-                  {['101', '201', '000', '999'].map((sc) => (
+                  {['226', '201', '101', '000', '999'].map((sc) => (
                     <button
                       key={sc}
                       type="button"

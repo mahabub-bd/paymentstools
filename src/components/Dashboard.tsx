@@ -64,6 +64,8 @@ const Iso8583Comparator = lazy(() => import('./Iso8583Comparator'));
 const PanBinInspector = lazy(() => import('./PanBinInspector'));
 const BatchTestGenerator = lazy(() => import('./BatchTestGenerator'));
 const SavedProfilesManager = lazy(() => import('./SavedProfilesManager'));
+const ThreeDsInspector = lazy(() => import('./ThreeDsInspector'));
+const EmvKeyScriptBuilder = lazy(() => import('./EmvKeyScriptBuilder'));
 
 const ToolFallback = () => (
   <div className="w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5">
@@ -359,6 +361,8 @@ const Dashboard = () => {
                 <Route path="/panbin" element={<PanBinInspector />} />
                 <Route path="/batchgen" element={<BatchTestGenerator />} />
                 <Route path="/profiles" element={<SavedProfilesManager />} />
+                <Route path="/threeds2" element={<ThreeDsInspector />} />
+                <Route path="/emvkeyscript" element={<EmvKeyScriptBuilder />} />
               </Routes>
               <ToolTheoryCard
                 toolId={activeMenu}

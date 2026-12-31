@@ -58,6 +58,26 @@ export const ToolIcon = ({ toolId, category, className = 'h-4 w-4' }: ToolIconPr
     );
   }
 
+  // 3DS 2.x Shield check
+  if (toolId === 'threeds2') {
+    return (
+      <svg {...props}>
+        <path d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    );
+  }
+
+  // EMV Key Derivation & Issuer Scripts
+  if (toolId === 'emvkeyscript') {
+    return (
+      <svg {...props}>
+        <circle cx="8" cy="12" r="3.5" />
+        <path d="M11.5 12H21M17.5 12v3M20 12v2.5" />
+      </svg>
+    );
+  }
+
   // TLV / APDU / DE 55 Inspector code brackets
   if (toolId === 'tlv' || toolId === 'tlvbuilder' || toolId === 'tlvcomparator' || toolId === 'apduparser' || toolId === 'de55inspector') {
     return (

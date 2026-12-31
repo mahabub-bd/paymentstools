@@ -18,6 +18,9 @@ export default defineConfig({
       '@': '/src'
     }
   },
+  optimizeDeps: {
+    include: ['crypto-js', 'react-router-dom'],
+  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
