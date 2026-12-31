@@ -261,10 +261,10 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           EMV Cryptogram Calculator
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -285,7 +285,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
       )}
 
       {/* Cryptogram Type Selection */}
-      <div className="mb-6">
+      <div className="mb-4">
         <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
           Cryptogram Type
         </label>
@@ -313,7 +313,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
       </div>
 
       {/* Input Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         {/* Left Column - Inputs */}
         <div className="space-y-4">
           {/* PAN Input */}
@@ -327,7 +327,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
               onChange={(e) => setPan(formatPan(e.target.value))}
               placeholder="4929 7400 0000 0003"
               maxLength={19}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
           </div>
 
@@ -342,7 +342,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
               onChange={(e) => setAtc(e.target.value.replace(/\D/g, '').slice(0, 4))}
               placeholder="0001"
               maxLength={4}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
           </div>
 
@@ -358,7 +358,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
                 onChange={(e) => setUn(e.target.value.replace(/\D/g, '').slice(0, 8))}
                 placeholder="12345678"
                 maxLength={8}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               />
             </div>
           )}
@@ -375,7 +375,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
                 onChange={(e) => setAcquirerId(e.target.value.replace(/\D/g, '').slice(0, 11))}
                 placeholder="00000012345"
                 maxLength={11}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               />
             </div>
           )}
@@ -393,7 +393,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
                   onChange={(e) => setArqc(e.target.value.replace(/\s/g, '').toUpperCase())}
                   placeholder="1234567890ABCDEF"
                   maxLength={16}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                 />
               </div>
               <div>
@@ -410,7 +410,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
                   }}
                   placeholder="00"
                   maxLength={4}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                 />
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Enter numeric ARC (e.g., 00 for approved). Will be converted to ASCII hex.
@@ -430,7 +430,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
               onChange={(e) => setMkac(e.target.value.replace(/\s/g, '').toUpperCase())}
               placeholder="0123456789ABCDEF0123456789ABCDEF"
               maxLength={32}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
           </div>
         </div>
@@ -493,7 +493,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
               </button>
             </>
           ) : (
-            <div className="flex items-center justify-center h-full min-h-[250px] border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
+            <div className="flex items-center justify-center h-full min-h-[250px] border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
               <div className="text-center text-slate-400 dark:text-zinc-500">
                 <svg className="mx-auto h-12 w-12 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -507,7 +507,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
 
       {/* Calculation Details */}
       {result && showDetails && (
-        <div className="mb-6 p-4 bg-slate-900 dark:bg-black border border-slate-700 dark:border-zinc-800 rounded-lg">
+        <div className="mb-4 p-4 bg-slate-950 border border-slate-700 dark:border-zinc-800 rounded-lg">
           <h3 className="text-sm font-bold text-slate-300 dark:text-slate-200 mb-4">{result.type} Calculation Process:</h3>
 
           <div className="space-y-4 text-xs">
@@ -571,7 +571,7 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
       <div className="flex gap-3">
         <button
           onClick={cryptogramType === 'ARPC' ? calculateARPC : calculateCryptogram}
-          className={`px-4 py-2 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors ${
+          className={`px-4 py-2 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors ${
             cryptogramType === 'ARPC'
               ? 'bg-amber-600 hover:bg-amber-700 focus:ring-amber-500'
               : 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500'
@@ -581,13 +581,13 @@ const EmvCryptogramCalculator = ({ className = '' }: { className?: string }) => 
         </button>
         <button
           onClick={handleLoadExample}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
           Load Example
         </button>
         <button
           onClick={handleClear}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
           Clear
         </button>

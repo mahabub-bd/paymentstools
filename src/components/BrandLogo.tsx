@@ -13,7 +13,7 @@ export const BrandLogo = ({ className = '', iconOnly }: BrandLogoProps) => {
     return (
       <img
         src={logoMark}
-        alt="Payment Tools"
+        alt="Payment Workbench"
         className={`rounded-lg object-contain shadow-xs ${className}`}
         draggable={false}
       />
@@ -21,20 +21,20 @@ export const BrandLogo = ({ className = '', iconOnly }: BrandLogoProps) => {
   }
 
   return (
-    <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+    <span className={`inline-flex items-center gap-2 shrink-0 select-none ${className}`}>
       <img
         src={logoMark}
         alt=""
         aria-hidden="true"
-        className={`${isLarge ? 'h-12 w-12 rounded-2xl' : 'h-7 w-7 rounded-lg'} shrink-0 object-contain shadow-xs`}
+        className={`${isLarge ? 'h-11 w-11 rounded-2xl' : 'h-7 w-7 rounded-lg'} shrink-0 object-contain shadow-xs`}
         draggable={false}
       />
       <span
         className={`${
           isLarge ? 'text-2xl' : 'text-[15px]'
-        } font-bold tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap`}
+        } font-extrabold tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap`}
       >
-        Payment<span className="text-blue-600 dark:text-blue-400">Tools</span>
+        Payment <span className="text-blue-600 dark:text-blue-400">Workbench</span>
       </span>
     </span>
   );

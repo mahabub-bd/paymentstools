@@ -113,9 +113,9 @@ const CvmResultsDecoder = ({ className = '' }: CvmResultsDecoderProps) => {
   }, []);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-4 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg p-4 ${className}`}>
       <div className="mb-4">
-        <h1 className="text-xl font-bold text-slate-800 dark:text-white mb-1">Tag 9F34 - CVM Results Decoder</h1>
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1">Tag 9F34 - CVM Results Decoder</h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs">Decode the 3-byte Cardholder Verification Method result returned by the terminal.</p>
       </div>
 
@@ -132,7 +132,7 @@ const CvmResultsDecoder = ({ className = '' }: CvmResultsDecoderProps) => {
                 setDecoded(decodeCvm(next));
               }}
               placeholder="1E0302 or 9F34 03 1E0302"
-              className="w-full pl-3 pr-14 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full pl-3 pr-14 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
             <span className={`absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[11px] font-mono ${
               isComplete ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
@@ -142,8 +142,8 @@ const CvmResultsDecoder = ({ className = '' }: CvmResultsDecoderProps) => {
           </div>
 
           <div className="flex flex-wrap gap-2 xl:shrink-0">
-            <button onClick={handleDecode} className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium min-w-20">Decode</button>
-            <button onClick={handleClear} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm min-w-16">Clear</button>
+            <button onClick={handleDecode} className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium min-w-20">Decode</button>
+            <button onClick={handleClear} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm min-w-16">Clear</button>
           </div>
         </div>
         <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-500">Raw 9F34 is 3 bytes / 6 hex characters.</p>
@@ -158,7 +158,7 @@ const CvmResultsDecoder = ({ className = '' }: CvmResultsDecoderProps) => {
       </div>
 
       {input && !isComplete && (
-        <div className="mb-4 p-3 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs">
+        <div className="mb-4 p-3 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs">
           Enter a complete 3-byte CVM Results value.
         </div>
       )}
@@ -173,7 +173,7 @@ const CvmResultsDecoder = ({ className = '' }: CvmResultsDecoderProps) => {
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {decoded.bytes.map((byte, index) => (
-                  <span key={`${byte}-${index}`} title={`Byte ${index + 1}`} className="px-2 py-1 rounded border border-blue-200 dark:border-blue-900/70 bg-white dark:bg-black font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
+                  <span key={`${byte}-${index}`} title={`Byte ${index + 1}`} className="px-2 py-1 rounded border border-blue-200 dark:border-blue-900/70 bg-white dark:bg-zinc-950 font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
                     {byte}
                   </span>
                 ))}

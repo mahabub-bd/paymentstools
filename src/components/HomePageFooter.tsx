@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { APP_VERSION } from './AboutModal';
 import { BrandLogo } from './BrandLogo';
+import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
 
 interface HomePageFooterProps {
   primaryToolId: string;
@@ -13,9 +14,33 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: Ho
 
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+      {/* Open-Source Support Strip */}
+      <div className="border-b border-slate-200/80 bg-slate-50/80 dark:border-zinc-800/80 dark:bg-zinc-900/40">
+        <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
+          <div className="text-center sm:text-left">
+            <span className="text-xs font-bold text-slate-900 dark:text-white">
+              Open-Source &amp; Free Forever
+            </span>
+            <span className="mx-2 hidden text-slate-300 sm:inline dark:text-zinc-700">·</span>
+            <span className="block text-xs text-slate-600 sm:inline dark:text-zinc-400">
+              Enjoying Payment Workbench? Support paybench.dev hosting via GitHub Sponsors or BanglaQR (BD).
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <BuyMeCoffeeButton variant="card" label="GitHub Sponsors" defaultTab="global" />
+            <BuyMeCoffeeButton
+              variant="pill"
+              label="BanglaQR (BD)"
+              defaultTab="bangladesh"
+              className="h-8 rounded-lg border-emerald-300 bg-emerald-50 px-3 text-xs text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
-          <BrandLogo className="h-7 w-auto max-w-37.5" />
+          <BrandLogo className="h-7 w-auto" />
           <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
             v{APP_VERSION}
           </span>

@@ -18,6 +18,7 @@ import { FONT } from '../fonts';
 import { getCategoryTint, triggerHaptic, useAppTheme } from '../theme';
 import { APP_VERSION } from './AboutModal';
 import { CloseIcon, InfoIcon, SearchIcon } from './AppIcons';
+import { SupportModal } from './SupportModal';
 import { MONO_FONT } from './UiPrimitives';
 
 interface DrawerMenuProps {
@@ -51,6 +52,7 @@ export const DrawerMenu = ({
 }: DrawerMenuProps) => {
   const { colors, isDark, setThemeMode } = useAppTheme();
   const [filter, setFilter] = useState('');
+  const [supportOpen, setSupportOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const slideAnim = useRef(new Animated.Value(0)).current;
 
@@ -212,9 +214,9 @@ export const DrawerMenu = ({
                     onClose();
                   }}
                 >
-                  <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Payment Tools</Text>
+                  <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Payment Workbench</Text>
                   <Text style={{ fontFamily: MONO_FONT, fontSize: 10.5, color: colors.textMuted, marginTop: 1 }}>
-                    {menuItems.length} Android utilities · v1.0
+                    paybench.dev · {menuItems.length} utilities
                   </Text>
                 </Pressable>
                 <Pressable
@@ -341,6 +343,30 @@ export const DrawerMenu = ({
             >
               <Pressable
                 onPress={() => {
+                  triggerHaptic(8);
+                  setSupportOpen(true);
+                }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 7,
+                  paddingHorizontal: 10,
+                  paddingVertical: 8,
+                  borderRadius: 10,
+                  backgroundColor: colors.successSoft,
+                  borderWidth: 1,
+                  borderColor: colors.success,
+                }}
+              >
+                <Text style={{ fontSize: 12, color: colors.success }}>♥</Text>
+                <Text style={{ fontFamily: FONT.bold, fontSize: 12, color: colors.success }}>
+                  Sponsor · BanglaQR (BD)
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
                   triggerHaptic(6);
                   onClose();
                   onOpenAbout();
@@ -360,7 +386,7 @@ export const DrawerMenu = ({
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <InfoIcon size={15} color={colors.accent} />
                   <Text style={{ fontFamily: FONT.bold, fontSize: 12, color: colors.text }}>
-                    About Payment Tools
+                    About Payment Workbench
                   </Text>
                 </View>
                 <View
@@ -421,6 +447,7 @@ export const DrawerMenu = ({
           </SafeAreaView>
         </Animated.View>
       </View>
+      <SupportModal visible={supportOpen} onClose={() => setSupportOpen(false)} initialTab="bangladesh" />
     </Modal>
   );
 };

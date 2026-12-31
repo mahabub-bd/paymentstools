@@ -40,10 +40,10 @@ const Iso8583Comparator = ({ className = '' }: { className?: string }) => {
   }, [result, filter]);
 
   return (
-    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             ISO 8583 Message Comparator (Request vs. Response Diff)
           </h2>
           <p className="text-xs font-medium text-slate-600 dark:text-zinc-400 mt-1">

@@ -602,7 +602,7 @@ const ConverterResult: React.FC<ConverterResultProps> = ({ label, value, onCopy,
   return (
     <div className={`flex items-center justify-between p-3 rounded-lg border ${
       isMain
-        ? 'bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-blue-300 dark:border-blue-700'
+        ? 'bg-blue-50/60 dark:bg-blue-950/30 border-blue-300 dark:border-blue-700'
         : 'bg-slate-50 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800'
     }`}>
       <div className="flex-1">
@@ -812,7 +812,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Enter hex (e.g., 313233) or ASCII text (e.g., ABC)"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
                 rows={4}
               />
             </div>
@@ -844,7 +844,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Enter ASCII text (e.g., Hello World!)"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
                 rows={4}
               />
             </div>
@@ -874,7 +874,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Enter EBCDIC hex (e.g., C1C2C3) or ASCII text (e.g., ABC)"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
                 rows={4}
               />
             </div>
@@ -909,7 +909,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Enter hex (e.g., FF) or decimal (e.g., 255)"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               />
             </div>
             {result && (
@@ -931,7 +931,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Decimal: 123 | Hex BCD: 1234 | Binary: 0001001000110100"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[80px]"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[80px]"
                 rows={3}
               />
             </div>
@@ -984,7 +984,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Enter hex (e.g., F0A5) or binary (e.g., 1111000010100101)"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
                 rows={4}
               />
             </div>
@@ -1039,7 +1039,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Enter hex (e.g., 48656C6C6F) or Base64 (e.g., SGVsbG8=)"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
                 rows={4}
               />
             </div>
@@ -1058,7 +1058,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
             <div className="flex gap-2">
               <button
                 onClick={() => { setXorMode('hex'); setInput(''); setInput2(''); setResult(null); setXorShouldCalculate(false); }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                   xorMode === 'hex'
                     ? 'bg-blue-600 text-white'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
@@ -1068,7 +1068,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
               </button>
               <button
                 onClick={() => { setXorMode('binary'); setInput(''); setInput2(''); setResult(null); setXorShouldCalculate(false); }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                   xorMode === 'binary'
                     ? 'bg-blue-600 text-white'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
@@ -1078,7 +1078,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
               </button>
               <button
                 onClick={() => { setXorMode('decimal'); setInput(''); setInput2(''); setResult(null); setXorShouldCalculate(false); }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                   xorMode === 'decimal'
                     ? 'bg-blue-600 text-white'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
@@ -1108,7 +1108,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                     }
                   }}
                   placeholder={xorMode === 'hex' ? 'e.g., 0123456789ABCDEF' : xorMode === 'binary' ? 'e.g., 10101010' : 'e.g., 123456789'}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                 />
               </div>
 
@@ -1131,7 +1131,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                     }
                   }}
                   placeholder={xorMode === 'hex' ? 'e.g., FEDCBA9876543210' : xorMode === 'binary' ? 'e.g., 01010101' : 'e.g., 987654321'}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                 />
               </div>
             </div>
@@ -1139,7 +1139,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
             {/* Calculate Button */}
             <button
               onClick={() => setXorShouldCalculate(true)}
-              className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors font-medium"
+              className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors font-medium"
             >
               Calculate
             </button>
@@ -1200,7 +1200,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
                 onChange={(e) => setInput(formatPan(e.target.value))}
                 placeholder="4532 0151 1283 0366"
                 maxLength={19}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               />
             </div>
             {result && (
@@ -1247,10 +1247,10 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           Data Format Converters
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -1259,7 +1259,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Converter Tabs */}
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-4">
         {converters.map((conv) => (
           <button
             key={conv.id}
@@ -1282,7 +1282,7 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Active Converter */}
-      <div className="mb-6">
+      <div className="mb-4">
         {renderConverter()}
       </div>
 
@@ -1290,13 +1290,13 @@ const ConverterTools = ({ className = '' }: { className?: string }) => {
       <div className="flex gap-3">
         <button
           onClick={handleLoadExample}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
           Load Example
         </button>
         <button
           onClick={handleClear}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
           Clear
         </button>

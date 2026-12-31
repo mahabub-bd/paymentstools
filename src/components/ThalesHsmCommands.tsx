@@ -310,10 +310,10 @@ export function ThalesHsmCommands({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4 sm:mb-4">
+        <h1 className="text-xl sm:text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           Thales HSM Commands Reference
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
@@ -328,12 +328,12 @@ export function ThalesHsmCommands({ className = '' }: { className?: string }) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search by command code, function, or notes..."
-          className="w-full px-3 py-2 sm:px-4 text-sm border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+          className="w-full px-3 py-2 sm:px-4 text-sm border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
         />
       </div>
 
       {/* Category Filters */}
-      <div className="mb-4 sm:mb-6 flex flex-wrap gap-1.5 sm:gap-2">
+      <div className="mb-4 sm:mb-4 flex flex-wrap gap-1.5 sm:gap-2">
         {COMMAND_CATEGORIES.map(cat => {
           const count = cat.id === 'all' ? HSM_COMMANDS.length :
             cat.id === 'supported' ? HSM_COMMANDS.filter(c => c.supported).length :
@@ -347,7 +347,7 @@ export function ThalesHsmCommands({ className = '' }: { className?: string }) {
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
+              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                 selectedCategory === cat.id
                   ? 'bg-blue-600 text-white dark:bg-blue-600 dark:text-white'
                   : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
@@ -385,11 +385,11 @@ export function ThalesHsmCommands({ className = '' }: { className?: string }) {
                   )}
                 </div>
                 {cmd.supported ? (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 shrink-0">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 shrink-0">
                     ✓ Yes
                   </span>
                 ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-500 shrink-0">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-500 shrink-0">
                     ✗ No
                   </span>
                 )}
@@ -435,11 +435,11 @@ export function ThalesHsmCommands({ className = '' }: { className?: string }) {
                   </td>
                   <td className="py-2 px-3 sm:py-3 sm:px-4 whitespace-nowrap">
                     {cmd.supported ? (
-                      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                      <span className="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
                         ✓ Yes
                       </span>
                     ) : (
-                      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-500">
+                      <span className="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-500">
                         ✗ No
                       </span>
                     )}

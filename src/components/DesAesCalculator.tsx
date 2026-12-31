@@ -113,9 +113,9 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           DES / 3DES / AES Calculator
         </h2>
         <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -130,7 +130,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
           <select
             value={algo}
             onChange={(e) => handleAlgoChange(e.target.value as CipherAlgo)}
-            className="w-full h-9 px-2.5 text-xs rounded-md border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
+            className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
           >
             <option value="TDES">DES / 3DES (1/2/3-key)</option>
             <option value="AES">AES (128/192/256)</option>
@@ -142,7 +142,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
           <select
             value={cipherMode}
             onChange={(e) => setCipherMode(e.target.value as CipherMode)}
-            className="w-full h-9 px-2.5 text-xs rounded-md border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
+            className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
           >
             <option value="ECB">ECB</option>
             <option value="CBC">CBC</option>
@@ -156,7 +156,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
             value={operation}
             disabled={cipherMode === 'CMAC'}
             onChange={(e) => setOperation(e.target.value as Operation)}
-            className="w-full h-9 px-2.5 text-xs rounded-md border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 disabled:opacity-50"
+            className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 disabled:opacity-50"
           >
             <option value="encrypt">Encrypt</option>
             <option value="decrypt">Decrypt</option>
@@ -169,7 +169,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
             value={padding}
             disabled={operation === 'decrypt' || cipherMode === 'CMAC'}
             onChange={(e) => setPadding(e.target.value as PaddingMode)}
-            className="w-full h-9 px-2.5 text-xs rounded-md border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 disabled:opacity-50"
+            className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 disabled:opacity-50"
           >
             <option value="none">No Padding (Block-Aligned)</option>
             <option value="zero">Zero Padding (ISO 9797-1 M1)</option>
@@ -196,7 +196,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
             type="text"
             value={keyHex}
             onChange={(e) => setKeyHex(e.target.value.toUpperCase())}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
           />
         </div>
 
@@ -209,7 +209,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
               type="text"
               value={ivHex}
               onChange={(e) => setIvHex(e.target.value.toUpperCase())}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
             />
           </div>
         )}
@@ -227,7 +227,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
             value={inputHex}
             onChange={(e) => setInputHex(e.target.value.toUpperCase())}
             placeholder="Enter hex bytes..."
-            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
           />
         </div>
       </div>
@@ -237,7 +237,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
         <button
           type="button"
           onClick={handleRun}
-          className="px-4 py-2 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-md hover:opacity-90"
+          className="px-4 py-2 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-lg hover:opacity-90"
         >
           {cipherMode === 'CMAC' ? 'Compute AES-CMAC' : operation === 'encrypt' ? 'Encrypt' : 'Decrypt'}
         </button>
@@ -245,7 +245,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
           <button
             type="button"
             onClick={handleSwapOutput}
-            className="px-3 py-2 border border-slate-300 dark:border-zinc-700 text-xs font-medium rounded-md text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900"
+            className="px-3 py-2 border border-slate-300 dark:border-zinc-700 text-xs font-medium rounded-lg text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900"
           >
             Use Output as Input & Toggle Mode
           </button>
@@ -276,7 +276,7 @@ const DesAesCalculator = ({ className = '' }: { className?: string }) => {
               {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
-          <div className="p-2.5 rounded bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 font-mono text-sm font-bold text-slate-950 dark:text-white break-all">
+          <div className="p-2.5 rounded bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 font-mono text-sm font-bold text-slate-950 dark:text-white break-all">
             {outputHex}
           </div>
           {paddedInput && paddedInput !== cleanHex(inputHex) && (

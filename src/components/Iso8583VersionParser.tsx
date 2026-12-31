@@ -203,7 +203,7 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
   const canDownload = parsedResult !== null && Object.entries(parsedResult.fields).filter(([fieldNum]) => fieldNum !== '0').length > 0;
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <style>{`
         @media print {
           body * {
@@ -230,8 +230,8 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
         }
       `}</style>
       {/* Header */}
-      <div className="mb-6 no-print">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4 no-print">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           ISO 8583 Message Parser
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -285,35 +285,35 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="0068000000000008002220000000C1000..."
-          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[100px]"
           rows={5}
         />
       </div>
 
       {/* Action Buttons */}
-      <div className="grid grid-cols-2 sm:flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-6 no-print">
+      <div className="grid grid-cols-2 sm:flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-4 no-print">
         <button
           onClick={handleParse}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm font-medium"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm font-medium"
         >
           Parse Message
         </button>
         <button
           onClick={handleLoadExample}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
         >
           Load Example
         </button>
         <button
           onClick={handleClear}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
         >
           Clear
         </button>
         <button
           onClick={handleDownloadExcel}
           disabled={!canDownload}
-          className="px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-colors text-sm font-medium"
+          className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-colors text-sm font-medium"
           title={!canDownload ? 'Parse ISO 8583 data before downloading' : 'Download parsed ISO 8583 output as Excel'}
         >
           <span className="hidden sm:inline">Download Excel</span>
@@ -322,7 +322,7 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
         <button
           onClick={() => window.print()}
           disabled={!canDownload}
-          className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors text-sm font-medium"
+          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors text-sm font-medium"
           title={!canDownload ? 'Parse ISO 8583 data before printing' : 'Print or save as PDF'}
         >
           <span className="hidden sm:inline">Download PDF</span>
@@ -466,7 +466,7 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
                   {parsedResult.debugInfo.remainingData && (
                     <div className="mt-2 pt-2 border-t border-purple-200 dark:border-purple-800">
                       <span className="font-mono text-purple-700 dark:text-purple-300">Remaining Data:</span>
-                      <div className="mt-1 p-2 bg-white dark:bg-black rounded font-mono text-[10px] text-green-600 dark:text-green-400 break-all">
+                      <div className="mt-1 p-2 bg-white dark:bg-zinc-950 rounded font-mono text-[10px] text-green-600 dark:text-green-400 break-all">
                         {parsedResult.debugInfo.remainingData}
                       </div>
                     </div>
@@ -617,7 +617,7 @@ export function Iso8583VersionParser({ className = '' }: { className?: string })
             <summary className="text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:text-blue-600 dark:hover:text-blue-400">
               Raw Hex Message ▼
             </summary>
-            <div className="mt-2 p-3 bg-slate-900 dark:bg-black rounded border border-slate-700 dark:border-zinc-800">
+            <div className="mt-2 p-3 bg-slate-950 rounded border border-slate-700 dark:border-zinc-800">
               <p className="font-mono text-xs text-green-400 break-all">
                 {parsedResult.rawMessage}
               </p>

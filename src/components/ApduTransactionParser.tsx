@@ -474,9 +474,9 @@ const ApduTransactionParser = ({ className = '' }: ApduTransactionParserProps) =
   const flowSteps = parsedData?.flowSteps;
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-4 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg p-4 ${className}`}>
       <div className="mb-4">
-        <h1 className="text-xl font-bold text-slate-800 dark:text-white mb-1">EMV APDU Transaction Parser</h1>
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1">EMV APDU Transaction Parser</h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs">
           Paste card-reader APDU logs to decode SELECT, GPO, READ RECORD, GENERATE AC, TLV tags, AFL, and final cryptogram result.
         </p>
@@ -493,12 +493,12 @@ const ApduTransactionParser = ({ className = '' }: ApduTransactionParserProps) =
             }}
             placeholder="Paste APDU transaction log here..."
             rows={10}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
           />
           <div className="mt-2 flex flex-wrap gap-2">
-            <button onClick={handleSubmit} className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium">Parse APDU</button>
-            <button onClick={handleLoadSample} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm">Load Example</button>
-            <button onClick={handleClear} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm">Clear</button>
+            <button onClick={handleSubmit} className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">Parse APDU</button>
+            <button onClick={handleLoadSample} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm">Load Example</button>
+            <button onClick={handleClear} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm">Clear</button>
           </div>
         </div>
 
@@ -525,19 +525,19 @@ const ApduTransactionParser = ({ className = '' }: ApduTransactionParserProps) =
       </div>
 
       {!parsedData && input.trim() && (
-        <div className="mb-4 p-3 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/20 text-blue-800 dark:text-blue-300 text-xs">
+        <div className="mb-4 p-3 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/20 text-blue-800 dark:text-blue-300 text-xs">
           Click "Parse APDU" to decode the transaction log.
         </div>
       )}
 
       {!parsedData && input.trim() === '' && (
-        <div className="mb-4 p-3 rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-slate-400 text-xs">
+        <div className="mb-4 p-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-slate-400 text-xs">
           Paste APDU transaction log above and click "Parse APDU" to see results.
         </div>
       )}
 
       {parsedData && events.length === 0 && (
-        <div className="mb-4 p-3 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs">
+        <div className="mb-4 p-3 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs">
           No APDU events found. The parser expects log lines with Start, DATA SENT TO THE CARD, and DATA RECEIVED FROM THE CARD markers.
         </div>
       )}
@@ -555,7 +555,7 @@ const ApduTransactionParser = ({ className = '' }: ApduTransactionParserProps) =
             <div className="p-2.5 sm:p-3">
               <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2">
                 {flowSteps?.main.map((step, index: number) => (
-                  <div key={step.id} className={`min-h-[58px] rounded-md border px-2.5 py-2 ${getFlowStepClasses(step.status)}`}>
+                  <div key={step.id} className={`min-h-[58px] rounded-lg border px-2.5 py-2 ${getFlowStepClasses(step.status)}`}>
                     <div className="flex items-start gap-2">
                       <span className="mt-0.5 shrink-0 rounded bg-white/70 dark:bg-black/30 px-1.5 py-0.5 font-mono text-[10px]">
                         {index + 1}
@@ -570,7 +570,7 @@ const ApduTransactionParser = ({ className = '' }: ApduTransactionParserProps) =
               </div>
 
               {flowSteps?.aidAttempts && flowSteps.aidAttempts.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5 rounded-md border border-slate-200 bg-slate-50 p-2 dark:border-zinc-800 dark:bg-zinc-900/70">
+                <div className="mt-2 flex flex-wrap gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-zinc-800 dark:bg-zinc-900/70">
                   <span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-zinc-500">AID</span>
                   {flowSteps.aidAttempts.map(step => (
                     <span key={step.id} className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${step.status === 'success' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/35 dark:text-emerald-300' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'}`}>
@@ -582,7 +582,7 @@ const ApduTransactionParser = ({ className = '' }: ApduTransactionParserProps) =
 
               <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2">
                 {flowSteps?.branches.map(step => (
-                  <div key={step.id} className={`rounded-md border px-2.5 py-2 ${getFlowStepClasses(step.status)}`}>
+                  <div key={step.id} className={`rounded-lg border px-2.5 py-2 ${getFlowStepClasses(step.status)}`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold">{step.label}</p>
@@ -690,7 +690,7 @@ const ApduTransactionParser = ({ className = '' }: ApduTransactionParserProps) =
                     <h3 className="text-sm font-semibold text-slate-800 dark:text-white mb-2">AFL Interpretation</h3>
                     <div className="space-y-2">
                       {aflRows.map(row => (
-                        <div key={row.raw} className="rounded-md bg-slate-50 dark:bg-zinc-900 p-2 text-xs">
+                        <div key={row.raw} className="rounded-lg bg-slate-50 dark:bg-zinc-900 p-2 text-xs">
                           <div className="flex justify-between gap-2"><span className="text-slate-500 dark:text-zinc-500">SFI</span><span className="font-semibold text-slate-900 dark:text-white">{row.sfi}</span></div>
                           <div className="flex justify-between gap-2"><span className="text-slate-500 dark:text-zinc-500">Records</span><span className="font-semibold text-slate-900 dark:text-white">{row.firstRecord} to {row.lastRecord}</span></div>
                           <div className="flex justify-between gap-2"><span className="text-slate-500 dark:text-zinc-500">Offline Auth</span><span className="font-semibold text-slate-900 dark:text-white">{row.offlineAuthRecords > 0 ? 'Yes' : 'No'}</span></div>

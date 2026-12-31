@@ -33,10 +33,10 @@ const EmvDe55Inspector = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             All-in-One DE 55 / EMV Chip Inspector
           </h2>
           <p className="text-xs font-medium text-slate-600 dark:text-zinc-400 mt-1">
@@ -343,13 +343,13 @@ const EmvDe55Inspector = ({ className = '' }: { className?: string }) => {
                   {summary.iad.notes.map((n, i) => (
                     <span
                       key={i}
-                      className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                     >
                       {n}
                     </span>
                   ))}
                   {summary.iad.cvrHex && (
-                    <span className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 font-mono font-bold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+                    <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-mono font-bold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
                       CVR: {summary.iad.cvrHex}
                     </span>
                   )}

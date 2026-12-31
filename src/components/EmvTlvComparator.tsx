@@ -354,10 +354,10 @@ const EmvTlvComparator = ({ className = '' }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-white mb-1.5">
+      <div className="mb-4 sm:mb-4">
+        <h1 className="text-base sm:text-lg md:text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1.5">
           EMV TLV Comparator
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
@@ -366,7 +366,7 @@ const EmvTlvComparator = ({ className = '' }) => {
       </div>
 
       {/* Input Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-4 mb-4 sm:mb-4">
         {/* Message 1 */}
         <div className="space-y-2">
           <div>
@@ -378,7 +378,7 @@ const EmvTlvComparator = ({ className = '' }) => {
               value={title1}
               onChange={(e) => setTitle1(e.target.value)}
               placeholder="e.g., MDB Visa Card"
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
           </div>
           <div>
@@ -389,7 +389,7 @@ const EmvTlvComparator = ({ className = '' }) => {
               value={message1}
               onChange={(e) => setMessage1(e.target.value)}
               placeholder="Enter first TLV message..."
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               rows={4}
             />
           </div>
@@ -406,7 +406,7 @@ const EmvTlvComparator = ({ className = '' }) => {
               value={title2}
               onChange={(e) => setTitle2(e.target.value)}
               placeholder="e.g., NBL Master Card"
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
           </div>
           <div>
@@ -417,7 +417,7 @@ const EmvTlvComparator = ({ className = '' }) => {
               value={message2}
               onChange={(e) => setMessage2(e.target.value)}
               placeholder="Enter second TLV message..."
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               rows={4}
             />
           </div>
@@ -434,29 +434,29 @@ const EmvTlvComparator = ({ className = '' }) => {
       )}
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-6">
+      <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-4">
         <button
           onClick={compareMessages}
-          className="px-3 sm:px-4 py-2.5 bg-blue-600 text-white text-xs sm:text-sm rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
+          className="px-3 sm:px-4 py-2.5 bg-blue-600 text-white text-xs sm:text-sm rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
         >
           Compare Messages
         </button>
         <button
           onClick={handleExample}
-          className="px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
+          className="px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
         >
           Load Example
         </button>
         <button
           onClick={handleClear}
-          className="px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
+          className="px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
         >
           Clear
         </button>
         <button
           onClick={handleDownloadExcel}
           disabled={comparisonResults.length === 0}
-          className="px-3 sm:px-4 py-2.5 bg-emerald-600 text-white text-xs sm:text-sm rounded-md hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors ml-auto"
+          className="px-3 sm:px-4 py-2.5 bg-emerald-600 text-white text-xs sm:text-sm rounded-lg hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors ml-auto"
         >
           Download Excel
         </button>
@@ -464,7 +464,7 @@ const EmvTlvComparator = ({ className = '' }) => {
 
       {/* Statistics */}
       {comparisonResults.length > 0 && (
-        <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
+        <div className="mb-4 sm:mb-4 p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
           <h3 className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Comparison Summary</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
             <div>
@@ -502,7 +502,7 @@ const EmvTlvComparator = ({ className = '' }) => {
                   <th className="px-3 py-2 text-left text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">{title2.trim() || 'Msg2'}</th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-black divide-y divide-slate-200 dark:divide-zinc-800">
+              <tbody className="bg-white dark:bg-zinc-950 divide-y divide-slate-200 dark:divide-zinc-800">
                 {comparisonResults.map((result, index) => {
                   const rowBg = result.status === 'added'
                     ? 'bg-emerald-50 dark:bg-emerald-900/20'
@@ -511,7 +511,7 @@ const EmvTlvComparator = ({ className = '' }) => {
                     : result.status === 'modified'
                     ? 'bg-amber-50 dark:bg-amber-900/20'
                     : index % 2 === 0
-                    ? 'bg-white dark:bg-black'
+                    ? 'bg-white dark:bg-zinc-950'
                     : 'bg-slate-50 dark:bg-zinc-900';
 
                   return (

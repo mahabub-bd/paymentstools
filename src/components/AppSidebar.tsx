@@ -261,7 +261,7 @@ export const AppSidebar = ({
                 className="flex min-w-0 items-center rounded-md px-1 py-0.5 transition-opacity hover:opacity-80"
                 title="Back to Home"
               >
-                <BrandLogo className="h-7 w-auto max-w-[155px]" />
+                <BrandLogo className="h-7 w-auto" />
               </Link>
 
               <button

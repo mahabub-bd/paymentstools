@@ -204,10 +204,10 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             ISO 8583 Message Builder
           </h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -225,7 +225,7 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
                 setTpdu(tpl.tpdu);
                 setFields(tpl.fields);
               }}
-              className="px-2.5 py-1 text-xs rounded-md border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300"
+              className="px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300"
             >
               {tpl.label}
             </button>
@@ -242,7 +242,7 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
             maxLength={4}
             value={mti}
             onChange={(e) => setMti(e.target.value.replace(/\D/g, ''))}
-            className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+            className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
           />
           <p className="mt-1 text-[10px] text-slate-500 dark:text-zinc-500 truncate">{getMTIDescription(mti)}</p>
         </div>
@@ -252,7 +252,7 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
           <select
             value={encoding}
             onChange={(e) => setEncoding(e.target.value as 'BCD' | 'ASCII')}
-            className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+            className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
           >
             <option value="BCD">BCD (POS / Binary Switch)</option>
             <option value="ASCII">ASCII-Hex (Host / ISO Text)</option>
@@ -274,7 +274,7 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
             disabled={!includeTpdu}
             value={tpdu}
             onChange={(e) => setTpdu(e.target.value.toUpperCase())}
-            className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 disabled:opacity-40"
+            className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 disabled:opacity-40"
           />
         </div>
 
@@ -298,7 +298,7 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
         <select
           value={newDe}
           onChange={(e) => setNewDe(parseInt(e.target.value, 10))}
-          className="h-9 flex-1 min-w-[220px] px-2.5 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+          className="h-9 flex-1 min-w-[220px] px-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
         >
           {availableDes.map((d) => (
             <option key={d.number} value={d.number}>
@@ -309,7 +309,7 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
         <button
           type="button"
           onClick={handleAddField}
-          className="h-9 px-3.5 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-md hover:opacity-90"
+          className="h-9 px-3.5 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-lg hover:opacity-90"
         >
           + Add Field
         </button>
@@ -323,7 +323,7 @@ const Iso8583Builder = ({ className = '' }: { className?: string }) => {
           return (
             <div
               key={entry.de}
-              className="grid grid-cols-1 md:grid-cols-[200px_1fr_200px_auto] gap-2 items-center p-2.5 rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+              className="grid grid-cols-1 md:grid-cols-[200px_1fr_200px_auto] gap-2 items-center p-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">

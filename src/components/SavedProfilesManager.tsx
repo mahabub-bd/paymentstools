@@ -116,10 +116,10 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             Saved Test Profiles (JSON Import / Export)
           </h2>
           <p className="text-xs font-medium text-slate-600 dark:text-zinc-400 mt-1">
@@ -173,7 +173,7 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
       )}
 
       {/* Create New Profile Form */}
-      <div className="mb-6 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 p-4">
+      <div className="mb-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 p-4">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-3">
           Save New Test Profile
         </h3>
@@ -231,7 +231,7 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
         <button
           type="button"
           onClick={handleCreate}
-          className="px-4 py-1.5 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 text-white text-xs font-bold"
+          className="px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors text-white text-xs font-bold"
         >
           + Save Profile
         </button>

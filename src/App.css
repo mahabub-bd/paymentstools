@@ -2,19 +2,19 @@
 
 @theme {
   /* Light mode colors */
-  --color-background: #ffffff;
-  --color-background-alt: #f8fafc;
+  --color-background: #f8fafc;
+  --color-background-alt: #f1f5f9;
   --color-background-card: #ffffff;
   --color-foreground: #0f172a;
   --color-foreground-muted: #64748b;
   --color-border: #e2e8f0;
 
   /* Dark mode colors */
-  --color-background-dark: #000000;
-  --color-background-alt-dark: #0a0a0a;
-  --color-background-card-dark: #0a0a0a;
-  --color-foreground-dark: #ffffff;
-  --color-foreground-muted-dark: #94a3b8;
+  --color-background-dark: #09090b;
+  --color-background-alt-dark: #111114;
+  --color-background-card-dark: #09090b;
+  --color-foreground-dark: #fafafa;
+  --color-foreground-muted-dark: #a1a1aa;
   --color-border-dark: rgba(255, 255, 255, 0.1);
 
   /* Typography */
@@ -58,4 +58,51 @@ body {
 html.dark body {
   background-color: var(--color-background-dark);
   color: var(--color-foreground-dark);
+}
+
+/* Subtle engineering scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(63, 63, 70, 0.65);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(82, 82, 91, 0.85);
+}
+
+/* Unified Workbench Density & Focus Polish */
+.pt-workbench input:not([type='checkbox']):not([type='radio']):focus,
+.pt-workbench textarea:focus,
+.pt-workbench select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+}
+
+html.dark .pt-workbench input:not([type='checkbox']):not([type='radio']):focus,
+html.dark .pt-workbench textarea:focus,
+html.dark .pt-workbench select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+}
+
+.pt-workbench table {
+  border-collapse: collapse;
 }

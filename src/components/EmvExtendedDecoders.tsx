@@ -139,9 +139,9 @@ const EmvExtendedDecoders = ({ className = '' }: { className?: string }) => {
   }, [atcHex]);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           EMV Extended Decoders (8E / 9F07 / 9F40)
         </h2>
         <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -159,7 +159,7 @@ const EmvExtendedDecoders = ({ className = '' }: { className?: string }) => {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg border ${
               tab === t.id
                 ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                 : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
@@ -181,7 +181,7 @@ const EmvExtendedDecoders = ({ className = '' }: { className?: string }) => {
               type="text"
               value={cvmHex}
               onChange={(e) => setCvmHex(e.target.value.toUpperCase())}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
             />
           </div>
 
@@ -245,7 +245,7 @@ const EmvExtendedDecoders = ({ className = '' }: { className?: string }) => {
               maxLength={4}
               value={aucHex}
               onChange={(e) => setAucHex(e.target.value.toUpperCase())}
-              className="w-full max-w-xs px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-sm bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              className="w-full max-w-xs px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-sm bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
             />
           </div>
 
@@ -258,7 +258,7 @@ const EmvExtendedDecoders = ({ className = '' }: { className?: string }) => {
               {decodedAuc.flags!.map((f) => (
                 <div
                   key={`${f.byte}-${f.bit}`}
-                  className={`flex items-center justify-between gap-2 p-2.5 rounded-md border text-xs ${
+                  className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border text-xs ${
                     f.active
                       ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
                       : 'border-slate-200 bg-white text-slate-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-600'
@@ -287,7 +287,7 @@ const EmvExtendedDecoders = ({ className = '' }: { className?: string }) => {
               maxLength={10}
               value={atcHex}
               onChange={(e) => setAtcHex(e.target.value.toUpperCase())}
-              className="w-full max-w-xs px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-sm bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              className="w-full max-w-xs px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-sm bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
             />
           </div>
 
@@ -300,7 +300,7 @@ const EmvExtendedDecoders = ({ className = '' }: { className?: string }) => {
               {decodedAtc.flags!.map((f) => (
                 <div
                   key={`${f.byte}-${f.bit}`}
-                  className={`flex items-center justify-between gap-2 p-2.5 rounded-md border text-xs ${
+                  className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border text-xs ${
                     f.active
                       ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
                       : 'border-slate-200 bg-white text-slate-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-600'

@@ -208,10 +208,10 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
   const isLuhnOk = generatedPan ? verifyLuhn(generatedPan) : true;
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-5 sm:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg p-5 sm:p-6 ${className}`}>
       {/* Header */}
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           Track 1 & Track 2 Generator
         </h2>
         <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -226,7 +226,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
             key={brandId}
             type="button"
             onClick={() => handleBrandChange(brandId)}
-            className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedBrand === brandId
                 ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
@@ -237,7 +237,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)] gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)] gap-4 items-start">
         {/* Left Column - Configuration Form */}
         <div className="space-y-4">
           {error && (
@@ -258,7 +258,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                   onChange={(e) => setCardBin(e.target.value.replace(/\D/g, ''))}
                   placeholder="480177"
                   maxLength={15}
-                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
 
@@ -277,7 +277,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                   onChange={(e) => setExpiration(e.target.value.replace(/\D/g, ''))}
                   placeholder="2812"
                   maxLength={4}
-                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -292,7 +292,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                 onChange={(e) => setCardholderName(e.target.value.toUpperCase())}
                 placeholder="BD USER"
                 maxLength={26}
-                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
               />
             </div>
 
@@ -306,7 +306,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                   value={serviceCode}
                   onChange={(e) => setServiceCode(e.target.value.replace(/\D/g, ''))}
                   maxLength={3}
-                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
               <div>
@@ -318,7 +318,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                   value={cvv}
                   onChange={(e) => setCvv(e.target.value.replace(/\D/g, ''))}
                   maxLength={brandConfig.cvvLength}
-                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
               <div>
@@ -330,7 +330,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                   value={pvki}
                   onChange={(e) => setPvki(e.target.value.replace(/\D/g, ''))}
                   maxLength={1}
-                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
               <div>
@@ -342,7 +342,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                   value={pvv}
                   onChange={(e) => setPvv(e.target.value.replace(/\D/g, ''))}
                   maxLength={4}
-                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                  className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -385,7 +385,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                 value={discretionaryData}
                 onChange={(e) => setDiscretionaryData(e.target.value)}
                 maxLength={26}
-                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
               />
             </div>
           </div>
@@ -395,7 +395,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
             <button
               type="button"
               onClick={() => buildTracks()}
-              className="flex-1 h-9 px-4 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-md hover:opacity-90"
+              className="flex-1 h-9 px-4 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-lg hover:opacity-90"
             >
               Generate New PAN & Tracks
             </button>
@@ -403,7 +403,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
               <button
                 type="button"
                 onClick={() => buildTracks(generatedPan)}
-                className="h-9 px-3.5 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 text-xs font-medium rounded-md hover:bg-slate-50 dark:hover:bg-zinc-900"
+                className="h-9 px-3.5 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 text-xs font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900"
               >
                 Update Tracks Only
               </button>
@@ -411,7 +411,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
             <button
               type="button"
               onClick={handleClear}
-              className="h-9 px-3.5 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 text-xs rounded-md hover:bg-slate-50 dark:hover:bg-zinc-900"
+              className="h-9 px-3.5 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 text-xs rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900"
             >
               Reset
             </button>
@@ -436,7 +436,7 @@ const TrackGenerator = ({ className = '' }: { className?: string }) => {
                   85.6 × 53.98 mm · ISO ID-1
                 </span>
               </div>
-              <div className="inline-flex rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5">
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5">
                 <button
                   type="button"
                   onClick={() => setFlipped(false)}

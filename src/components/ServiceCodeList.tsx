@@ -393,10 +393,10 @@ const ServiceCodeList = ({ className = '' }) => {
   })() : null;
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           Card Service Code Details
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -405,7 +405,7 @@ const ServiceCodeList = ({ className = '' }) => {
       </div>
 
       {/* Quick Search */}
-      <div className="mb-6">
+      <div className="mb-4">
         <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
           Quick Search (3-digit code)
         </label>
@@ -414,13 +414,13 @@ const ServiceCodeList = ({ className = '' }) => {
           value={searchCode}
           onChange={(e) => setSearchCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
           placeholder="e.g., 101, 122, 501"
-          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100"
           maxLength={3}
         />
 
         {/* Search Result */}
         {searchResult && (
-          <div className="mt-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+          <div className="mt-3 p-4 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
             <p className="text-sm font-semibold text-blue-700 dark:text-blue-300 mb-3">
               Service Code {searchCode}:
             </p>
@@ -446,7 +446,7 @@ const ServiceCodeList = ({ className = '' }) => {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6 border-b border-slate-200 dark:border-zinc-800 overflow-x-auto">
+      <div className="flex gap-2 mb-4 border-b border-slate-200 dark:border-zinc-800 overflow-x-auto">
         <button
           onClick={() => setActiveTab('structure')}
           className={`px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
@@ -673,7 +673,7 @@ const ServiceCodeList = ({ className = '' }) => {
                   <h4 className="text-sm font-semibold text-slate-800 dark:text-white">{region.region}</h4>
                   <div className="flex gap-1">
                     {region.codes.map(code => (
-                      <span key={code} className="font-mono text-xs px-2 py-1 bg-white dark:bg-black rounded border">
+                      <span key={code} className="font-mono text-xs px-2 py-1 bg-white dark:bg-zinc-950 rounded border">
                         {code}
                       </span>
                     ))}

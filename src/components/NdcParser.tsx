@@ -74,9 +74,9 @@ const NdcParser = () => {
   ) || logAnalysis?.transactions[0];
 
   return (
-    <div className="w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-4">
+    <div className="w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg p-4">
       <div className="mb-4">
-        <h1 className="text-xl font-bold text-slate-800 dark:text-white mb-1">NDC+ Parser</h1>
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1">NDC+ Parser</h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs">
           APTRA Advance NDC message parser and full transaction log analyzer. Decodes fields, EMV TLV data, and device status.
         </p>
@@ -147,7 +147,7 @@ const NdcParser = () => {
             <div className="flex-1" />
             <button
               onClick={handleClear}
-              className="px-3 py-1.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm"
+              className="px-3 py-1.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm"
             >
               Clear
             </button>
@@ -162,25 +162,25 @@ const NdcParser = () => {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Paste raw NDC message or port log here..."
             rows={12}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
           />
 
           <div className="flex flex-wrap gap-2">
             <button
               onClick={handleParse}
-              className="px-4 py-2 bg-[#1f3a5f] text-white rounded-md hover:bg-[#2e75b6] transition-colors text-sm font-bold"
+              className="px-4 py-2 bg-[#1f3a5f] text-white rounded-lg hover:bg-[#2e75b6] transition-colors text-sm font-bold"
             >
               ▶ Analyze
             </button>
             <button
               onClick={() => handleLoadSample('log')}
-              className="px-3 py-2 bg-[#2e75b6] text-white rounded-md hover:bg-[#1f3a5f] transition-colors text-sm font-medium"
+              className="px-3 py-2 bg-[#2e75b6] text-white rounded-lg hover:bg-[#1f3a5f] transition-colors text-sm font-medium"
             >
               Load Log Sample
             </button>
             <button
               onClick={() => handleLoadSample('single')}
-              className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm"
+              className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm"
             >
               Load Message Sample
             </button>
@@ -196,7 +196,7 @@ const NdcParser = () => {
         <div className="space-y-4">
           {/* Summary */}
           {!logAnalysis && !parsedMessage && (
-            <div className="p-4 bg-[#eef2f8] dark:bg-zinc-900 text-[#1f3a5f] dark:text-slate-300 rounded-md">
+            <div className="p-4 bg-[#eef2f8] dark:bg-zinc-900 text-[#1f3a5f] dark:text-slate-300 rounded-lg">
               No analysis yet. Go to Input tab to parse NDC data.
             </div>
           )}
@@ -366,7 +366,7 @@ const NdcParser = () => {
           {logAnalysis && (
             <div className="space-y-4">
               {/* Analysis Summary */}
-              <div className="p-4 bg-[#eef2f8] dark:bg-zinc-900 rounded-md text-sm">
+              <div className="p-4 bg-[#eef2f8] dark:bg-zinc-900 rounded-lg text-sm">
                 <div className="flex flex-wrap gap-4 text-[#1f3a5f] dark:text-slate-300">
                   <span>Total Messages: <strong>{logAnalysis.totalMsgs}</strong></span>
                   <span>Transactions: <strong className="text-emerald-600 dark:text-emerald-300">{logAnalysis.transactions.length}</strong></span>

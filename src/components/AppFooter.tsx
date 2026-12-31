@@ -1,4 +1,5 @@
 import { APP_AUTHOR, APP_EMAIL, APP_VERSION } from './AboutModal';
+import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
 
 interface AppFooterProps {
   onOpenAbout?: () => void;
@@ -6,13 +7,17 @@ interface AppFooterProps {
 
 export const AppFooter = ({ onOpenAbout }: AppFooterProps) => {
   return (
-    <footer className="bg-white/80 dark:bg-black/80 backdrop-blur-xl border-t border-slate-200/50 dark:border-zinc-800/50">
-      <div className="px-4 py-3.5">
+    <footer className="bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm border-t border-slate-200 dark:border-zinc-800">
+      <div className="px-4 py-2.5">
         <div className="flex items-center justify-center sm:justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5 flex-wrap justify-center">
+            <span className="text-xs font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Payment <span className="text-blue-600 dark:text-blue-400">Workbench</span>
+            </span>
             <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
               v{APP_VERSION}
             </span>
+            <span className="text-slate-300 dark:text-zinc-700">·</span>
             <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
               {APP_AUTHOR}
             </span>
@@ -24,6 +29,7 @@ export const AppFooter = ({ onOpenAbout }: AppFooterProps) => {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap justify-center">
+            <BuyMeCoffeeButton variant="pill" label="Sponsor / BanglaQR" />
             {onOpenAbout && (
               <button
                 type="button"

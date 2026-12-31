@@ -336,10 +336,10 @@ const AidList = ({ className = '' }) => {
   }, []);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           Application Identifier (AID) List
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -348,7 +348,7 @@ const AidList = ({ className = '' }) => {
       </div>
 
       {/* Info Box */}
-      <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+      <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
         <h3 className="font-semibold text-blue-800 dark:text-blue-300 mb-2">What is an AID?</h3>
         <p className="text-sm text-blue-700 dark:text-blue-400 mb-2">
           An Application Identifier (AID) is a unique code used in EMV chip cards to identify payment applications.
@@ -394,7 +394,7 @@ const AidList = ({ className = '' }) => {
       </div>
 
       {/* Quick Category Filter */}
-      <div className="mb-6">
+      <div className="mb-4">
         <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto">
           <button
             onClick={() => setSearchTerm('')}

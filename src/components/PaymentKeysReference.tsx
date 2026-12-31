@@ -721,7 +721,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
           <div className="space-y-3">
             <div className="flex items-center justify-between group">
               <label className="text-xs text-slate-500 dark:text-slate-400 w-24">Auth Key</label>
-              <code className="flex-1 font-mono text-sm text-slate-800 dark:text-slate-100 bg-white dark:bg-black px-2 py-1 rounded border border-slate-200 dark:border-zinc-800">
+              <code className="flex-1 font-mono text-sm text-slate-800 dark:text-slate-100 bg-white dark:bg-zinc-950 px-2 py-1 rounded border border-slate-200 dark:border-zinc-800">
                 {keys.authKey}
               </code>
               <button
@@ -741,7 +741,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
             </div>
             <div className="flex items-center justify-between group">
               <label className="text-xs text-slate-500 dark:text-slate-400 w-24">MAC Key</label>
-              <code className="flex-1 font-mono text-sm text-slate-800 dark:text-slate-100 bg-white dark:bg-black px-2 py-1 rounded border border-slate-200 dark:border-zinc-800">
+              <code className="flex-1 font-mono text-sm text-slate-800 dark:text-slate-100 bg-white dark:bg-zinc-950 px-2 py-1 rounded border border-slate-200 dark:border-zinc-800">
                 {keys.macKey}
               </code>
               <button
@@ -761,7 +761,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
             </div>
             <div className="flex items-center justify-between group">
               <label className="text-xs text-slate-500 dark:text-slate-400 w-24">Data Key</label>
-              <code className="flex-1 font-mono text-sm text-slate-800 dark:text-slate-100 bg-white dark:bg-black px-2 py-1 rounded border border-slate-200 dark:border-zinc-800">
+              <code className="flex-1 font-mono text-sm text-slate-800 dark:text-slate-100 bg-white dark:bg-zinc-950 px-2 py-1 rounded border border-slate-200 dark:border-zinc-800">
                 {keys.dataKey}
               </code>
               <button
@@ -809,10 +809,10 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
   );
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           Payment System Keys Reference
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -821,7 +821,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* View Tabs */}
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-4">
         <button
           onClick={() => setSelectedView('hierarchy')}
           className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${selectedView === 'hierarchy'
@@ -861,7 +861,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Content */}
-      <div className="mb-6">
+      <div className="mb-4">
         {selectedView === 'hierarchy' && renderHierarchy()}
         {selectedView === 'testkeys' && renderTestKeys()}
         {selectedView === 'examples' && renderExamples()}
@@ -884,7 +884,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
                 value={kcvInput}
                 onChange={(e) => setKcvInput(sanitizeHexInput(e.target.value))}
                 placeholder="Enter your key in hex format (e.g., 0123456789ABCDEF or 0123456789ABCDEF0123456789ABCDEF)"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[80px]"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[80px]"
                 rows={3}
               />
               <div className="mt-2 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
@@ -905,7 +905,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
                 ) : (
                   <>
                     {/* KCV Result */}
-                    <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                    <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/30 border border-green-200 dark:border-green-800 rounded-lg">
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-xs text-green-600 dark:text-green-400 font-medium mb-1">Key Check Value (KCV)</p>
@@ -957,7 +957,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
                     value={component1Input}
                     onChange={(e) => setComponent1Input(sanitizeHexInput(e.target.value))}
                     placeholder="Enter component 1 in hex"
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[72px]"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[72px]"
                     rows={2}
                   />
                   <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -973,7 +973,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
                     value={component2Input}
                     onChange={(e) => setComponent2Input(sanitizeHexInput(e.target.value))}
                     placeholder="Enter component 2 in hex"
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[72px]"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[72px]"
                     rows={2}
                   />
                   <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1002,7 +1002,7 @@ const PaymentKeysReference = ({ className = '' }: { className?: string }) => {
                           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Component 2 KCV</p>
                           <p className="text-lg font-mono font-bold text-slate-700 dark:text-slate-200">{componentKcvResult.component2?.kcv || '-'}</p>
                         </div>
-                        <div className="p-3 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                        <div className="p-3 bg-emerald-50/60 dark:bg-emerald-950/30 rounded-lg border border-green-200 dark:border-green-800">
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <p className="text-xs text-green-600 dark:text-green-400 font-medium mb-1">Final Key KCV</p>

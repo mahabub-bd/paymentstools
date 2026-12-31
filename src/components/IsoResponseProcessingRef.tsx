@@ -129,9 +129,9 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
   const toCode = cleanDe3.slice(4, 6);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           ISO 8583 DE 39 & DE 3 Reference
         </h2>
         <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -144,7 +144,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
         <button
           type="button"
           onClick={() => setTab('de39')}
-          className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
+          className={`px-3 py-1.5 text-xs font-medium rounded-lg border ${
             tab === 'de39'
               ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
               : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
@@ -155,7 +155,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
         <button
           type="button"
           onClick={() => setTab('de3')}
-          className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
+          className={`px-3 py-1.5 text-xs font-medium rounded-lg border ${
             tab === 'de3'
               ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
               : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
@@ -173,7 +173,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search code (e.g. 55, 63, 91) or keyword (PIN, timeout, CVV)..."
-              className="flex-1 h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              className="flex-1 h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
             />
             <div className="flex flex-wrap gap-1">
               {(['all', 'approved', 'soft', 'hard', 'fraud', 'system'] as const).map((cat) => (
@@ -181,7 +181,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
                   key={cat}
                   type="button"
                   onClick={() => setCatFilter(cat)}
-                  className={`h-9 px-2.5 text-xs rounded-md border capitalize ${
+                  className={`h-9 px-2.5 text-xs rounded-lg border capitalize ${
                     catFilter === cat
                       ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                       : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
@@ -232,7 +232,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
                 maxLength={6}
                 value={de3Input}
                 onChange={(e) => setDe3Input(e.target.value.replace(/\D/g, ''))}
-                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-sm font-bold bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                className="w-full h-9 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-sm font-bold bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
               />
             </div>
 
@@ -243,7 +243,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
               <select
                 value={DE3_TX_TYPES[txCode] ? txCode : ''}
                 onChange={(e) => e.target.value && setDe3Input(e.target.value + fromCode + toCode)}
-                className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
               >
                 <option value="">Custom ({txCode})</option>
                 {Object.entries(DE3_TX_TYPES).map(([c, label]) => (
@@ -259,7 +259,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
               <select
                 value={DE3_ACCOUNTS[fromCode] ? fromCode : ''}
                 onChange={(e) => e.target.value && setDe3Input(txCode + e.target.value + toCode)}
-                className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
               >
                 <option value="">Custom ({fromCode})</option>
                 {Object.entries(DE3_ACCOUNTS).map(([c, label]) => (
@@ -275,7 +275,7 @@ const IsoResponseProcessingRef = ({ className = '' }: { className?: string }) =>
               <select
                 value={DE3_ACCOUNTS[toCode] ? toCode : ''}
                 onChange={(e) => e.target.value && setDe3Input(txCode + fromCode + e.target.value)}
-                className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                className="w-full h-9 px-2.5 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
               >
                 <option value="">Custom ({toCode})</option>
                 {Object.entries(DE3_ACCOUNTS).map(([c, label]) => (

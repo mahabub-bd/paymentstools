@@ -127,11 +127,11 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             Key Ceremony & KCV Calculator
           </h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -140,7 +140,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
         </div>
 
         {/* Algorithm Toggle */}
-        <div className="inline-flex rounded-md border border-slate-200 dark:border-zinc-800 p-0.5 bg-slate-50 dark:bg-zinc-900">
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-800 p-0.5 bg-slate-50 dark:bg-zinc-900">
           {(['TDES', 'AES'] as Algo[]).map((a) => (
             <button
               key={a}
@@ -172,7 +172,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
             key={tab.id}
             type="button"
             onClick={() => setMode(tab.id)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
               mode === tab.id
                 ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400'
@@ -219,7 +219,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
             <button
               type="button"
               onClick={handleGenerateRandomComponents}
-              className="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300"
             >
               Generate Random Components
             </button>
@@ -277,7 +277,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
                       setComponents(next);
                     }}
                     placeholder="Enter hex key component..."
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   {info?.error && <p className="mt-1 text-[11px] text-red-500">{info.error}</p>}
                 </div>
@@ -307,7 +307,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 p-2.5 rounded bg-white dark:bg-black border border-slate-200 dark:border-zinc-800">
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                 <code className="font-mono text-sm font-bold text-slate-950 dark:text-white break-all">
                   {formatHexGroups(combineAnalysis.combined.finalHex)}
                 </code>
@@ -342,7 +342,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
                 type="text"
                 value={splitKey}
                 onChange={(e) => setSplitKey(e.target.value.toUpperCase())}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
               />
             </div>
 
@@ -352,7 +352,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
                   key={cnt}
                   type="button"
                   onClick={() => setSplitCount(cnt)}
-                  className={`h-9 px-3 text-xs font-mono rounded-md border ${
+                  className={`h-9 px-3 text-xs font-mono rounded-lg border ${
                     splitCount === cnt
                       ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                       : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
@@ -366,7 +366,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
             <button
               type="button"
               onClick={handleSplitKey}
-              className="h-9 px-4 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-md hover:opacity-90"
+              className="h-9 px-4 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-lg hover:opacity-90"
             >
               Split Key
             </button>
@@ -437,7 +437,7 @@ const KeyCeremonyKcv = ({ className = '' }: { className?: string }) => {
               type="text"
               value={singleKey}
               onChange={(e) => setSingleKey(e.target.value.toUpperCase())}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md font-mono text-sm bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg font-mono text-sm bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
             />
             {singleAnalysis.error && (
               <p className="mt-1 text-xs text-red-500">{singleAnalysis.error}</p>

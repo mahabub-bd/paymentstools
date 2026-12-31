@@ -110,9 +110,9 @@ const IssuerEmvTestKeys = ({ className = '' }: { className?: string }) => {
   );
 
   return (
-    <div className={`w-full  mx-auto bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-xl p-6 ${className}`}>
+    <div className={`w-full  mx-auto bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
+      <div className="mb-4">
         <div className="flex items-center gap-3 mb-2">
           <span className="text-3xl">🔐</span>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Issuer EMV Test Keys</h1>
@@ -123,7 +123,7 @@ const IssuerEmvTestKeys = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Warning Banner */}
-      <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-3">
+      <div className="mb-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-3">
         <svg className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
@@ -137,14 +137,14 @@ const IssuerEmvTestKeys = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Test Keys Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         {TEST_KEYS.map((keys) => (
           <KeyCard key={keys.issuer} keys={keys} />
         ))}
       </div>
 
       {/* Key Types Reference */}
-      <div className="mb-6">
+      <div className="mb-4">
         <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -174,7 +174,7 @@ const IssuerEmvTestKeys = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Usage Info */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div className="p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
           <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
             <svg className="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

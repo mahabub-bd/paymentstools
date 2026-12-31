@@ -113,10 +113,10 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
   }, []);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4 sm:mb-4">
+        <h1 className="text-xl sm:text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           POS Condition Code Decoder
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
@@ -125,7 +125,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
       </div>
 
       {/* Info Box */}
-      <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+      <div className="mb-4 sm:mb-4 p-3 sm:p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
         <div className="flex items-start gap-2 sm:gap-3">
           <span className="text-lg sm:text-xl">ℹ️</span>
           <div className="flex-1">
@@ -142,7 +142,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
       </div>
 
       {/* Input Section */}
-      <div className="mb-4 sm:mb-6">
+      <div className="mb-4 sm:mb-4">
         <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
           POS Condition Code (2 digits)
         </label>
@@ -151,7 +151,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
           value={input}
           onChange={(e) => setInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))}
           placeholder="e.g., 00, 01, 06, 08"
-          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
           maxLength={2}
         />
         <p className="mt-2 text-[10px] sm:text-xs text-slate-500 dark:text-zinc-500">
@@ -160,23 +160,23 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-6">
+      <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-4">
         <button
           onClick={handleDecode}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm font-medium"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm font-medium"
         >
           Decode
         </button>
         <button
           onClick={handleClear}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
         >
           Clear
         </button>
       </div>
 
       {/* Quick Load Standard Codes */}
-      <div className="mb-4 sm:mb-6">
+      <div className="mb-4 sm:mb-4">
         <label className="block text-[10px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
           Standard ISO 8583 Codes:
         </label>
@@ -185,7 +185,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
             <button
               key={code}
               onClick={() => handleLoadExample(code)}
-              className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs rounded-md border transition-colors ${
+              className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs rounded-lg border transition-colors ${
                 input === code
                   ? 'bg-blue-600 text-white border-blue-600'
                   : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800'
@@ -200,7 +200,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
 
       {/* Decoded Result */}
       {decoded && (
-        <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+        <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-4">
           {/* Main Result Card */}
           <div className={`p-3 sm:p-4 rounded-lg border ${decoded.color}`}>
             <div className="flex items-center justify-between mb-2">
@@ -230,7 +230,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
       {/* Reference Table */}
       <div className="border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
         {/* Header with Search */}
-        <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-zinc-900 dark:to-zinc-900/50 px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-200 dark:border-zinc-800">
+        <div className="bg-slate-50/70 dark:bg-zinc-900/60 px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-200 dark:border-zinc-800">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <h3 className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
               <span className="text-base sm:text-lg">📖</span>
@@ -245,14 +245,14 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
             value={referenceSearch}
             onChange={(e) => setReferenceSearch(e.target.value)}
             placeholder="Search codes or descriptions..."
-            className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+            className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
           />
         </div>
 
         {/* Table Content */}
         <div className="max-h-64 sm:max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-900">
           {/* Standard Codes Section */}
-          <div className="bg-white dark:bg-black">
+          <div className="bg-white dark:bg-zinc-950">
             <div className="px-3 py-2 bg-slate-100 dark:bg-zinc-900 sticky top-0">
               <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Standard ISO 8583 Codes
@@ -294,7 +294,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
                     </div>
                     <button
                       onClick={() => handleLoadExample(code)}
-                      className="px-2 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-md transition-colors shrink-0"
+                      className="px-2 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors shrink-0"
                     >
                       Use
                     </button>
@@ -304,7 +304,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
           </div>
 
           {/* Additional Codes Section */}
-          <div className="bg-white dark:bg-black">
+          <div className="bg-white dark:bg-zinc-950">
             <div className="px-3 py-2 bg-slate-100 dark:bg-zinc-900 sticky top-0">
               <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Additional / Network-Specific Codes
@@ -341,7 +341,7 @@ const PosConditionCodeDecoder = ({ className = '' }) => {
                     </div>
                     <button
                       onClick={() => handleLoadExample(code)}
-                      className="px-2 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-md transition-colors shrink-0"
+                      className="px-2 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors shrink-0"
                     >
                       Use
                     </button>

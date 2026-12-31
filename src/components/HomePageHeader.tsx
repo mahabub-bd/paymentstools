@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { TOOL_CATEGORIES } from '../data';
 import { BrandLogo } from './BrandLogo';
+import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
 import type { HomeCategoryFilter } from './HomePage';
 
 interface HomePageHeaderProps {
@@ -29,7 +30,7 @@ export const HomePageHeader = ({
         {/* Left: Brand & Tool Count */}
         <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="flex items-center shrink-0">
-            <BrandLogo className="h-8 w-auto max-w-42" />
+            <BrandLogo className="h-8 w-auto" />
           </Link>
           <span className="hidden h-4 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
           <span className="hidden rounded-full border border-blue-200/80 bg-blue-50/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700 sm:inline-block dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
@@ -93,6 +94,8 @@ export const HomePageHeader = ({
             </svg>
           </Link>
 
+          <BuyMeCoffeeButton variant="pill" label="Support" className="hidden sm:inline-flex h-8 px-3 text-xs" />
+
           <a
             href="https://github.com/mahabub-bd/paymentstools"
             target="_blank"
@@ -110,8 +113,8 @@ export const HomePageHeader = ({
             type="button"
             onClick={onOpenAbout}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
-            title="About Payment Tools"
-            aria-label="About Payment Tools"
+            title="About Payment Workbench"
+            aria-label="About Payment Workbench"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />

@@ -11,7 +11,7 @@ import { AppHeader } from './AppHeader';
 import { AppSidebar } from './AppSidebar';
 import { CommandPalette } from './CommandPalette';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
-import { LoadingScreen } from './LoadingScreen';
+import { ToolTheoryCard } from './ToolTheoryCard';
 
 const CardGenerator = lazy(() => import('./CardGenerator'));
 const ConverterTools = lazy(() => import('./ConverterTools'));
@@ -66,8 +66,8 @@ const BatchTestGenerator = lazy(() => import('./BatchTestGenerator'));
 const SavedProfilesManager = lazy(() => import('./SavedProfilesManager'));
 
 const ToolFallback = () => (
-  <div className="w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6">
-    <div className="h-4 w-32 bg-slate-200 dark:bg-zinc-800 rounded animate-pulse mb-4" />
+  <div className="w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5">
+    <div className="h-4 w-36 bg-slate-200 dark:bg-zinc-800 rounded animate-pulse mb-4" />
     <div className="space-y-3">
       <div className="h-3 w-full bg-slate-100 dark:bg-zinc-900 rounded animate-pulse" />
       <div className="h-3 w-5/6 bg-slate-100 dark:bg-zinc-900 rounded animate-pulse" />
@@ -88,7 +88,6 @@ const Dashboard = () => {
   const [showAbout, setShowAbout] = useState(false);
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
   const [isAnimating, setIsAnimating] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
   const { favorites, recentTools, toggleFavorite, recordRecent, clearRecent } = useToolPreferences();
 
@@ -102,12 +101,6 @@ const Dashboard = () => {
     }
     return 'bitmap';
   }, [location.pathname]);
-
-  // Initial loading animation
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 800);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Load sidebar state (desktop only)
   useEffect(() => {
@@ -237,13 +230,8 @@ const Dashboard = () => {
     return colors[color] || 'bg-slate-500';
   };
 
-  // Loading screen
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-zinc-950 overflow-hidden">
+    <div className="flex h-screen bg-slate-100/70 dark:bg-black overflow-hidden">
       {/* Desktop Sidebar */}
       <div className="hidden lg:block h-full">
         <AppSidebar
@@ -305,6 +293,8 @@ const Dashboard = () => {
           toolCategories={TOOL_CATEGORIES}
           isFavorite={activeItem ? favorites.includes(activeItem.id) : false}
           onToggleFavorite={activeItem ? () => toggleFavorite(activeItem.id) : undefined}
+          darkMode={theme === 'dark'}
+          onToggleDarkMode={toggleTheme}
           onOpenPalette={() => setShowCommandPalette(true)}
           onShortcutsClick={() => setShowKeyboardShortcuts(true)}
           onAboutClick={() => setShowAbout(true)}
@@ -313,8 +303,8 @@ const Dashboard = () => {
         />
 
         {/* Content Area */}
-        <div className="px-4 py-5 flex-1">
-          <div className={`transition-opacity duration-200 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
+        <div className="px-3 py-3 sm:px-4 sm:py-4 flex-1">
+          <div className={`pt-workbench w-full transition-opacity duration-150 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
             <Suspense fallback={<ToolFallback />}>
               <Routes>
                 <Route path="/" element={<IsoBitmapEditor />} />
@@ -370,6 +360,11 @@ const Dashboard = () => {
                 <Route path="/batchgen" element={<BatchTestGenerator />} />
                 <Route path="/profiles" element={<SavedProfilesManager />} />
               </Routes>
+              <ToolTheoryCard
+                toolId={activeMenu}
+                toolLabel={activeItem?.label}
+                category={activeItem?.category}
+              />
             </Suspense>
           </div>
         </div>

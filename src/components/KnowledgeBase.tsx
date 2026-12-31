@@ -416,17 +416,17 @@ const KnowledgeBase = ({ className = '' }) => {
     : articles.filter(article => article.category === selectedCategory);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">Knowledge Base</h1>
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">Knowledge Base</h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
           Learn about payment systems, ISO 8583, EMV, and card processing
         </p>
       </div>
 
       {/* Category Filter */}
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         {categories.map(cat => (
           <button
             key={cat.id}

@@ -97,7 +97,7 @@ export function MtiReference({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
       <div className="mb-3 sm:mb-4">
         <h1 className="text-base sm:text-lg font-bold text-slate-800 dark:text-white mb-1.5">
@@ -115,15 +115,15 @@ export function MtiReference({ className = '' }: { className?: string }) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search by MTI, meaning, or usage..."
-          className="w-full px-3 py-2 sm:px-4 text-sm border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+          className="w-full px-3 py-2 sm:px-4 text-sm border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
         />
       </div>
 
       {/* Category Filters */}
-      <div className="mb-4 sm:mb-6 flex flex-wrap gap-1.5 sm:gap-2">
+      <div className="mb-4 sm:mb-4 flex flex-wrap gap-1.5 sm:gap-2">
         <button
           onClick={() => setSelectedCategory(null)}
-          className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
+          className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
             !selectedCategory
               ? 'bg-blue-600 text-white'
               : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
@@ -137,7 +137,7 @@ export function MtiReference({ className = '' }: { className?: string }) {
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id === selectedCategory ? null : cat.id)}
-              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
+              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                 selectedCategory === cat.id
                   ? getActiveCategoryStyle(cat.color)
                   : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
@@ -171,7 +171,7 @@ export function MtiReference({ className = '' }: { className?: string }) {
                   <span className="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
                     {item.mti}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md text-xs font-medium shrink-0 ${getCategoryColor(category.color)}`}>
+                  <span className={`px-2 py-0.5 rounded-lg text-xs font-medium shrink-0 ${getCategoryColor(category.color)}`}>
                     {category.id.toUpperCase()}
                   </span>
                 </div>
@@ -211,7 +211,7 @@ export function MtiReference({ className = '' }: { className?: string }) {
                       </span>
                     </td>
                     <td className="py-2 px-3 sm:py-3 sm:px-4 whitespace-nowrap">
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-medium ${getCategoryColor(category.color)}`}>
+                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-medium ${getCategoryColor(category.color)}`}>
                         {category.id.toUpperCase()}
                       </span>
                     </td>

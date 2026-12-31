@@ -494,9 +494,9 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
   );
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-4 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg p-4 ${className}`}>
       <div className="mb-4">
-        <h1 className="text-xl font-bold text-slate-800 dark:text-white mb-1">Tag 9F10 - Issuer Application Data (IAD) Decoder</h1>
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1">Tag 9F10 - Issuer Application Data (IAD) Decoder</h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs">
           The tool attempts to decode content of Issuer Application Data (Tag 9F10). Following applications can be recognized:
         </p>
@@ -519,7 +519,7 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
                 setSelectedCvrByte(1);
               }}
               placeholder="06010A03A00000 or 9F10 07 06010A03A00000"
-              className="w-full pl-3 pr-16 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full pl-3 pr-16 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
             <span className={`absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[11px] font-mono ${
               isComplete ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
@@ -529,8 +529,8 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
           </div>
 
           <div className="flex flex-wrap gap-2 xl:shrink-0">
-            <button onClick={handleDecode} className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium">Decode</button>
-            <button onClick={handleClear} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm">Clear</button>
+            <button onClick={handleDecode} className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">Decode</button>
+            <button onClick={handleClear} className="px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors text-sm">Clear</button>
           </div>
         </div>
       </div>
@@ -544,7 +544,7 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
       </div>
 
       {input && !isComplete && (
-        <div className="mb-4 p-3 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs">
+        <div className="mb-4 p-3 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs">
           Enter an even-length IAD value up to 32 bytes (64 hex chars), or paste a complete 9F10 TLV.
         </div>
       )}
@@ -552,7 +552,7 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
       {decoded && (
         <div className="space-y-4">
           {/* Tab Navigation */}
-          <div className="border-b border-slate-200 dark:border-zinc-800 flex gap-6">
+          <div className="border-b border-slate-200 dark:border-zinc-800 flex gap-4">
             <button
               onClick={() => setActiveTab('general')}
               className={`px-3 py-2 text-sm font-medium transition-colors ${
@@ -656,11 +656,11 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
                       <p className="mt-1 break-all font-mono text-lg font-bold text-slate-900 dark:text-white">{decoded.cvr}</p>
                     </div>
                     <div className="flex gap-2">
-                      <div className="min-w-16 rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black px-2 py-1.5 text-center">
+                      <div className="min-w-16 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 py-1.5 text-center">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-500">Bytes</p>
                         <p className="font-mono text-sm font-bold text-blue-700 dark:text-blue-300">{decoded.cvrBits.length}</p>
                       </div>
-                      <div className="min-w-16 rounded-md border border-emerald-200 dark:border-emerald-900/70 bg-white dark:bg-black px-2 py-1.5 text-center">
+                      <div className="min-w-16 rounded-lg border border-emerald-200 dark:border-emerald-900/70 bg-white dark:bg-zinc-950 px-2 py-1.5 text-center">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-500">Active</p>
                         <p className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">{activeCvrFlags.length}</p>
                       </div>
@@ -668,7 +668,7 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-3">
+                <div className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-500">Profile</p>
                   <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-white">{APPLICATION_LABELS[decoded.applicationType]}</p>
                   <p className="mt-1 font-mono text-xs text-slate-500 dark:text-zinc-500">CVN {decoded.cvn}</p>
@@ -720,7 +720,7 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
                       return (
                         <div key={bitPos} className="text-center">
                           <p className="mb-1 text-[10px] font-semibold text-slate-500 dark:text-zinc-500">b{bitPos}</p>
-                          <span className={`inline-flex h-8 w-8 items-center justify-center rounded-md border font-mono text-xs font-bold ${
+                          <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border font-mono text-xs font-bold ${
                             isOn
                               ? 'border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
                               : 'border-slate-200 bg-white text-slate-500 dark:border-zinc-800 dark:bg-black dark:text-zinc-400'
@@ -753,7 +753,7 @@ const IadDecoder = ({ className = '' }: IadDecoderProps) => {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[620px] table-fixed">
                     <thead>
-                      <tr className="bg-white dark:bg-black border-b border-slate-200 dark:border-zinc-800">
+                      <tr className="bg-white dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800">
                         <th className="w-16 px-3 py-2 text-left text-[11px] font-semibold text-slate-600 dark:text-zinc-400">Bits</th>
                         <th className="w-16 px-3 py-2 text-left text-[11px] font-semibold text-slate-600 dark:text-zinc-400">Value</th>
                         <th className="px-3 py-2 text-left text-[11px] font-semibold text-slate-600 dark:text-zinc-400">Meaning</th>

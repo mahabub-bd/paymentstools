@@ -346,7 +346,7 @@ export const HomeScreen = ({
   /* ===================== TOP APP BAR ===================== */
   const headerTitle =
     activeTab === 'home'
-      ? 'Payment Tools'
+      ? 'Payment Workbench'
       : activeTab === 'tools'
         ? 'All Tools'
         : activeTab === 'pinned'
@@ -355,7 +355,7 @@ export const HomeScreen = ({
 
   const headerSub =
     activeTab === 'home'
-      ? `${menuItems.length} utilities · Offline`
+      ? `${menuItems.length} utilities · paybench.dev`
       : activeTab === 'tools'
         ? `${toolsTabItems.length} of ${menuItems.length} utilities`
         : activeTab === 'pinned'

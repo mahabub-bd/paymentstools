@@ -271,11 +271,11 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
   const detectedBinType = customBin.replace(/\D/g, '').length >= 2 ? detectCardType(customBin) : null;
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-5 sm:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg p-5 sm:p-6 ${className}`}>
       {/* Header */}
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             Test Card Generator
           </h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -289,14 +289,14 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
               <button
                 type="button"
                 onClick={toggleFlipAll}
-                className="h-8 px-3 text-xs font-medium rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900"
+                className="h-8 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900"
               >
                 {allFlipped ? 'Show Fronts' : 'Flip All to Back'}
               </button>
               <button
                 type="button"
                 onClick={handleCopyCsv}
-                className="h-8 px-3 text-xs font-medium rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900"
+                className="h-8 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900"
               >
                 {copiedKey === 'csv-all' ? 'Copied CSV ✓' : 'Copy CSV'}
               </button>
@@ -317,7 +317,7 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
                 setSelectedType(id);
                 setCustomBin('');
               }}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
@@ -330,7 +330,7 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Controls Bar */}
-      <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_140px_100px_auto] gap-3 items-end p-3.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40">
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_140px_100px_auto] gap-3 items-end p-3.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40">
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
@@ -348,7 +348,7 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
             onChange={(e) => setCustomBin(e.target.value.replace(/[^\d\s]/g, ''))}
             placeholder="e.g., 480177 or 512345"
             maxLength={14}
-            className="w-full h-9 px-3 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded-md bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-zinc-400/20"
+            className="w-full h-9 px-3 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-zinc-400/20"
           />
         </div>
 
@@ -359,7 +359,7 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
           <select
             value={lengthMode}
             onChange={(e) => setLengthMode(e.target.value as 'standard' | '16' | '19')}
-            className="w-full h-9 px-2.5 text-xs border border-slate-300 dark:border-zinc-700 rounded-md bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+            className="w-full h-9 px-2.5 text-xs border border-slate-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
           >
             <option value="standard">Standard (15/16)</option>
             <option value="16">16 Digits</option>
@@ -377,14 +377,14 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
             max={50}
             value={quantity}
             onChange={(e) => setQuantity(Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 1)))}
-            className="w-full h-9 px-3 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded-md bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+            className="w-full h-9 px-3 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
           />
         </div>
 
         <button
           type="button"
           onClick={handleGenerate}
-          className="h-9 px-5 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-md hover:opacity-90 transition-opacity"
+          className="h-9 px-5 bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold rounded-lg hover:opacity-90 transition-opacity"
         >
           Generate Cards
         </button>
@@ -499,7 +499,7 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
             {generatedCards.map((card, idx) => (
               <div
                 key={card.id}
-                className="p-3 rounded-md bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1.5"
+                className="p-3 rounded-lg bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1.5"
               >
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">

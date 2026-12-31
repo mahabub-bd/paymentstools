@@ -1,3 +1,5 @@
+import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
+
 interface CategoryType {
   id: string;
   label: string;
@@ -15,6 +17,8 @@ interface AppHeaderProps {
   toolCategories: ToolCategories;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
+  darkMode?: boolean;
+  onToggleDarkMode?: () => void;
   onOpenPalette: () => void;
   onShortcutsClick: () => void;
   onAboutClick?: () => void;
@@ -28,6 +32,8 @@ export const AppHeader = ({
   toolCategories,
   isFavorite = false,
   onToggleFavorite,
+  darkMode = false,
+  onToggleDarkMode,
   onOpenPalette,
   onShortcutsClick,
   onAboutClick,
@@ -38,14 +44,14 @@ export const AppHeader = ({
 
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/95">
-      <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-5">
+      <div className="flex h-12 items-center justify-between gap-3 px-3 sm:px-4">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {/* Mobile Menu Button */}
           {onMobileMenuClick && (
             <button
               type="button"
               onClick={onMobileMenuClick}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
               aria-label="Toggle menu"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,24 +64,22 @@ export const AppHeader = ({
             </button>
           )}
 
-          <span className="shrink-0 text-lg leading-none">{activeItem?.icon || '🛠️'}</span>
+          <span className="shrink-0 text-base leading-none">{activeItem?.icon || '🛠️'}</span>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-white">
-                {activeItem?.label || 'Payment Tools'}
-              </h1>
-              {category && (
-                <span className="hidden items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 sm:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                  <span className={`h-1.5 w-1.5 rounded-full ${getCategoryColor(category.color)}`} />
-                  {category.label}
-                </span>
-              )}
-            </div>
+          <div className="min-w-0 flex-1 flex items-center gap-2">
+            <h1 className="truncate text-sm font-bold text-slate-900 dark:text-white">
+              {activeItem?.label || 'Payment Workbench'}
+            </h1>
+            {category && (
+              <span className="hidden items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-flex shrink-0 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                <span className={`h-1.5 w-1.5 rounded-full ${getCategoryColor(category.color)}`} />
+                {category.label}
+              </span>
+            )}
             {activeItem?.description && (
-              <p className="hidden truncate text-xs text-slate-500 sm:block dark:text-zinc-500">
-                {activeItem.description}
-              </p>
+              <span className="hidden truncate text-xs text-slate-400 xl:inline dark:text-zinc-500">
+                — {activeItem.description}
+              </span>
             )}
           </div>
         </div>
@@ -86,7 +90,7 @@ export const AppHeader = ({
             <button
               type="button"
               onClick={onToggleFavorite}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
                 isFavorite
                   ? 'border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-400'
                   : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-500 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
@@ -110,10 +114,12 @@ export const AppHeader = ({
             </button>
           )}
 
+          <BuyMeCoffeeButton variant="compact" label="Support" />
+
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
             title="Quick jump (Ctrl+K)"
           >
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,13 +131,33 @@ export const AppHeader = ({
             </kbd>
           </button>
 
+          {onToggleDarkMode && (
+            <button
+              type="button"
+              onClick={onToggleDarkMode}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label="Toggle theme"
+            >
+              {darkMode ? (
+                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              ) : (
+                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              )}
+            </button>
+          )}
+
           {onAboutClick && (
             <button
               type="button"
               onClick={onAboutClick}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-              title="About Payment Tools"
-              aria-label="About Payment Tools"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+              title="About Payment Workbench"
+              aria-label="About Payment Workbench"
             >
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -142,7 +168,7 @@ export const AppHeader = ({
           <button
             type="button"
             onClick={onShortcutsClick}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
             title="Keyboard shortcuts (?)"
             aria-label="Keyboard shortcuts"
           >

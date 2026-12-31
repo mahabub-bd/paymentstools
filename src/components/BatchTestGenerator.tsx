@@ -51,10 +51,10 @@ const BatchTestGenerator = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             Batch Test Data Generator (Excel / CSV Export)
           </h2>
           <p className="text-xs font-medium text-slate-600 dark:text-zinc-400 mt-1">
@@ -162,7 +162,7 @@ const BatchTestGenerator = ({ className = '' }: { className?: string }) => {
       <button
         type="button"
         onClick={handleGenerate}
-        className="mb-5 px-5 py-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 text-white text-xs font-bold shadow-xs hover:opacity-95"
+        className="mb-5 px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors text-white text-xs font-bold shadow-xs hover:opacity-95"
       >
         Generate {count} Test Records
       </button>

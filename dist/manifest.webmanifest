@@ -1,8 +1,10 @@
 {
-  "name": "Payment Tools — ISO 8583, EMV & HSM Workbench",
-  "short_name": "PaymentTools",
-  "description": "Offline-ready payment engineering workbench for ISO 8583, EMV TLV/DE 55, HSM keys, DUKPT, TR-31, and PIN testing.",
+  "id": "https://paybench.dev/",
+  "name": "Payment Workbench — ISO 8583, EMV & HSM Engineering Tools",
+  "short_name": "Payment Workbench",
+  "description": "Open-source offline-ready Payment Workbench at paybench.dev for ISO 8583, EMV TLV/DE 55, HSM keys, DUKPT, TR-31, and PIN testing.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#090D16",
   "theme_color": "#090D16",

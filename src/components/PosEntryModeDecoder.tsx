@@ -138,10 +138,10 @@ const PosEntryModeDecoder = ({ className = '' }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4 sm:mb-4">
+        <h1 className="text-xl sm:text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           POS Entry Mode Decoder
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
@@ -150,7 +150,7 @@ const PosEntryModeDecoder = ({ className = '' }) => {
       </div>
 
       {/* Input Section */}
-      <div className="mb-4 sm:mb-6">
+      <div className="mb-4 sm:mb-4">
         <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
           POS Entry Mode Code (3 digits)
         </label>
@@ -159,7 +159,7 @@ const PosEntryModeDecoder = ({ className = '' }) => {
           value={input}
           onChange={(e) => setInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
           placeholder="e.g., 011, 021, 051, 071, 810"
-          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
           maxLength={3}
         />
         <p className="mt-2 text-[10px] sm:text-xs text-slate-500 dark:text-zinc-500">
@@ -168,23 +168,23 @@ const PosEntryModeDecoder = ({ className = '' }) => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-6">
+      <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-4">
         <button
           onClick={handleDecode}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm font-medium"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm font-medium"
         >
           Decode
         </button>
         <button
           onClick={handleClear}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm"
         >
           Clear
         </button>
       </div>
 
       {/* Quick Load Presets */}
-      <div className="mb-4 sm:mb-6">
+      <div className="mb-4 sm:mb-4">
         <label className="block text-[10px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
           Quick Load Common Codes:
         </label>
@@ -193,7 +193,7 @@ const PosEntryModeDecoder = ({ className = '' }) => {
             <button
               key={key}
               onClick={() => handleLoadExample(key)}
-              className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs rounded-md border transition-colors ${
+              className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs rounded-lg border transition-colors ${
                 input === code
                   ? 'bg-blue-600 text-white border-blue-600'
                   : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800'
@@ -253,7 +253,7 @@ const PosEntryModeDecoder = ({ className = '' }) => {
             </label>
             <div className="flex gap-2 sm:gap-3">
               <div className="flex-[2] text-center">
-                <div className="bg-white dark:bg-black border-2 border-blue-500 rounded-lg p-2 sm:p-3">
+                <div className="bg-white dark:bg-zinc-950 border-2 border-blue-500 rounded-lg p-2 sm:p-3">
                   <span className="font-mono text-base sm:text-lg font-bold text-blue-600 dark:text-blue-400">
                     {input.padStart(3, '0').slice(0, 2)}
                   </span>
@@ -261,7 +261,7 @@ const PosEntryModeDecoder = ({ className = '' }) => {
                 <p className="text-[9px] sm:text-[10px] text-slate-500 dark:text-zinc-500 mt-1 truncate">Card Entry Mode</p>
               </div>
               <div className="flex-1 text-center">
-                <div className="bg-white dark:bg-black border-2 border-blue-500 rounded-lg p-2 sm:p-3">
+                <div className="bg-white dark:bg-zinc-950 border-2 border-blue-500 rounded-lg p-2 sm:p-3">
                   <span className="font-mono text-base sm:text-lg font-bold text-blue-600 dark:text-blue-400">
                     {input.padStart(3, '0')[2]}
                   </span>
@@ -276,7 +276,7 @@ const PosEntryModeDecoder = ({ className = '' }) => {
       {/* Reference Tables */}
       <div className="mt-4 sm:mt-6 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
         {/* Header with Search */}
-        <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-zinc-900 dark:to-zinc-900/50 px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-200 dark:border-zinc-800">
+        <div className="bg-slate-50/70 dark:bg-zinc-900/60 px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-200 dark:border-zinc-800">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <h3 className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
               <span className="text-base sm:text-lg">📖</span>
@@ -291,12 +291,12 @@ const PosEntryModeDecoder = ({ className = '' }) => {
             value={referenceSearch}
             onChange={(e) => setReferenceSearch(e.target.value)}
             placeholder="Search codes or descriptions..."
-            className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+            className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
           />
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-black">
+        <div className="flex border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
           <button
             onClick={() => setActiveTab('common')}
             className={`flex-1 px-2 sm:px-3 py-2 sm:py-3 text-xs sm:text-sm font-medium transition-colors border-b-2 ${
@@ -372,7 +372,7 @@ const PosEntryModeDecoder = ({ className = '' }) => {
                             setInput(code);
                             setDecoded(decodePosEntryMode(code));
                           }}
-                          className="px-2 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-md transition-colors shrink-0"
+                          className="px-2 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors shrink-0"
                         >
                           Use
                         </button>

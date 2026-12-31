@@ -1126,7 +1126,7 @@ const MccList = ({ className = '' }) => {
   }, []);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
       <div className="mb-3 sm:mb-4">
         <h1 className="text-base sm:text-lg font-bold text-slate-800 dark:text-white mb-1.5">
@@ -1170,7 +1170,7 @@ const MccList = ({ className = '' }) => {
       </div>
 
       {/* Quick Category Filter */}
-      <div className="mb-4 sm:mb-6">
+      <div className="mb-4 sm:mb-4">
         <div className="flex flex-wrap gap-1.5 sm:gap-2 max-h-32 overflow-y-auto">
           <button
             onClick={() => setSelectedCategory(null)}

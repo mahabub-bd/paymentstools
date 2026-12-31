@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Payment Tools",
-    "slug": "payment-tools",
+    "name": "Payment Workbench",
+    "slug": "payment-workbench",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -29,7 +29,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Payment Tools to scan EMVCo and BanglaQR codes."
+          "cameraPermission": "Allow Payment Workbench to scan EMVCo and BanglaQR codes."
         }
       ]
     ]

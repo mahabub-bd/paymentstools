@@ -715,10 +715,10 @@ const EmvRIDReference = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           EMV RID Reference
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -727,7 +727,7 @@ const EmvRIDReference = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Search by AID */}
-      <div className="mb-6">
+      <div className="mb-4">
         <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
           Search by AID
         </label>
@@ -740,7 +740,7 @@ const EmvRIDReference = ({ className = '' }: { className?: string }) => {
             value={aidSearch}
             onChange={(e) => setAidSearch(e.target.value)}
             placeholder="Enter AID (e.g., A000000001, A0000000031010)"
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+            className="w-full pl-9 pr-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
           />
         </div>
         {aidResults.length > 0 && (
@@ -777,7 +777,7 @@ const EmvRIDReference = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Search by RID/Organization */}
-      <div className="mb-6">
+      <div className="mb-4">
         <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
           Search RID / Organization
         </label>
@@ -786,13 +786,13 @@ const EmvRIDReference = ({ className = '' }: { className?: string }) => {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search by RID, organization name, or application..."
-          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
         />
       </div>
 
       {/* Selected RID Details */}
       {selectedRid && (
-        <div className="mb-6 p-4 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
+        <div className="mb-4 p-4 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h3 className="text-lg font-bold text-slate-800 dark:text-white">

@@ -229,10 +229,10 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+      <div className="mb-4">
+        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-2">
           ISO 8583 MAC Calculator
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -253,7 +253,7 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
       )}
 
       {/* Algorithm Selection */}
-      <div className="mb-6">
+      <div className="mb-4">
         <label className="block text-slate-700 dark:text-slate-300 text-sm font-medium mb-2">
           MAC Algorithm
         </label>
@@ -282,7 +282,7 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
       </div>
 
       {/* Input Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         {/* Left Column - Inputs */}
         <div className="space-y-4">
           {/* MAC Key Input */}
@@ -296,7 +296,7 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
               onChange={(e) => setMacKey(e.target.value.replace(/\s/g, '').toUpperCase())}
               placeholder="0123456789ABCDEF0123456789ABCDEF"
               maxLength={64}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {algorithm === 'XOR' ? 'Single or double-length key' :
@@ -314,7 +314,7 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
               value={messageData}
               onChange={(e) => setMessageData(e.target.value.replace(/\s/g, '').toUpperCase())}
               placeholder="08002200000010000000000000000000000000123001234ABCD..."
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[120px]"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs tracking-wider bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 min-h-[120px]"
               rows={5}
             />
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -328,7 +328,7 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
           {result ? (
             <>
               {/* MAC Result - Main Result */}
-              <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-2 border-blue-300 dark:border-blue-700 rounded-lg">
+              <div className="p-4 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded-xl">
                 <label className="block text-blue-700 dark:text-blue-300 text-sm font-medium mb-2">
                   MAC ({result.algorithm})
                 </label>
@@ -370,7 +370,7 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
               </button>
             </>
           ) : (
-            <div className="flex items-center justify-center h-full min-h-[250px] border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
+            <div className="flex items-center justify-center h-full min-h-[250px] border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
               <div className="text-center text-slate-400 dark:text-zinc-500">
                 <svg className="mx-auto h-12 w-12 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -385,7 +385,7 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
 
       {/* Calculation Details */}
       {result && showDetails && (
-        <div className="mb-6 p-4 bg-slate-900 dark:bg-black border border-slate-700 dark:border-zinc-800 rounded-lg">
+        <div className="mb-4 p-4 bg-slate-950 border border-slate-700 dark:border-zinc-800 rounded-lg">
           <h3 className="text-sm font-bold text-slate-300 dark:text-slate-200 mb-4">
             {result.algorithm} MAC Calculation Details:
           </h3>
@@ -448,19 +448,19 @@ const Iso8583MacCalculator = ({ className = '' }: { className?: string }) => {
       <div className="flex gap-3">
         <button
           onClick={calculateMAC}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
           Calculate MAC
         </button>
         <button
           onClick={handleLoadExample}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
           Load Example
         </button>
         <button
           onClick={handleClear}
-          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="px-4 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
           Clear
         </button>

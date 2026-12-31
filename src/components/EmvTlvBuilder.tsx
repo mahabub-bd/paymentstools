@@ -200,10 +200,10 @@ const EmvTlvBuilder = ({ className = '' }) => {
   }, [selectedTag, getTagDef]);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-white mb-1.5">
+      <div className="mb-4 sm:mb-4">
+        <h1 className="text-base sm:text-lg md:text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1.5">
           EMV TLV Builder
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
@@ -211,7 +211,7 @@ const EmvTlvBuilder = ({ className = '' }) => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-4">
         {/* Left Column - Tag Selection */}
         <div className="space-y-4">
           {/* Tag Search & Selection */}
@@ -224,12 +224,12 @@ const EmvTlvBuilder = ({ className = '' }) => {
               value={tagSearch}
               onChange={(e) => setTagSearch(e.target.value)}
               placeholder="Search by tag, name, or category..."
-              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
 
             {/* Tag List Dropdown */}
             {tagSearch && filteredTags.length > 0 && (
-              <div className="mt-2 max-h-48 overflow-y-auto border border-slate-200 dark:border-zinc-700 rounded-md bg-white dark:bg-zinc-800">
+              <div className="mt-2 max-h-48 overflow-y-auto border border-slate-200 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800">
                 {filteredTags.slice(0, 20).map(([tag, def]) => (
                   <button
                     key={tag}
@@ -252,7 +252,7 @@ const EmvTlvBuilder = ({ className = '' }) => {
 
             {/* Selected Tag Display */}
             {selectedTag && !tagSearch && (
-              <div className="mt-3 p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md">
+              <div className="mt-3 p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-mono text-sm font-bold text-blue-700 dark:text-blue-300">{selectedTag}</div>
@@ -288,12 +288,12 @@ const EmvTlvBuilder = ({ className = '' }) => {
                 value={valueInput}
                 onChange={(e) => setValueInput(e.target.value)}
                 placeholder={getInputPlaceholder()}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm bg-white dark:bg-zinc-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               />
               <button
                 onClick={handleAddTag}
                 disabled={!valueInput.trim()}
-                className="mt-2 w-full px-3 py-2 bg-blue-600 text-white text-xs sm:text-sm rounded-md hover:bg-blue-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
+                className="mt-2 w-full px-3 py-2 bg-blue-600 text-white text-xs sm:text-sm rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
               >
                 Add TLV
               </button>
@@ -304,13 +304,13 @@ const EmvTlvBuilder = ({ className = '' }) => {
           <div className="flex gap-2">
             <button
               onClick={handleExample}
-              className="flex-1 px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
+              className="flex-1 px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
             >
               Load Example
             </button>
             <button
               onClick={handleClear}
-              className="flex-1 px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
+              className="flex-1 px-3 py-2 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs sm:text-sm transition-colors"
             >
               Clear All
             </button>

@@ -1,11 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import appConfig from '../../app.json';
 import appLogo from '../../assets/logo-mark.png';
 import { FONT } from '../fonts';
 import { triggerHaptic, useAppTheme } from '../theme';
 import { CloseIcon, CopyIcon } from './AppIcons';
+import { GITHUB_SPONSORS_URL, SupportModal } from './SupportModal';
 import { MONO_FONT } from './UiPrimitives';
 
 interface AboutModalProps {
@@ -17,9 +18,12 @@ interface AboutModalProps {
 export const APP_VERSION = appConfig.expo.version || '1.0.0';
 export const APP_AUTHOR = 'Mahabub Hossain';
 export const APP_EMAIL = 'contact@mahabub.bd';
+export const APP_URL = 'https://paybench.dev';
+export { GITHUB_SPONSORS_URL };
 
 export const AboutModal = ({ visible, onClose, toolCount }: AboutModalProps) => {
   const { colors, isDark, showToast } = useAppTheme();
+  const [supportOpen, setSupportOpen] = useState(false);
 
   const handleCopyEmail = async () => {
     await Clipboard.setStringAsync(APP_EMAIL);
@@ -92,7 +96,7 @@ export const AboutModal = ({ visible, onClose, toolCount }: AboutModalProps) => 
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Text style={{ fontFamily: FONT.bold, fontSize: 16, color: colors.text }}>
-                    Payment Tools
+                    Payment Workbench
                   </Text>
                   <View
                     style={{
@@ -175,6 +179,30 @@ export const AboutModal = ({ visible, onClose, toolCount }: AboutModalProps) => 
                   borderBottomColor: colors.border,
                 }}
               >
+                <Text style={{ fontFamily: FONT.medium, fontSize: 12, color: colors.textMuted }}>Website</Text>
+                <Pressable
+                  onPress={() => {
+                    triggerHaptic(6);
+                    Linking.openURL(APP_URL).catch(() => {});
+                  }}
+                  hitSlop={6}
+                >
+                  <Text style={{ fontFamily: MONO_FONT, fontSize: 12, fontWeight: '700', color: colors.accent }}>
+                    paybench.dev
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingVertical: 8,
+                  borderBottomWidth: StyleSheet.hairlineWidth,
+                  borderBottomColor: colors.border,
+                }}
+              >
                 <Text style={{ fontFamily: FONT.medium, fontSize: 12, color: colors.textMuted }}>Author</Text>
                 <Text style={{ fontFamily: FONT.bold, fontSize: 12.5, color: colors.text }}>{APP_AUTHOR}</Text>
               </View>
@@ -215,6 +243,49 @@ export const AboutModal = ({ visible, onClose, toolCount }: AboutModalProps) => 
               </View>
             </View>
 
+            {/* Open-Source Support */}
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable
+                onPress={() => {
+                  triggerHaptic(8);
+                  Linking.openURL(GITHUB_SPONSORS_URL).catch(() => {});
+                }}
+                style={{
+                  flex: 1,
+                  borderRadius: 10,
+                  backgroundColor: isDark ? '#F8FAFC' : '#0F172A',
+                  paddingVertical: 9,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ fontFamily: FONT.bold, fontSize: 12, color: isDark ? '#0F172A' : '#FFFFFF' }}>
+                  ♥ GitHub Sponsors
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  triggerHaptic(8);
+                  setSupportOpen(true);
+                }}
+                style={{
+                  flex: 1,
+                  borderRadius: 10,
+                  backgroundColor: colors.successSoft,
+                  borderWidth: 1,
+                  borderColor: colors.success,
+                  paddingVertical: 9,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ fontFamily: FONT.bold, fontSize: 12, color: colors.success }}>
+                  BanglaQR (BD)
+                </Text>
+              </Pressable>
+            </View>
+
             <Pressable
               onPress={onClose}
               style={{
@@ -231,6 +302,8 @@ export const AboutModal = ({ visible, onClose, toolCount }: AboutModalProps) => 
           </View>
         </View>
       </View>
+
+      <SupportModal visible={supportOpen} onClose={() => setSupportOpen(false)} initialTab="bangladesh" />
     </Modal>
   );
 };

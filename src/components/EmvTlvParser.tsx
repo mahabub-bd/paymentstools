@@ -258,7 +258,7 @@ const EmvTlvParser = ({ className = '' }) => {
   }, []);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       <style>{`
         @media print {
           body * {
@@ -285,15 +285,15 @@ const EmvTlvParser = ({ className = '' }) => {
         }
       `}</style>
       {/* Header */}
-      <div className="mb-4 sm:mb-6 no-print">
-        <h1 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-800 dark:text-white mb-1.5">EMV TLV Parser</h1>
+      <div className="mb-4 sm:mb-4 no-print">
+        <h1 className="text-base sm:text-lg md:text-xl lg:text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1.5">EMV TLV Parser</h1>
         <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
           Parse EMV Tag-Length-Value (TLV) data from hex format
         </p>
       </div>
 
       {/* Input Section */}
-      <div className="mb-4 sm:mb-6 no-print">
+      <div className="mb-4 sm:mb-4 no-print">
         <label className="block text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium mb-2">
           TLV Data (Hex)
         </label>
@@ -301,7 +301,7 @@ const EmvTlvParser = ({ className = '' }) => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Enter hex TLV data (e.g., 9F02065F3401...)"
-          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs sm:text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
           rows={4}
         />
         {error && (
@@ -315,29 +315,29 @@ const EmvTlvParser = ({ className = '' }) => {
       </div>
 
       {/* Action Buttons */}
-      <div className="grid grid-cols-2 sm:flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-6 no-print">
+      <div className="grid grid-cols-2 sm:flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-4 no-print">
         <button
           onClick={handleParse}
-          className="col-span-1 px-3 sm:px-4 py-2.5 bg-blue-600 text-white text-xs sm:text-xs md:text-sm rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
+          className="col-span-1 px-3 sm:px-4 py-2.5 bg-blue-600 text-white text-xs sm:text-xs md:text-sm rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
         >
           Parse TLV
         </button>
         <button
           onClick={handleExample}
-          className="col-span-1 px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-xs sm:text-xs md:text-sm active:scale-[0.98]"
+          className="col-span-1 px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-xs sm:text-xs md:text-sm active:scale-[0.98]"
         >
           Load Example
         </button>
         <button
           onClick={handleClear}
-          className="col-span-1 px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-xs sm:text-xs md:text-sm active:scale-[0.98]"
+          className="col-span-1 px-3 sm:px-4 py-2.5 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-xs sm:text-xs md:text-sm active:scale-[0.98]"
         >
           Clear
         </button>
         <button
           onClick={handleDownloadExcel}
           disabled={tlvData.length === 0}
-          className="col-span-1 px-3 sm:px-4 py-2.5 bg-emerald-600 text-white text-xs sm:text-xs md:text-sm rounded-md hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
+          className="col-span-1 px-3 sm:px-4 py-2.5 bg-emerald-600 text-white text-xs sm:text-xs md:text-sm rounded-lg hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
           title={tlvData.length === 0 ? 'Parse TLV data before downloading' : 'Download parsed TLV output as Excel'}
         >
           <span className="hidden sm:inline">Download Excel</span>
@@ -346,7 +346,7 @@ const EmvTlvParser = ({ className = '' }) => {
         <button
           onClick={() => window.print()}
           disabled={tlvData.length === 0}
-          className="col-span-1 px-3 sm:px-4 py-2.5 bg-red-600 text-white text-xs sm:text-xs md:text-sm rounded-md hover:bg-red-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
+          className="col-span-1 px-3 sm:px-4 py-2.5 bg-red-600 text-white text-xs sm:text-xs md:text-sm rounded-lg hover:bg-red-700 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors active:scale-[0.98]"
           title={tlvData.length === 0 ? 'Parse TLV data before printing' : 'Print or save as PDF'}
         >
           <span className="hidden sm:inline">Download PDF</span>
@@ -356,9 +356,9 @@ const EmvTlvParser = ({ className = '' }) => {
 
       {/* Statistics */}
       {tlvData.length > 0 && (
-        <div className="printable-area mb-4 sm:mb-6 p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
+        <div className="printable-area mb-4 sm:mb-4 p-3 sm:p-4 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800">
           <h3 className="text-xs sm:text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 sm:mb-2">Statistics</h3>
-          <div className="grid grid-cols-3 gap-2 sm:gap-6 text-xs sm:text-xs md:text-sm">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 text-xs sm:text-xs md:text-sm">
             <div>
               <div className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs">Total Tags</div>
               <div className="font-medium text-slate-900 dark:text-slate-100 text-sm sm:text-sm">{stats.totalTags}</div>
@@ -389,7 +389,7 @@ const EmvTlvParser = ({ className = '' }) => {
                   <th className="hidden lg:table-cell px-2 sm:px-3 md:px-4 py-2 text-left text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Value (ASCII)</th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-black divide-y divide-slate-200 dark:divide-zinc-800">
+              <tbody className="bg-white dark:bg-zinc-950 divide-y divide-slate-200 dark:divide-zinc-800">
                 {tlvData.map((item, index) => {
                   const isConstruct = item.isConstruct;
                   const isChild = item.indent > 0;
@@ -397,7 +397,7 @@ const EmvTlvParser = ({ className = '' }) => {
                     ? 'bg-blue-50 dark:bg-blue-900/20 font-semibold'
                     : isChild
                     ? 'bg-amber-50 dark:bg-amber-900/20'
-                    : index % 2 === 0 ? 'bg-white dark:bg-black' : 'bg-slate-50 dark:bg-zinc-900';
+                    : index % 2 === 0 ? 'bg-white dark:bg-zinc-950' : 'bg-slate-50 dark:bg-zinc-900';
 
                   return (
                     <tr key={index} className={rowClass}>

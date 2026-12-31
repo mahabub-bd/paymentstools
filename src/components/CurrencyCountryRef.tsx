@@ -128,9 +128,9 @@ const CurrencyCountryRef = ({ className = '' }: { className?: string }) => {
   }, [query]);
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-5 ${className}`}>
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           ISO 4217 Currency & ISO 3166-1 Country Codes
         </h2>
         <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -143,7 +143,7 @@ const CurrencyCountryRef = ({ className = '' }: { className?: string }) => {
           <button
             type="button"
             onClick={() => setTab('currency')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg border ${
               tab === 'currency'
                 ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                 : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
@@ -154,7 +154,7 @@ const CurrencyCountryRef = ({ className = '' }: { className?: string }) => {
           <button
             type="button"
             onClick={() => setTab('country')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg border ${
               tab === 'country'
                 ? 'border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                 : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
@@ -169,7 +169,7 @@ const CurrencyCountryRef = ({ className = '' }: { className?: string }) => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search 050, 840, BDT, USD, Bangladesh..."
-          className="h-9 sm:w-72 px-3 border border-slate-300 dark:border-zinc-700 rounded-md text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
+          className="h-9 sm:w-72 px-3 border border-slate-300 dark:border-zinc-700 rounded-lg text-xs bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100"
         />
       </div>
 

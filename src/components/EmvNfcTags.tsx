@@ -187,7 +187,7 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div className={`w-full bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-lg p-3 sm:p-4 md:p-6 ${className}`}>
+    <div className={`w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs p-4 ${className}`}>
       {/* Header */}
       <div className="mb-3 sm:mb-4">
         <h1 className="text-base sm:text-lg font-bold text-slate-800 dark:text-white mb-1.5">
@@ -205,12 +205,12 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search by tag, name, description, or source..."
-          className="w-full px-3 py-2 sm:px-4 text-sm border border-slate-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+          className="w-full px-3 py-2 sm:px-4 text-sm border border-slate-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
         />
       </div>
 
       {/* Category Filters */}
-      <div className="mb-4 sm:mb-6 flex flex-wrap gap-1.5 sm:gap-2">
+      <div className="mb-4 sm:mb-4 flex flex-wrap gap-1.5 sm:gap-2">
         {TAG_CATEGORIES.map(cat => {
           const count = cat.id === 'all' ? EMV_TAGS.length :
             cat.id === 'card' ? EMV_TAGS.filter(t => t.source === 'Card').length :
@@ -224,7 +224,7 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
+              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                 selectedCategory === cat.id
                   ? 'bg-blue-600 text-white dark:bg-blue-600 dark:text-white'
                   : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
@@ -256,10 +256,10 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
                   {tag.tag}
                 </span>
                 <div className="flex gap-1 shrink-0">
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-medium ${getSourceColor(tag.source)}`}>
+                  <span className={`px-2 py-0.5 rounded-lg text-[10px] font-medium ${getSourceColor(tag.source)}`}>
                     {tag.source}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-medium ${getTypeColor(tag.type)}`}>
+                  <span className={`px-2 py-0.5 rounded-lg text-[10px] font-medium ${getTypeColor(tag.type)}`}>
                     {tag.type === 'constructed' ? 'C' : 'P'}
                   </span>
                 </div>
@@ -302,7 +302,7 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
                     </span>
                   </td>
                   <td className="py-2 px-3 sm:py-3 sm:px-4 whitespace-nowrap">
-                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-medium ${getSourceColor(tag.source)}`}>
+                    <span className={`px-2 py-0.5 rounded-lg text-[10px] font-medium ${getSourceColor(tag.source)}`}>
                       {tag.source}
                     </span>
                   </td>
@@ -316,7 +316,7 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
                     {tag.length}
                   </td>
                   <td className="py-2 px-3 sm:py-3 sm:px-4 whitespace-nowrap">
-                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-medium ${getTypeColor(tag.type)}`}>
+                    <span className={`px-2 py-0.5 rounded-lg text-[10px] font-medium ${getTypeColor(tag.type)}`}>
                       {tag.type}
                     </span>
                   </td>
@@ -339,7 +339,7 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
           <div className="bg-white dark:bg-zinc-900 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-3 sm:mb-4">
               <div className="min-w-0 flex-1">
-                <h2 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-white font-mono truncate">
+                <h2 className="text-lg sm:text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white font-mono truncate">
                   {selectedTag.tag}
                 </h2>
                 <h3 className="text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300 mt-1 truncate">
@@ -358,7 +358,7 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                 <div className="p-2 sm:p-3 bg-slate-50 dark:bg-zinc-800 rounded-lg">
                   <p className="text-[10px] sm:text-xs text-slate-500 dark:text-zinc-500 mb-1">Source</p>
-                  <span className={`px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-medium ${getSourceColor(selectedTag.source)}`}>
+                  <span className={`px-2 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-medium ${getSourceColor(selectedTag.source)}`}>
                     {selectedTag.source}
                   </span>
                 </div>
@@ -372,7 +372,7 @@ export function EmvNfcTags({ className = '' }: { className?: string }) {
                 </div>
                 <div className="p-2 sm:p-3 bg-slate-50 dark:bg-zinc-800 rounded-lg">
                   <p className="text-[10px] sm:text-xs text-slate-500 dark:text-zinc-500 mb-1">Type</p>
-                  <span className={`px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-medium ${getTypeColor(selectedTag.type)}`}>
+                  <span className={`px-2 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-medium ${getTypeColor(selectedTag.type)}`}>
                     {selectedTag.type}
                   </span>
                 </div>
