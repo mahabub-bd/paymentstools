@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules
+dist
+.vite
+
+# Mobile React Native / Android project (not needed for web container)
+mobile
+
+# VCS & editor files
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Logs & local env
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# Misc
+README.md
+docker-compose.yml
