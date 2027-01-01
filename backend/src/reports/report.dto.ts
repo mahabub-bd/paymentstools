@@ -79,3 +79,14 @@ export class BulkStatusReportDto {
   @IsIn(['open', 'in_progress', 'resolved', 'closed'])
   status: ReportStatus;
 }
+
+export class ReplyReportDto {
+  @IsString()
+  @MinLength(3)
+  @MaxLength(4000)
+  message: string;
+
+  @IsOptional()
+  @IsIn(['open', 'in_progress', 'resolved', 'closed'])
+  status?: ReportStatus;
+}

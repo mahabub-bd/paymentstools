@@ -16,9 +16,11 @@ import { IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'cla
 import { Repository } from 'typeorm';
 import { AdminAuthGuard, type AuthenticatedRequest } from '../auth/admin-auth.guard';
 import { AnnouncementEntity, type AnnouncementType } from '../entities/announcement.entity';
+import { EmailLogEntity } from '../entities/email-log.entity';
 import { ReportEntity } from '../entities/report.entity';
 import { SubscriberEntity } from '../entities/subscriber.entity';
 import { DailyVisitEntity, VisitorLogEntity } from '../entities/visit.entity';
+import { MailService } from '../mail/mail.service';
 import { AuditService } from './audit.service';
 
 class CreateAnnouncementDto {
@@ -67,6 +69,16 @@ class UpdateAnnouncementDto {
   type?: AnnouncementType;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  linkUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  linkLabel?: string;
+
+  @IsOptional()
   @IsBoolean()
   active?: boolean;
 }
@@ -84,6 +96,9 @@ export class AdminOpsController {
     private readonly reportRepo: Repository<ReportEntity>,
     @InjectRepository(SubscriberEntity)
     private readonly subRepo: Repository<SubscriberEntity>,
+    @InjectRepository(EmailLogEntity)
+    private readonly emailLogRepo: Repository<EmailLogEntity>,
+    private readonly mailService: MailService,
     private readonly auditService: AuditService
   ) {}
 
@@ -140,6 +155,8 @@ export class AdminOpsController {
     if (dto.title !== undefined) item.title = dto.title.trim();
     if (dto.message !== undefined) item.message = dto.message.trim();
     if (dto.type !== undefined) item.type = dto.type;
+    if (dto.linkUrl !== undefined) item.linkUrl = dto.linkUrl.trim() || null;
+    if (dto.linkLabel !== undefined) item.linkLabel = dto.linkLabel.trim() || null;
     if (dto.active !== undefined) item.active = dto.active;
     const saved = await this.annRepo.save(item);
     await this.auditService.log({
@@ -232,12 +249,13 @@ export class AdminOpsController {
   @Get('admin/system')
   async getSystemStatus() {
     const mem = process.memoryUsage();
-    const [dbInfo, reportCount, subCount, visitorCount, annCount] = await Promise.all([
+    const [dbInfo, reportCount, subCount, visitorCount, annCount, emailLogCount] = await Promise.all([
       this.visitorRepo.query('SELECT current_database() AS db, version() AS version'),
       this.reportRepo.count(),
       this.subRepo.count(),
       this.visitorRepo.count(),
       this.annRepo.count(),
+      this.emailLogRepo.count(),
     ]);
 
     return {
@@ -249,6 +267,7 @@ export class AdminOpsController {
         heapUsed: Math.round(mem.heapUsed / 1024 / 1024),
         heapTotal: Math.round(mem.heapTotal / 1024 / 1024),
       },
+      mail: this.mailService.getStatus(),
       database: {
         name: dbInfo?.[0]?.db || 'paybench',
         version: String(dbInfo?.[0]?.version || 'PostgreSQL').split(',')[0],
@@ -257,15 +276,26 @@ export class AdminOpsController {
           subscribers: subCount,
           visitorLogs: visitorCount,
           announcements: annCount,
+          emailLogs: emailLogCount,
         },
       },
     };
   }
 
+  // Admin: Email Delivery Logs
+  @UseGuards(AdminAuthGuard)
+  @Get('admin/email-logs')
+  getEmailLogs(@Query('page') page?: string, @Query('pageSize') pageSize?: string) {
+    return this.mailService.listLogs(page ? Number(page) : 1, pageSize ? Number(pageSize) : 25);
+  }
+
   // Admin: Audit Logs
   @UseGuards(AdminAuthGuard)
   @Get('admin/audit-logs')
-  getAuditLogs(@Query('limit') limit?: string) {
-    return this.auditService.findRecent(limit ? Number(limit) : 100);
+  getAuditLogs(@Query('limit') limit?: string, @Query('page') page?: string, @Query('pageSize') pageSize?: string) {
+    return this.auditService.findRecent(
+      pageSize ? Number(pageSize) : limit ? Number(limit) : 30,
+      page ? Number(page) : 1
+    );
   }
 }

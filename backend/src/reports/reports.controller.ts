@@ -1,7 +1,7 @@
-import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Headers, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AuditService } from '../admin-ops/audit.service';
 import { AdminAuthGuard, type AuthenticatedRequest } from '../auth/admin-auth.guard';
-import { BulkStatusReportDto, CreateReportDto, UpdateReportDto } from './report.dto';
+import { BulkStatusReportDto, CreateReportDto, ReplyReportDto, UpdateReportDto } from './report.dto';
 import { ReportsService } from './reports.service';
 
 @Controller('api')
@@ -31,9 +31,25 @@ export class ReportsController {
   listReports(
     @Query('type') type?: string,
     @Query('status') status?: string,
-    @Query('search') search?: string
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
   ) {
-    return this.reportsService.findAll({ type, status, search });
+    return this.reportsService.findAll({
+      type,
+      status,
+      search,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
+    });
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Get('admin/reports/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="paymentstools-reports.csv"')
+  exportCsv() {
+    return this.reportsService.exportCsv();
   }
 
   @UseGuards(AdminAuthGuard)
@@ -45,6 +61,24 @@ export class ReportsController {
       action: 'BULK_UPDATE_REPORTS',
       target: `${dto.ids.length} report(s)`,
       details: `status=${dto.status}`,
+      ip: req.ip,
+    });
+    return res;
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Post('admin/reports/:id/reply')
+  async replyReport(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: ReplyReportDto
+  ) {
+    const res = await this.reportsService.replyToReport(id, dto.message, dto.status);
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'REPLY_REPORT',
+      target: res.report.email || res.report.title,
+      details: `sent=${res.sent}, status=${res.report.status}`,
       ip: req.ip,
     });
     return res;

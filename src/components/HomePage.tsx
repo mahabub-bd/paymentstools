@@ -11,6 +11,7 @@ import { FeedbackBugModal } from './FeedbackBugModal';
 import { HomePageFooter } from './HomePageFooter';
 import { HomePageHeader } from './HomePageHeader';
 import { HomePageHero } from './HomePageHero';
+import { HomePageSchemes } from './HomePageSchemes';
 import { HomePageTools } from './HomePageTools';
 
 export type HomeCategoryFilter = 'all' | 'pinned' | keyof typeof TOOL_CATEGORIES;
@@ -89,6 +90,8 @@ const HomePage = () => {
           onOpenPalette={() => setPaletteOpen(true)}
           onOpenTool={handleOpenTool}
         />
+
+        <HomePageSchemes onOpenTool={handleOpenTool} />
 
         <section
           ref={toolsSectionRef}

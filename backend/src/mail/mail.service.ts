@@ -1,5 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { EmailLogEntity, type EmailLogKind, type EmailLogStatus } from '../entities/email-log.entity';
 
 export interface SendEmailResult {
   sent: boolean;
@@ -20,7 +23,11 @@ function escapeHtml(raw: string): string {
 export class MailService {
   private readonly logger = new Logger(MailService.name);
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    @InjectRepository(EmailLogEntity)
+    private readonly emailLogRepo: Repository<EmailLogEntity>
+  ) {}
 
   private getSettings() {
     const apiUrl = (this.config.get<string>('ZEPTOMAIL_API_URL') || 'https://api.zeptomail.com/v1.1/email').trim();
@@ -41,16 +48,78 @@ export class MailService {
     return Boolean(apiUrl && authHeader && fromEmail);
   }
 
+  getStatus() {
+    const { apiUrl, fromEmail, fromName } = this.getSettings();
+    return {
+      configured: this.isConfigured(),
+      provider: 'Zoho ZeptoMail',
+      fromEmail,
+      fromName,
+      apiUrl,
+    };
+  }
+
+  private async recordEmailLog(entry: {
+    toEmail: string;
+    toName?: string | null;
+    subject: string;
+    kind: EmailLogKind;
+    status: EmailLogStatus;
+    error?: string;
+  }): Promise<void> {
+    try {
+      const row = this.emailLogRepo.create({
+        toEmail: entry.toEmail.trim().slice(0, 180),
+        toName: entry.toName?.trim()?.slice(0, 120) || null,
+        subject: entry.subject.slice(0, 240),
+        kind: entry.kind,
+        status: entry.status,
+        error: entry.error ? entry.error.slice(0, 500) : null,
+      });
+      await this.emailLogRepo.save(row);
+    } catch {
+      // Never fail email flow on logging error
+    }
+  }
+
+  async listLogs(pageRaw = 1, pageSizeRaw = 25) {
+    const page = Math.max(1, Number(pageRaw) || 1);
+    const pageSize = Math.max(5, Math.min(100, Number(pageSizeRaw) || 25));
+    const [items, total] = await this.emailLogRepo.findAndCount({
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    });
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    };
+  }
+
   async sendEmail(params: {
     toEmail: string;
     toName?: string | null;
     subject: string;
     htmlBody: string;
+    kind?: EmailLogKind;
   }): Promise<SendEmailResult> {
+    const kind: EmailLogKind = params.kind || 'welcome';
     const { apiUrl, authHeader, fromEmail, fromName } = this.getSettings();
     if (!authHeader || !fromEmail) {
       this.logger.warn('ZeptoMail not configured (ZEPTOMAIL_API_KEY missing) — skipping email send.');
-      return { sent: false, skipped: true, error: 'ZeptoMail API key not configured' };
+      const error = 'ZeptoMail API key not configured';
+      await this.recordEmailLog({
+        toEmail: params.toEmail,
+        toName: params.toName,
+        subject: params.subject,
+        kind,
+        status: 'skipped',
+        error,
+      });
+      return { sent: false, skipped: true, error };
     }
 
     try {
@@ -81,20 +150,48 @@ export class MailService {
 
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
+        const error = `ZeptoMail HTTP ${res.status}: ${errText.slice(0, 200)}`;
         this.logger.error(`ZeptoMail API error (${res.status}) sending to ${params.toEmail}: ${errText.slice(0, 300)}`);
-        return { sent: false, error: `ZeptoMail HTTP ${res.status}: ${errText.slice(0, 200)}` };
+        await this.recordEmailLog({
+          toEmail: params.toEmail,
+          toName: params.toName,
+          subject: params.subject,
+          kind,
+          status: 'failed',
+          error,
+        });
+        return { sent: false, error };
       }
 
       this.logger.log(`ZeptoMail sent "${params.subject}" to ${params.toEmail}`);
+      await this.recordEmailLog({
+        toEmail: params.toEmail,
+        toName: params.toName,
+        subject: params.subject,
+        kind,
+        status: 'sent',
+      });
       return { sent: true };
     } catch (err) {
       const msg = (err as Error).message || 'Network error';
       this.logger.error(`ZeptoMail request failed for ${params.toEmail}: ${msg}`);
+      await this.recordEmailLog({
+        toEmail: params.toEmail,
+        toName: params.toName,
+        subject: params.subject,
+        kind,
+        status: 'failed',
+        error: msg,
+      });
       return { sent: false, error: msg };
     }
   }
 
-  async sendSubscribeThankYouEmail(email: string, name?: string | null): Promise<SendEmailResult> {
+  async sendSubscribeThankYouEmail(
+    email: string,
+    name?: string | null,
+    kind: EmailLogKind = 'welcome'
+  ): Promise<SendEmailResult> {
     const { siteUrl, fromName } = this.getSettings();
     const safeName = name?.trim() ? escapeHtml(name.trim()) : 'Payment Engineer';
     const safeSiteUrl = escapeHtml(siteUrl);
@@ -166,6 +263,7 @@ export class MailService {
       toName: name,
       subject: 'Welcome to Payment Workbench — Thanks for Subscribing!',
       htmlBody,
+      kind,
     });
   }
 
@@ -191,6 +289,51 @@ export class MailService {
 </body>
 </html>`.trim();
 
-    return this.sendEmail({ toEmail: email, toName: name, subject, htmlBody });
+    return this.sendEmail({ toEmail: email, toName: name, subject, htmlBody, kind: 'broadcast' });
+  }
+
+  async sendReportReplyEmail(params: {
+    toEmail: string;
+    toName?: string | null;
+    reportTitle: string;
+    reportType: string;
+    status: string;
+    replyMessage: string;
+  }): Promise<SendEmailResult> {
+    const { siteUrl, fromName } = this.getSettings();
+    const safeName = params.toName?.trim() ? escapeHtml(params.toName.trim()) : 'there';
+    const safeTitle = escapeHtml(params.reportTitle);
+    const safeReply = escapeHtml(params.replyMessage).replace(/\n/g, '<br/>');
+    const safeStatus = escapeHtml(params.status.replace('_', ' ').toUpperCase());
+    const subject = `Re: [${params.reportType.toUpperCase()}] ${params.reportTitle}`;
+
+    const htmlBody = `
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px 16px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);padding:20px 28px;color:#ffffff;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#93c5fd;">${escapeHtml(fromName)} · Support Update</div>
+      <h2 style="margin:6px 0 0;font-size:18px;font-weight:800;">${safeTitle}</h2>
+    </div>
+    <div style="padding:24px 28px;font-size:14px;line-height:1.65;color:#334155;">
+      <p style="margin:0 0 12px;">Hi <strong>${safeName}</strong>,</p>
+      <p style="margin:0 0 12px;">Thanks for reaching out on Payment Workbench. Here is an update on your submission (Status: <strong>${safeStatus}</strong>):</p>
+      <div style="background:#f1f5f9;border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 18px;color:#0f172a;">
+        ${safeReply}
+      </div>
+      <a href="${escapeHtml(siteUrl)}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#2563eb;color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;">Open Payment Workbench →</a>
+    </div>
+  </div>
+</body>
+</html>`.trim();
+
+    return this.sendEmail({
+      toEmail: params.toEmail,
+      toName: params.toName,
+      subject,
+      htmlBody,
+      kind: 'reply',
+    });
   }
 }

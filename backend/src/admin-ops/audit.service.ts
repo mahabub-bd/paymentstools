@@ -31,12 +31,20 @@ export class AuditService {
     }
   }
 
-  async findRecent(limit = 100) {
-    const take = Math.max(1, Math.min(300, limit));
-    const items = await this.auditRepo.find({
+  async findRecent(limit = 30, pageRaw = 1) {
+    const page = Math.max(1, Number(pageRaw) || 1);
+    const pageSize = Math.max(5, Math.min(200, Number(limit) || 30));
+    const [items, total] = await this.auditRepo.findAndCount({
       order: { createdAt: 'DESC' },
-      take,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     });
-    return { items, total: items.length };
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    };
   }
 }

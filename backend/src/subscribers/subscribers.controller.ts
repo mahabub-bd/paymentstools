@@ -43,8 +43,18 @@ export class SubscribersController {
 
   @UseGuards(AdminAuthGuard)
   @Get('admin/subscribers')
-  listSubscribers(@Query('status') status?: string, @Query('search') search?: string) {
-    return this.subscribersService.findAll({ status, search });
+  listSubscribers(
+    @Query('status') status?: string,
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
+  ) {
+    return this.subscribersService.findAll({
+      status,
+      search,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
+    });
   }
 
   @UseGuards(AdminAuthGuard)
@@ -99,7 +109,11 @@ export class SubscribersController {
   @UseGuards(AdminAuthGuard)
   @Post('admin/mail/test')
   async sendTestEmail(@Req() req: AuthenticatedRequest, @Body() dto: TestEmailDto) {
-    const result = await this.mailService.sendSubscribeThankYouEmail(dto.email.trim(), req.admin?.name || 'Admin');
+    const result = await this.mailService.sendSubscribeThankYouEmail(
+      dto.email.trim(),
+      req.admin?.name || 'Admin',
+      'test'
+    );
     await this.auditService.log({
       adminEmail: req.admin!.email,
       action: 'TEST_EMAIL',

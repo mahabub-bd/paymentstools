@@ -172,7 +172,7 @@ curl http://localhost:8080/api/visits
 | **Build Type** | Dockerfile | Dockerfile |
 | **Docker File** | `Dockerfile.frontend` | `Dockerfile.backend` |
 | **Docker Context Path** | `.` | `.` |
-| **Container Port** | `8080` | `8080` |
+| **Container Port** | `3000` | `8080` |
 | **Health Check Path** | `/healthz` | `/api/health` |
 | **Key Env / Build Args** | `VITE_API_BASE_URL=https://api.paybench.dev` | PostgreSQL (`DB_*`), `CORS_ORIGIN`, `ADMIN_*`, `JWT_SECRET`, `ZEPTOMAIL_*` |
 

@@ -56,7 +56,7 @@ export default async function CategoryPage({
       />
 
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/90">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 w-full max-w-400 items-center justify-between gap-3 px-3 sm:px-6 lg:px-8 xl:px-10">
           <Link href="/" className="flex items-center">
             <BrandLogo className="h-7 w-auto" />
           </Link>
@@ -78,7 +78,7 @@ export default async function CategoryPage({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <main className="mx-auto w-full max-w-400 flex-1 px-3 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
         <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900/50">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
             <span>{catMeta.label}</span>
@@ -88,7 +88,7 @@ export default async function CategoryPage({
           <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">
             {catSeo.headline}
           </h1>
-          <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-300">
+          <p className="mt-3 max-w-4xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-300">
             {catSeo.intro}
           </p>
         </div>
@@ -97,7 +97,7 @@ export default async function CategoryPage({
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
             All {catMeta.label} Utilities ({tools.length})
           </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {tools.map((tool) => (
               <Link
                 key={tool.id}

@@ -7,6 +7,7 @@ import { MailModule } from './mail/mail.module';
 import { AdminUserEntity } from './entities/admin-user.entity';
 import { AnnouncementEntity } from './entities/announcement.entity';
 import { AuditLogEntity } from './entities/audit-log.entity';
+import { EmailLogEntity } from './entities/email-log.entity';
 import { ReportEntity } from './entities/report.entity';
 import { SubscriberEntity } from './entities/subscriber.entity';
 import { DailyVisitEntity, SiteStatEntity, VisitorLogEntity } from './entities/visit.entity';
@@ -30,6 +31,7 @@ import { VisitsModule } from './visits/visits.module';
           AdminUserEntity,
           AnnouncementEntity,
           AuditLogEntity,
+          EmailLogEntity,
           ReportEntity,
           SubscriberEntity,
           SiteStatEntity,

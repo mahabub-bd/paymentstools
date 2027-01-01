@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AnnouncementEntity } from '../entities/announcement.entity';
 import { AuditLogEntity } from '../entities/audit-log.entity';
+import { EmailLogEntity } from '../entities/email-log.entity';
 import { ReportEntity } from '../entities/report.entity';
 import { SubscriberEntity } from '../entities/subscriber.entity';
 import { DailyVisitEntity, VisitorLogEntity } from '../entities/visit.entity';
@@ -14,6 +15,7 @@ import { AuditService } from './audit.service';
     TypeOrmModule.forFeature([
       AnnouncementEntity,
       AuditLogEntity,
+      EmailLogEntity,
       VisitorLogEntity,
       DailyVisitEntity,
       ReportEntity,

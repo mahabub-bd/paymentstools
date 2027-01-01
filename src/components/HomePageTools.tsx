@@ -476,26 +476,13 @@ export const HomePageTools = ({
             </div>
           )}
 
-          {/* Recent Strip */}
+          {/* Compact Inline Recent Bar */}
           {recentItems.length > 0 && (
-            <div>
-              <div className="mb-3 flex items-center gap-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  Recently Opened
-                </h2>
-                <span className="font-mono text-[11px] text-slate-400 dark:text-zinc-600">
-                  {recentItems.length}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 dark:border-zinc-800/80 dark:bg-zinc-900/50">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mr-0.5">
+                  Recent ({recentItems.length}):
                 </span>
-                <div className="h-px flex-1 bg-slate-100 dark:bg-zinc-900" />
-                <button
-                  type="button"
-                  onClick={onClearRecent}
-                  className="text-[11px] text-slate-400 transition-colors hover:text-slate-700 dark:text-zinc-600 dark:hover:text-zinc-300"
-                >
-                  Clear
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
                 {recentItems.map((item) => {
                   const cat = TOOL_CATEGORIES[item.category];
                   const iconColor = CATEGORY_ICON_COLOR[cat.color] || CATEGORY_ICON_COLOR.slate;
@@ -504,15 +491,21 @@ export const HomePageTools = ({
                       key={item.id}
                       type="button"
                       onClick={() => onOpenTool(item.id)}
-                      className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-900 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:border-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-800 transition-colors hover:border-blue-400 hover:text-blue-700 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-cyan-500 dark:hover:text-cyan-300"
                     >
-                      <ToolIcon toolId={item.id} category={item.category} className={`h-3.5 w-3.5 ${iconColor}`} />
-                      <span>{item.label}</span>
-                      <span className="font-mono text-[10px] text-slate-500 dark:text-zinc-400">→</span>
+                      <ToolIcon toolId={item.id} category={item.category} className={`h-3 w-3 shrink-0 ${iconColor}`} />
+                      <span className="truncate max-w-36">{item.label}</span>
                     </button>
                   );
                 })}
               </div>
+              <button
+                type="button"
+                onClick={onClearRecent}
+                className="shrink-0 font-mono text-[10px] font-semibold text-slate-400 transition-colors hover:text-rose-600 dark:text-zinc-500 dark:hover:text-rose-400"
+              >
+                Clear
+              </button>
             </div>
           )}
 

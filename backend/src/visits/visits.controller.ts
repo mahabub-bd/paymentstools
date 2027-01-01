@@ -55,12 +55,16 @@ export class VisitsController {
   listVisitors(
     @Query('search') search?: string,
     @Query('device') device?: string,
-    @Query('limit') limit?: string
+    @Query('limit') limit?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
   ) {
     return this.visitsService.listVisitors({
       search,
       device,
       limit: limit ? Number(limit) : undefined,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
     });
   }
 

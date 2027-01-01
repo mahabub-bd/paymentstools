@@ -99,8 +99,15 @@ export class VisitsService {
     return this.getVisits();
   }
 
-  async listVisitors(query: { search?: string; device?: string; limit?: number }) {
-    const take = Math.max(1, Math.min(500, Number(query.limit) || 200));
+  async listVisitors(query: {
+    search?: string;
+    device?: string;
+    limit?: number;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const pageSize = Math.max(5, Math.min(200, Number(query.pageSize || query.limit) || 25));
     const qb = this.visitorLogRepo.createQueryBuilder('v').orderBy('v.visitedAt', 'DESC');
 
     if (query.device && ['Desktop', 'Mobile', 'Tablet', 'Bot'].includes(query.device)) {
@@ -109,13 +116,16 @@ export class VisitsService {
     if (query.search?.trim()) {
       const s = `%${query.search.trim().toLowerCase()}%`;
       qb.andWhere(
-        '(LOWER(v.ip) LIKE :s OR LOWER(v.path) LIKE :s OR LOWER(v.browser) LIKE :s OR LOWER(v.os) LIKE :s OR LOWER(COALESCE(v.referrer, \'\')) LIKE :s)',
+        "(LOWER(v.ip) LIKE :s OR LOWER(v.path) LIKE :s OR LOWER(v.browser) LIKE :s OR LOWER(v.os) LIKE :s OR LOWER(COALESCE(v.referrer, '')) LIKE :s)",
         { s }
       );
     }
 
-    const [items, totalLogs, uniqueRow, dailySummary] = await Promise.all([
-      qb.take(take).getMany(),
+    const [[items, total], totalLogs, uniqueRow, dailySummary] = await Promise.all([
+      qb
+        .skip((page - 1) * pageSize)
+        .take(pageSize)
+        .getManyAndCount(),
       this.visitorLogRepo.count(),
       this.visitorLogRepo
         .createQueryBuilder('v')
@@ -126,7 +136,10 @@ export class VisitsService {
 
     return {
       items,
-      total: items.length,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
       totalLogged: totalLogs,
       uniqueIps: Number(uniqueRow?.uniqueIps ?? 0),
       dailySummary,

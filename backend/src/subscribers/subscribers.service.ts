@@ -73,17 +73,28 @@ export class SubscribersService {
     return { unsubscribed: true, message: 'You have been unsubscribed.' };
   }
 
-  async findAll(query: { status?: string; search?: string }) {
+  async findAll(query: { status?: string; search?: string; page?: number; pageSize?: number }) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const pageSize = Math.max(5, Math.min(100, Number(query.pageSize) || 25));
     const qb = this.subRepo.createQueryBuilder('s').orderBy('s.createdAt', 'DESC');
     if (query.status === 'active' || query.status === 'unsubscribed') {
       qb.andWhere('s.status = :status', { status: query.status as SubscriberStatus });
     }
     if (query.search?.trim()) {
       const s = `%${query.search.trim().toLowerCase()}%`;
-      qb.andWhere('(LOWER(s.email) LIKE :s OR LOWER(COALESCE(s.name, \'\')) LIKE :s)', { s });
+      qb.andWhere("(LOWER(s.email) LIKE :s OR LOWER(COALESCE(s.name, '')) LIKE :s)", { s });
     }
-    const items = await qb.take(1000).getMany();
-    return { items, total: items.length };
+    const [items, total] = await qb
+      .skip((page - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    };
   }
 
   async exportCsv(): Promise<string> {
