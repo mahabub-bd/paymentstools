@@ -312,6 +312,18 @@ export const TOOL_SEO_OVERRIDES: Record<string, ToolSeoOverride> = {
       'Decode Base64 and Hex 3-D Secure CAVV (Cardholder Authentication Verification Value) and Mastercard AAV fields including control byte, result code, and ATN.',
     keywords: ['CAVV decoder', 'AAV decoder', '3DS CAVV Base64 hex', 'Visa CAVV Mastercard AAV'],
   },
+  cavvcalc: {
+    title: 'CAVV Version 7 (PA) Calculator Online — Visa 3DS 2.x Hex & Base64',
+    description:
+      'Calculate Visa Secure / EMV 3DS 2.x CAVV Version 7 (PA) cryptograms in 40-char Hex and 28-char Base64 from PAN, Authentication Results Code, Method, Key Set, ECI, Seed, Date, Amount, Currency, Protocol Version & 16-byte CAVV Key.',
+    keywords: ['CAVV version 7 calculator', 'CAVV PA calculator', 'Visa 3DS CAVV generator', 'CAVV Base64 hex calculator'],
+  },
+  spaaav: {
+    title: 'Mastercard SPA AAV (CVC2) Calculator Online — UCAF Base64 & Hex',
+    description:
+      'Calculate Mastercard SecureCode / Identity Check SPA AAV (CVC2) in 28-char Base64 and 40-char Hex from Merchant Name, PAN, Mode (x86 / x8C), ACS ID, Auth Method, Sequence Number, Key ID & 16-byte Key.',
+    keywords: ['SPA AAV calculator', 'Mastercard AAV CVC2 generator', 'UCAF AAV calculator', 'SPA AAV x86 x8C Base64'],
+  },
   tvr: {
     title: 'EMV TVR Decoder Online (Tag 95 — Terminal Verification Results)',
     description:
@@ -415,10 +427,16 @@ export const TOOL_SEO_OVERRIDES: Record<string, ToolSeoOverride> = {
     keywords: ['IBM 3624 PIN offset', 'IBM 3624 natural PIN', 'decimalization table PIN calculator'],
   },
   cvvcalc: {
-    title: 'CVV, CVV2, iCVV, CVC & dCVV Calculator Online (Visa / Mastercard)',
+    title: 'CVV, CVV2, iCVV & CVC Calculator Online (Visa / Mastercard)',
     description:
-      'Calculate 3-digit CVV, CVV2 (service code 000), iCVV (service code 999), CVC1/CVC2, and dynamic CVV from PAN, expiry, service code, and CVK A/B.',
+      'Calculate 3-digit CVV, CVV2 (service code 000), iCVV (service code 999), and CVC1/CVC2 from PAN, expiry, service code, and CVK A/B.',
     keywords: ['CVV calculator', 'iCVV calculator', 'CVV2 CVC2 generator', 'CVK A CVK B'],
+  },
+  dcvvcalc: {
+    title: 'dCVV Calculator Online — Dynamic CVV with ATC & MDK (Visa Contactless)',
+    description:
+      'Calculate 3-digit Visa Dynamic CVV (dCVV) from PAN (13–19 digits), Expiration Date (YYMM), Service Code, ATC, and 16-byte MDK with full UDK derivation and 3DES crypto trace.',
+    keywords: ['dCVV calculator', 'dynamic CVV calculator', 'Visa dCVV ATC MDK', 'contactless dCVV generator'],
   },
   servicecode: {
     title: 'Card Service Code Reference & Decoder (201, 226, 101, 601)',
@@ -497,6 +515,18 @@ export const TOOL_SEO_OVERRIDES: Record<string, ToolSeoOverride> = {
     description:
       'Convert payment payloads between Hex, ASCII, EBCDIC, Binary, Base64, Decimal, and packed BCD with byte-length and XOR helpers.',
     keywords: ['Hex to ASCII converter', 'Hex to EBCDIC', 'BCD converter', 'Base64 to Hex payment tool'],
+  },
+  bitwise: {
+    title: 'Bitwise Calculator (8–128 Bit) — AND, OR, XOR, NOT, Shifts, Rotates & Bit Grid',
+    description:
+      'Interactive 8 to 128-bit bitwise calculator with Hex, Binary, Decimal, and Octal support, AND/OR/XOR/NAND/NOR/XNOR, shifts, rotates, endian byte-swap, and click-to-toggle EMV byte/bit grid.',
+    keywords: [
+      'bitwise calculator',
+      'hex bitwise XOR calculator',
+      '64-bit 128-bit binary calculator',
+      'EMV bitmask calculator',
+      'rotate left right shift calculator',
+    ],
   },
 };
 

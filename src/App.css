@@ -118,3 +118,12 @@ html.dark .pt-workbench select:focus {
 .pt-workbench table {
   border-collapse: collapse;
 }
+
+@keyframes paybench-toast-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

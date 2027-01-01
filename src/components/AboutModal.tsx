@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import packageJson from '../../package.json';
+import { useToast } from '../contexts/ToastContext';
 import { BrandLogo } from './BrandLogo';
 import { GITHUB_SPONSORS_URL, SupportModal } from './SupportModal';
 
@@ -16,6 +17,7 @@ interface AboutModalProps {
 }
 
 export const AboutModal = ({ isOpen, onClose, totalTools }: AboutModalProps) => {
+  const toast = useToast();
   const [copied, setCopied] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportTab, setSupportTab] = useState<'global' | 'bangladesh'>('global');
@@ -35,9 +37,10 @@ export const AboutModal = ({ isOpen, onClose, totalTools }: AboutModalProps) => 
     try {
       await navigator.clipboard.writeText(APP_EMAIL);
       setCopied(true);
+      toast.success('Email copied to clipboard', APP_EMAIL);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Ignore clipboard failures
+      toast.error('Copy failed', 'Unable to access clipboard');
     }
   };
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useToast, type ToastVariant } from '../contexts/ToastContext';
 import {
   DEFAULT_PROFILES,
   parseImportedProfiles,
@@ -25,6 +26,7 @@ function loadProfiles(): SavedTestProfile[] {
 
 const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
   const router = useRouter();
+  const toast = useToast();
   const [profiles, setProfiles] = useState<SavedTestProfile[]>(DEFAULT_PROFILES);
   const [hydrated, setHydrated] = useState(false);
   const [name, setName] = useState('');
@@ -36,7 +38,6 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
   const [de55Hex, setDe55Hex] = useState('');
   const [importText, setImportText] = useState('');
   const [showImport, setShowImport] = useState(false);
-  const [statusMsg, setStatusMsg] = useState('');
 
   useEffect(() => {
     setProfiles(loadProfiles());
@@ -52,14 +53,13 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
     }
   }, [profiles, hydrated]);
 
-  const notify = (msg: string) => {
-    setStatusMsg(msg);
-    setTimeout(() => setStatusMsg(''), 2500);
+  const notify = (msg: string, variant: ToastVariant = 'success') => {
+    toast.show({ title: msg, variant });
   };
 
   const handleCreate = () => {
     if (!name.trim()) {
-      notify('Enter a profile name first');
+      notify('Enter a profile name first', 'warning');
       return;
     }
     const next: SavedTestProfile = {
@@ -81,7 +81,7 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
 
   const handleDelete = (id: string) => {
     setProfiles((prev) => prev.filter((p) => p.id !== id));
-    notify('Profile deleted');
+    notify('Profile deleted', 'info');
   };
 
   const handleExportJson = () => {
@@ -105,7 +105,7 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
       setShowImport(false);
       notify(`Imported ${imported.length} profile(s)`);
     } catch (e) {
-      notify(`Import failed: ${(e as Error).message}`);
+      notify(`Import failed: ${(e as Error).message}`, 'error');
     }
   };
 
@@ -122,6 +122,7 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
       isoHex: p.isoSampleHex,
       qrPayload: p.qrPayload,
     });
+    toast.info(`Loaded "${p.name}"`, 'Pre-filling tool inputs...');
     router.push(`/app/${toolId}`);
   };
 
@@ -153,12 +154,6 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
           </button>
         </div>
       </div>
-
-      {statusMsg && (
-        <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
-          {statusMsg}
-        </div>
-      )}
 
       {showImport && (
         <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">

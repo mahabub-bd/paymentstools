@@ -64,6 +64,12 @@ import {
   ThreeDsInspectorScreen,
 } from './tools/ThreeDsAndEmvScriptTools';
 import {
+  BitwiseCalculatorScreen,
+  CavvV7CalculatorScreen,
+  DcvvCalculatorScreen,
+  SpaAavCalculatorScreen,
+} from './tools/NewPaymentCalculators';
+import {
   CardGeneratorScreen,
   ConverterScreen,
   TrackGeneratorScreen,
@@ -95,6 +101,8 @@ export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
   emvkeyscript: EmvKeyScriptScreen,
   threeds2: ThreeDsInspectorScreen,
   cavv: CavvDecoderScreen,
+  cavvcalc: CavvV7CalculatorScreen,
+  spaaav: SpaAavCalculatorScreen,
   tvr: TvrScreen,
   cvmresults: CvmResultsScreen,
   aip: AipScreen,
@@ -117,6 +125,7 @@ export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
   visapvv: VisaPvvScreen,
   ibm3624: Ibm3624Screen,
   cvvcalc: CvvCalcScreen,
+  dcvvcalc: DcvvCalculatorScreen,
 
   // Reference (7)
   servicecode: ServiceCodeScreen,
@@ -134,4 +143,5 @@ export const TOOL_SCREEN_MAP: Record<string, React.ComponentType> = {
   batchgen: BatchGeneratorScreen,
   profiles: SavedProfilesScreen,
   converter: ConverterScreen,
+  bitwise: BitwiseCalculatorScreen,
 };

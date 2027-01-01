@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ComponentType, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
+import { useToast } from '../contexts/ToastContext';
 import type { MenuItem } from '../data';
 import { menuItems, TOOL_CATEGORIES } from '../data';
 import { useToolPreferences } from '../hooks/useToolPreferences';
@@ -39,6 +40,8 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   tlvbuilder: dynamic(() => import('./EmvTlvBuilder'), { loading: ToolFallback }),
   tlvcomparator: dynamic(() => import('./EmvTlvComparator'), { loading: ToolFallback }),
   cavv: dynamic(() => import('./CavvDecoder'), { loading: ToolFallback }),
+  cavvcalc: dynamic(() => import('./CavvV7Calculator'), { loading: ToolFallback }),
+  spaaav: dynamic(() => import('./SpaAavCalculator'), { loading: ToolFallback }),
   emvtags: dynamic(() => import('./EmvNfcTags'), { loading: ToolFallback }),
   emvrid: dynamic(() => import('./EmvRIDReference'), { loading: ToolFallback }),
   emvcryptogram: dynamic(() => import('./EmvCryptogramCalculator'), { loading: ToolFallback }),
@@ -53,10 +56,12 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   pinfromblock: dynamic(() => import('./PinFromPinBlock'), { loading: ToolFallback }),
   visapvv: dynamic(() => import('./VisaPVV'), { loading: ToolFallback }),
   cvvcalc: dynamic(() => import('./CvvCalculator'), { loading: ToolFallback }),
+  dcvvcalc: dynamic(() => import('./DcvvCalculator'), { loading: ToolFallback }),
   cardgen: dynamic(() => import('./CardGenerator'), { loading: ToolFallback }),
   trackgen: dynamic(() => import('./TrackGenerator'), { loading: ToolFallback }),
   servicecode: dynamic(() => import('./ServiceCodeList'), { loading: ToolFallback }),
   converter: dynamic(() => import('./ConverterTools'), { loading: ToolFallback }),
+  bitwise: dynamic(() => import('./BitwiseCalculator'), { loading: ToolFallback }),
   mcclist: dynamic(() => import('./MccList'), { loading: ToolFallback }),
   aidlist: dynamic(() => import('./AidList'), { loading: ToolFallback }),
   posentry: dynamic(() => import('./PosEntryModeDecoder'), { loading: ToolFallback }),
@@ -92,6 +97,7 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const toast = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -104,6 +110,26 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
   const [isAnimating, setIsAnimating] = useState(false);
 
   const { favorites, recentTools, toggleFavorite, recordRecent, clearRecent } = useToolPreferences();
+
+  const handleToggleFavorite = useCallback(
+    (toolId: string) => {
+      const item = menuItems.find((m) => m.id === toolId);
+      const isCurrentlyFav = favorites.includes(toolId);
+      toggleFavorite(toolId);
+      const label = item?.label || toolId;
+      if (isCurrentlyFav) {
+        toast.info('Removed from favorites', label);
+      } else {
+        toast.success('Added to favorites', label);
+      }
+    },
+    [favorites, toggleFavorite, toast]
+  );
+
+  const handleClearRecent = useCallback(() => {
+    clearRecent();
+    toast.info('Cleared recent tools');
+  }, [clearRecent, toast]);
 
   // Derive active tool ID from URL path (falling back to initialToolId for SSR)
   const activeMenu = useMemo(() => {
@@ -272,8 +298,8 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
           onToggleCategory={toggleCategory}
           onToggleAllCategories={toggleAllCategories}
           onMenuChange={handleMenuChange}
-          onToggleFavorite={toggleFavorite}
-          onClearRecent={clearRecent}
+          onToggleFavorite={handleToggleFavorite}
+          onClearRecent={handleClearRecent}
           onOpenPalette={() => setShowCommandPalette(true)}
           onToggleDarkMode={toggleTheme}
           onShowShortcuts={() => setShowKeyboardShortcuts(true)}
@@ -315,7 +341,7 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
           getCategoryColor={getCategoryColor}
           toolCategories={TOOL_CATEGORIES}
           isFavorite={activeItem ? favorites.includes(activeItem.id) : false}
-          onToggleFavorite={activeItem ? () => toggleFavorite(activeItem.id) : undefined}
+          onToggleFavorite={activeItem ? () => handleToggleFavorite(activeItem.id) : undefined}
           darkMode={theme === 'dark'}
           onToggleDarkMode={toggleTheme}
           onOpenPalette={() => setShowCommandPalette(true)}
@@ -370,7 +396,7 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
         favorites={favorites}
         recentTools={recentTools}
         onSelectTool={handleMenuChange}
-        onToggleFavorite={toggleFavorite}
+        onToggleFavorite={handleToggleFavorite}
       />
 
       {/* Keyboard Shortcuts Modal */}

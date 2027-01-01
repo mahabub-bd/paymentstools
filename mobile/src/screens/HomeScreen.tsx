@@ -36,24 +36,24 @@ const FEATURED_CARD_COLORS: Record<string, string> = {
 
 const QUICK_SEARCH_TAGS = [
   'ISO 8583',
+  'CAVV',
+  'SPA AAV',
+  'dCVV',
+  'Bitwise',
   'PVV',
   'DUKPT',
   'TLV',
   'TR-31',
-  'CVV',
-  'HSM',
   'QR',
-  'PIN',
-  'Track',
 ];
 
 const CATEGORY_SUBTITLES: Record<string, string> = {
   iso8583: 'Bitmap · Parser · Builder · HSM',
-  emv: 'TLV · APDU · ARQC · QR',
+  emv: 'TLV · CAVV v7 · SPA AAV · QR',
   crypto: 'KCV · 3DES/AES · DUKPT · TR-31',
-  pin: 'PIN Block · PVV · IBM 3624 · CVV',
+  pin: 'PIN Block · PVV · CVV · dCVV',
   reference: 'MCC · AID · ISO 4217 · Keys',
-  utilities: 'Card Gen · Track · Hex/Base64',
+  utilities: 'Card Gen · Track · Bitwise',
 };
 
 const HERO_SHORTCUTS = [

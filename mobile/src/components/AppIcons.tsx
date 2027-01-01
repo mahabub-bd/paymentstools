@@ -629,13 +629,16 @@ export const ToolIcon = ({
     return <ChipCardIcon size={size} color={color} />;
   }
   if (toolId === 'profiles') return <BookIcon size={size} color={color} />;
-  if (toolId === 'visapvv' || toolId === 'pinblock' || toolId === 'pinfromblock' || toolId === 'ibm3624' || toolId === 'cvvcalc') {
+  if (toolId === 'visapvv' || toolId === 'pinblock' || toolId === 'pinfromblock' || toolId === 'ibm3624' || toolId === 'cvvcalc' || toolId === 'dcvvcalc') {
     return <LockIcon size={size} color={color} />;
   }
   if (toolId === 'emvkeyscript' || toolId === 'keyceremony' || toolId === 'desaes' || toolId === 'dukpt' || toolId === 'tr31' || toolId === 'thaleshsm' || toolId === 'maccalculator') {
     return <KeyIcon size={size} color={color} />;
   }
-  if (toolId === 'threeds2') return <LockIcon size={size} color={color} />;
+  if (toolId === 'threeds2' || toolId === 'cavv' || toolId === 'cavvcalc' || toolId === 'spaaav') {
+    return <LockIcon size={size} color={color} />;
+  }
+  if (toolId === 'bitwise') return <SlidersIcon size={size} color={color} />;
   return <CategoryIcon category={category} size={size} color={color} />;
 };
 

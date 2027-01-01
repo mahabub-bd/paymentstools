@@ -3,8 +3,18 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
+import { useToast, type ToastVariant } from '../contexts/ToastContext';
 import { API_BASE_URL as API_BASE } from '../utils/apiBase';
 import { BrandLogo } from './BrandLogo';
+import { AddSubscriberModal } from './admin/AddSubscriberModal';
+import { AdminMobileBottomBar, AdminMobileDrawer } from './admin/AdminMobileDrawer';
+import { AdminTabMenu, type AdminTabId } from './admin/AdminTabMenu';
+import { BroadcastEmailModal } from './admin/BroadcastEmailModal';
+import {
+  BulkImportSubscribersModal,
+  type ParsedSubscriberEntry,
+} from './admin/BulkImportSubscribersModal';
+import { TestEmailModal } from './admin/TestEmailModal';
 
 const TOKEN_KEY = 'pw_admin_jwt_v1';
 
@@ -185,42 +195,6 @@ const REPLY_TEMPLATES = [
   },
 ];
 
-const parseBulkSubscribers = (raw: string): { email: string; name?: string }[] => {
-  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const out: { email: string; name?: string }[] = [];
-  const seen = new Set<string>();
-  for (const line of raw.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    // Supports "email, Name" or "Name <email>" or plain "email"
-    const angleMatch = trimmed.match(/^(.*)<([^>]+)>$/);
-    let email = '';
-    let name: string | undefined;
-    if (angleMatch) {
-      name = angleMatch[1].trim().replace(/^["']|["']$/g, '') || undefined;
-      email = angleMatch[2].trim().toLowerCase();
-    } else if (trimmed.includes(',')) {
-      const [first, ...rest] = trimmed.split(',');
-      const a = first.trim();
-      const b = rest.join(',').trim();
-      if (emailRe.test(a)) {
-        email = a.toLowerCase();
-        name = b || undefined;
-      } else if (emailRe.test(b)) {
-        email = b.toLowerCase();
-        name = a || undefined;
-      }
-    } else {
-      email = trimmed.toLowerCase();
-    }
-    if (emailRe.test(email) && !seen.has(email)) {
-      seen.add(email);
-      out.push({ email, name });
-    }
-  }
-  return out;
-};
-
 const formatUptime = (sec: number) => {
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
@@ -296,9 +270,7 @@ const AdminPanel = () => {
     }
   }, []);
 
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'reports' | 'subscribers' | 'visitors' | 'announcements' | 'emails' | 'team' | 'audit'
-  >('overview');
+  const [activeTab, setActiveTab] = useState<AdminTabId>('overview');
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
@@ -329,7 +301,7 @@ const AdminPanel = () => {
   const [replyStatus, setReplyStatus] = useState<ReportRecord['status']>('resolved');
   const [sendingReply, setSendingReply] = useState(false);
 
-  // Subscribers state
+  // Subscribers state (all actions handled in separate modals)
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
   const [subsTotal, setSubsTotal] = useState(0);
   const [subsPage, setSubsPage] = useState(1);
@@ -338,16 +310,11 @@ const AdminPanel = () => {
   const [subSearch, setSubSearch] = useState('');
   const debouncedSubSearch = useDebouncedValue(subSearch, 300);
   const [selectedSubIds, setSelectedSubIds] = useState<Set<string>>(() => new Set());
-  const [newSubEmail, setNewSubEmail] = useState('');
-  const [newSubName, setNewSubName] = useState('');
-  const [showBulkImport, setShowBulkImport] = useState(false);
-  const [bulkSubText, setBulkSubText] = useState('');
-  const [bulkSubSendWelcome, setBulkSubSendWelcome] = useState(false);
+  const [addSubModalOpen, setAddSubModalOpen] = useState(false);
+  const [bulkImportModalOpen, setBulkImportModalOpen] = useState(false);
+  const [broadcastModalOpen, setBroadcastModalOpen] = useState(false);
+  const [testEmailModalOpen, setTestEmailModalOpen] = useState(false);
   const [importingSubs, setImportingSubs] = useState(false);
-  const [mailSubject, setMailSubject] = useState('');
-  const [mailBody, setMailBody] = useState('');
-  const [showBroadcastPreview, setShowBroadcastPreview] = useState(false);
-  const [testEmailAddr, setTestEmailAddr] = useState('contact@mahabub.bd');
   const [sendingMail, setSendingMail] = useState(false);
 
   // Visitors state
@@ -410,15 +377,18 @@ const AdminPanel = () => {
   const [pwdError, setPwdError] = useState('');
 
   // Global UI state
+  const toast = useToast();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
-  const [toast, setToast] = useState('');
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
 
-  const showNotice = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 3200);
-  }, []);
+  const showNotice = useCallback(
+    (msg: string, variant: ToastVariant = 'success') => {
+      toast.show({ title: msg, variant });
+    },
+    [toast]
+  );
 
   const authHeaders = useCallback(
     () => ({
@@ -436,7 +406,8 @@ const AdminPanel = () => {
     }
     setToken('');
     setAdmin(null);
-  }, []);
+    toast.info('Signed out of Admin Console');
+  }, [toast]);
 
   const apiFetch = useCallback(
     async (path: string, init?: RequestInit) => {
@@ -571,7 +542,7 @@ const AdminPanel = () => {
         fetchAuditAndTeam(),
       ]);
     } catch (err) {
-      showNotice((err as Error).message || 'Could not reach NestJS backend.');
+      showNotice((err as Error).message || 'Could not reach NestJS backend.', 'error');
     } finally {
       setLoadingData(false);
     }
@@ -669,8 +640,11 @@ const AdminPanel = () => {
       setToken(data.token);
       setAdmin(data.admin);
       setLoginPassword('');
+      toast.success('Signed in', `Welcome back${data.admin?.name ? `, ${data.admin.name}` : ''}`);
     } catch (err) {
-      setAuthError((err as Error).message || 'Login failed. Is NestJS + PostgreSQL running?');
+      const msg = (err as Error).message || 'Login failed. Is NestJS + PostgreSQL running?';
+      setAuthError(msg);
+      toast.error('Sign in failed', msg);
     } finally {
       setAuthLoading(false);
     }
@@ -755,13 +729,14 @@ const AdminPanel = () => {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showNotice(data.message || 'Could not send reply');
+        showNotice(data.message || 'Could not send reply', 'error');
         return;
       }
       showNotice(
         data.sent
           ? `Reply emailed to ${replyTarget.email} via ZeptoMail`
-          : `Saved note, but email failed: ${data.error || 'Check ZeptoMail'}`
+          : `Saved note, but email failed: ${data.error || 'Check ZeptoMail'}`,
+        data.sent ? 'success' : 'warning'
       );
       setReplyTarget(null);
       setReplyMessage('');
@@ -771,48 +746,57 @@ const AdminPanel = () => {
     }
   };
 
-  // Subscriber actions
-  const handleManualAddSub = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!newSubEmail.trim()) return;
-    const res = await apiFetch('/api/admin/subscribers', {
-      method: 'POST',
-      body: JSON.stringify({ email: newSubEmail.trim(), name: newSubName.trim() || undefined, source: 'admin' }),
-    });
-    if (res.ok) {
+  // Subscriber actions (called from separate subscriber modals)
+  const handleManualAddSub = async ({ email, name }: { email: string; name?: string }): Promise<boolean> => {
+    try {
+      const res = await apiFetch('/api/admin/subscribers', {
+        method: 'POST',
+        body: JSON.stringify({ email, name, source: 'admin' }),
+      });
       const data = await res.json().catch(() => ({}));
-      setNewSubEmail('');
-      setNewSubName('');
+      if (!res.ok) {
+        showNotice(data.message || 'Could not add subscriber', 'error');
+        return false;
+      }
       showNotice(data.welcomeEmailSent ? 'Subscriber added & welcome email sent via ZeptoMail' : 'Subscriber added');
       await Promise.all([fetchSubscribers(), fetchCore(), fetchEmailLogs(), fetchAuditAndTeam()]);
+      return true;
+    } catch (err) {
+      showNotice((err as Error).message || 'Could not add subscriber', 'error');
+      return false;
     }
   };
 
-  const handleSendTestEmail = async () => {
-    if (!testEmailAddr.trim()) return;
+  const handleSendTestEmail = async (email: string): Promise<boolean> => {
     setSendingMail(true);
     try {
       const res = await apiFetch('/api/admin/mail/test', {
         method: 'POST',
-        body: JSON.stringify({ email: testEmailAddr.trim() }),
+        body: JSON.stringify({ email }),
       });
       const data = await res.json().catch(() => ({}));
       showNotice(
-        data.sent ? `ZeptoMail test email sent to ${testEmailAddr}` : `Email failed: ${data.error || 'Check ZeptoMail'}`
+        data.sent ? `ZeptoMail test email sent to ${email}` : `Email failed: ${data.error || 'Check ZeptoMail'}`,
+        data.sent ? 'success' : 'error'
       );
       await Promise.all([fetchEmailLogs(), fetchAuditAndTeam()]);
+      return Boolean(data.sent);
+    } catch (err) {
+      showNotice((err as Error).message || 'Failed to send test email', 'error');
+      return false;
     } finally {
       setSendingMail(false);
     }
   };
 
-  const requestBroadcastEmail = (e: FormEvent) => {
-    e.preventDefault();
-    if (!mailSubject.trim() || !mailBody.trim()) return;
+  const requestBroadcastEmail = (
+    payload: { subject: string; message: string },
+    onSuccess: () => void
+  ) => {
     const activeCount = stats?.subscribers.active ?? 0;
     setConfirmDialog({
       title: 'Send Broadcast Email?',
-      message: `Send "${mailSubject.trim()}" via ZeptoMail to all ${activeCount} active subscriber(s)?`,
+      message: `Send "${payload.subject}" via ZeptoMail to all ${activeCount} active subscriber(s)?`,
       confirmLabel: `Send to ${activeCount} Subscriber${activeCount === 1 ? '' : 's'}`,
       tone: 'primary',
       onConfirm: async () => {
@@ -820,15 +804,16 @@ const AdminPanel = () => {
         try {
           const res = await apiFetch('/api/admin/subscribers/broadcast', {
             method: 'POST',
-            body: JSON.stringify({ subject: mailSubject.trim(), message: mailBody.trim() }),
+            body: JSON.stringify(payload),
           });
           const data = await res.json().catch(() => ({}));
-          if (res.ok) {
-            setMailSubject('');
-            setMailBody('');
-            showNotice(`Broadcast finished: ${data.sentCount ?? 0} sent, ${data.failedCount ?? 0} failed`);
-            await Promise.all([fetchEmailLogs(), fetchAuditAndTeam()]);
+          if (!res.ok) {
+            showNotice(data.message || 'Broadcast failed', 'error');
+            return;
           }
+          onSuccess();
+          showNotice(`Broadcast finished: ${data.sentCount ?? 0} sent, ${data.failedCount ?? 0} failed`);
+          await Promise.all([fetchEmailLogs(), fetchAuditAndTeam()]);
         } finally {
           setSendingMail(false);
         }
@@ -864,28 +849,33 @@ const AdminPanel = () => {
     });
   };
 
-  const handleBulkImportSubs = async (e: FormEvent) => {
-    e.preventDefault();
-    const entries = parseBulkSubscribers(bulkSubText);
+  const handleBulkImportSubs = async (
+    entries: ParsedSubscriberEntry[],
+    sendWelcome: boolean
+  ): Promise<boolean> => {
     if (entries.length === 0) {
-      showNotice('No valid email addresses found in input.');
-      return;
+      showNotice('No valid email addresses found in input.', 'warning');
+      return false;
     }
     setImportingSubs(true);
     try {
       const res = await apiFetch('/api/admin/subscribers/bulk-import', {
         method: 'POST',
-        body: JSON.stringify({ entries, sendWelcome: bulkSubSendWelcome }),
+        body: JSON.stringify({ entries, sendWelcome }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        setBulkSubText('');
-        setShowBulkImport(false);
-        showNotice(
-          `Import complete: +${data.added ?? 0} added, ${data.reactivated ?? 0} reactivated, ${data.skipped ?? 0} skipped`
-        );
-        await Promise.all([fetchSubscribers(), fetchCore(), fetchEmailLogs(), fetchAuditAndTeam()]);
+      if (!res.ok) {
+        showNotice(data.message || 'Bulk import failed', 'error');
+        return false;
       }
+      showNotice(
+        `Import complete: +${data.added ?? 0} added, ${data.reactivated ?? 0} reactivated, ${data.skipped ?? 0} skipped`
+      );
+      await Promise.all([fetchSubscribers(), fetchCore(), fetchEmailLogs(), fetchAuditAndTeam()]);
+      return true;
+    } catch (err) {
+      showNotice((err as Error).message || 'Bulk import failed', 'error');
+      return false;
     } finally {
       setImportingSubs(false);
     }
@@ -952,7 +942,7 @@ const AdminPanel = () => {
       showNotice('Full JSON backup downloaded');
       await fetchAuditAndTeam();
     } catch (err) {
-      showNotice((err as Error).message || 'Backup export failed');
+      showNotice((err as Error).message || 'Backup export failed', 'error');
     } finally {
       setBackingUp(false);
     }
@@ -1126,7 +1116,7 @@ const AdminPanel = () => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      showNotice(data.message || 'Action blocked');
+      showNotice(data.message || 'Action blocked', 'error');
       return;
     }
     showNotice(`${u.email} ${data.active ? 'enabled' : 'disabled'}`);
@@ -1143,7 +1133,7 @@ const AdminPanel = () => {
         const res = await apiFetch(`/api/admin/users/${u.id}`, { method: 'DELETE' });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showNotice(data.message || 'Could not delete admin');
+          showNotice(data.message || 'Could not delete admin', 'error');
           return;
         }
         if (selectedTeamUserId === u.id) setSelectedTeamUserId(null);
@@ -1227,8 +1217,6 @@ const AdminPanel = () => {
       setSelectedSubIds(new Set(subscribers.map((s) => s.id)));
     }
   };
-
-  const parsedBulkCount = bulkSubText.trim() ? parseBulkSubscribers(bulkSubText).length : 0;
 
   // Login Screen
   if (!token) {
@@ -1316,6 +1304,18 @@ const AdminPanel = () => {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/95">
         <div className="mx-auto flex h-12 sm:h-14 w-full max-w-400 items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="inline-flex md:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+              aria-label="Open admin navigation menu"
+              aria-expanded={mobileMenuOpen}
+              title="Admin navigation menu"
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
             <Link href="/" className="flex items-center shrink-0">
               <BrandLogo className="h-6.5 sm:h-7 w-auto" />
             </Link>
@@ -1350,8 +1350,15 @@ const AdminPanel = () => {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 text-xs">
             <Link
               href="/"
-              className="hidden sm:inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-2.5 font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+              className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
             >
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"
+                />
+              </svg>
               Homepage
             </Link>
             <button
@@ -1401,7 +1408,7 @@ const AdminPanel = () => {
             <button
               type="button"
               onClick={() => setAutoRefresh((v) => !v)}
-              className={`inline-flex h-7.5 sm:h-8 items-center gap-1.5 rounded-lg border px-2 sm:px-2.5 text-[11px] font-bold transition-colors ${
+              className={`hidden md:inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${
                 autoRefresh
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
@@ -1413,38 +1420,50 @@ const AdminPanel = () => {
                   autoRefresh ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
                 }`}
               />
-              <span className="hidden sm:inline">{autoRefresh ? 'Live 30s' : 'Auto'}</span>
+              <span>{autoRefresh ? 'Live 30s' : 'Auto'}</span>
             </button>
             <button
               type="button"
               onClick={refreshAll}
-              className="inline-flex h-7.5 sm:h-8 items-center justify-center rounded-lg border border-slate-200 bg-white px-2 sm:px-2.5 font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
               title="Refresh all data"
               aria-label="Refresh all data"
             >
-              <span className={`sm:hidden text-sm leading-none ${loadingData ? 'animate-spin' : ''}`}>↻</span>
+              <svg
+                className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+                />
+              </svg>
               <span className="hidden sm:inline">{loadingData ? 'Refreshing...' : 'Refresh'}</span>
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="h-7.5 sm:h-8 rounded-lg border border-rose-200 bg-rose-50 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+              className="hidden md:inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
             >
-              <span className="sm:hidden">Out</span>
-              <span className="hidden sm:inline">Sign Out</span>
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"
+                />
+              </svg>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content — Full Homepage Width (max-w-400) */}
-      <main className="mx-auto w-full max-w-400 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 xl:px-10 space-y-4 sm:space-y-6">
-        {toast && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-            {toast}
-          </div>
-        )}
-
+      {/* Main Content — Full Homepage Width (max-w-400), extra bottom space for mobile nav bar */}
+      <main className="mx-auto w-full max-w-400 px-3 pt-4 pb-24 sm:px-6 md:py-6 lg:px-8 xl:px-10 space-y-4 sm:space-y-6">
         {/* Clickable KPI Cards (jump straight to filtered tabs) */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 sm:gap-3">
           <button
@@ -1545,150 +1564,172 @@ const AdminPanel = () => {
           </button>
         </div>
 
-        {/* Navigation Tabs (1-row horizontal scroll on mobile, wrapped on sm+) */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
-          <div className="no-scrollbar flex flex-nowrap sm:flex-wrap gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
-            {(
-              [
-                ['overview', 'Overview'],
-                ['reports', `Reports (${reportsTotal})`],
-                ['subscribers', `Subscribers (${subsTotal})`],
-                ['visitors', `Visitors (${visitorsTotal})`],
-                ['announcements', `Banners (${announcements.length})`],
-                ['emails', `Emails (${emailLogsTotal})`],
-                ['team', `Team (${adminUsers.length})`],
-                ['audit', `Audit Log (${auditTotal})`],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-colors ${
-                  activeTab === id
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-zinc-950'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {activeTab === 'overview' && (
-              <button
-                type="button"
-                disabled={backingUp}
-                onClick={handleDownloadBackup}
-                className="h-8.5 sm:h-9 rounded-lg border border-slate-300 bg-white px-3 text-[11.5px] sm:text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
-              >
-                {backingUp ? 'Exporting...' : '↓ Full JSON Backup'}
-              </button>
-            )}
-            {activeTab === 'reports' && (
-              <button
-                type="button"
-                onClick={() =>
-                  downloadCsv(
-                    '/api/admin/reports/export',
-                    `paymentstools-reports-${new Date().toISOString().slice(0, 10)}.csv`
-                  )
-                }
-                className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
-              >
-                Export Reports CSV
-              </button>
-            )}
-            {activeTab === 'subscribers' && (
-              <>
+        {/* Redesigned Tab Menu + Contextual Actions */}
+        <AdminTabMenu
+          activeTab={activeTab}
+          counts={{
+            reports: reportsTotal,
+            subscribers: subsTotal,
+            visitors: visitorsTotal,
+            announcements: announcements.length,
+            emails: emailLogsTotal,
+            team: adminUsers.length,
+            audit: auditTotal,
+          }}
+          onChange={setActiveTab}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          actions={
+            <>
+              {activeTab === 'overview' && (
                 <button
                   type="button"
-                  onClick={() => setShowBulkImport((v) => !v)}
-                  className="h-8.5 sm:h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-[11.5px] sm:text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                  disabled={backingUp}
+                  onClick={handleDownloadBackup}
+                  className="h-8.5 sm:h-9 rounded-lg border border-slate-300 bg-white px-3 text-[11.5px] sm:text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                 >
-                  {showBulkImport ? 'Close Import' : '+ Bulk Import'}
+                  {backingUp ? 'Exporting...' : '↓ Full JSON Backup'}
                 </button>
+              )}
+              {activeTab === 'reports' && (
                 <button
                   type="button"
                   onClick={() =>
                     downloadCsv(
-                      '/api/admin/subscribers/export',
-                      `paymentstools-subscribers-${new Date().toISOString().slice(0, 10)}.csv`
+                      '/api/admin/reports/export',
+                      `paymentstools-reports-${new Date().toISOString().slice(0, 10)}.csv`
                     )
                   }
-                  className="h-8.5 sm:h-9 rounded-lg bg-emerald-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-emerald-700"
+                  className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
                 >
-                  Export Subscribers CSV
+                  Export Reports CSV
                 </button>
-              </>
-            )}
-            {activeTab === 'announcements' && (
-              <button
-                type="button"
-                onClick={openCreateAnnouncementModal}
-                className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
-              >
-                + Publish Banner
-              </button>
-            )}
-            {activeTab === 'emails' && (
-              <button
-                type="button"
-                onClick={() => confirmPurgeEmailLogs(30)}
-                className="h-8.5 sm:h-9 rounded-lg border border-amber-300 bg-amber-50 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-              >
-                Purge &gt;30 Days
-              </button>
-            )}
-            {activeTab === 'team' && (
-              <button
-                type="button"
-                onClick={openAddAdminModal}
-                className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
-              >
-                + Add Admin User
-              </button>
-            )}
-            {activeTab === 'audit' && (
-              <button
-                type="button"
-                onClick={() =>
-                  downloadCsv(
-                    '/api/admin/audit-logs/export',
-                    `paymentstools-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`
-                  )
-                }
-                className="h-8.5 sm:h-9 rounded-lg bg-slate-900 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
-              >
-                Export Audit CSV
-              </button>
-            )}
-            {activeTab === 'visitors' && (
-              <>
+              )}
+              {activeTab === 'subscribers' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setAddSubModalOpen(true)}
+                    className="inline-flex h-8.5 sm:h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                    </svg>
+                    Add Subscriber
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBroadcastModalOpen(true)}
+                    className="inline-flex h-8.5 sm:h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                    </svg>
+                    Broadcast Email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBulkImportModalOpen(true)}
+                    className="inline-flex h-8.5 sm:h-9 items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-[11.5px] sm:text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                    Bulk Import
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTestEmailModalOpen(true)}
+                    className="inline-flex h-8.5 sm:h-9 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-[11.5px] sm:text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                    </svg>
+                    Test Email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadCsv(
+                        '/api/admin/subscribers/export',
+                        `paymentstools-subscribers-${new Date().toISOString().slice(0, 10)}.csv`
+                      )
+                    }
+                    className="inline-flex h-8.5 sm:h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-emerald-700"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    Export CSV
+                  </button>
+                </>
+              )}
+              {activeTab === 'announcements' && (
                 <button
                   type="button"
-                  onClick={() => confirmPurgeVisitors(30)}
+                  onClick={openCreateAnnouncementModal}
+                  className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
+                >
+                  + Publish Banner
+                </button>
+              )}
+              {activeTab === 'emails' && (
+                <button
+                  type="button"
+                  onClick={() => confirmPurgeEmailLogs(30)}
                   className="h-8.5 sm:h-9 rounded-lg border border-amber-300 bg-amber-50 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
                 >
                   Purge &gt;30 Days
                 </button>
+              )}
+              {activeTab === 'team' && (
+                <button
+                  type="button"
+                  onClick={openAddAdminModal}
+                  className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
+                >
+                  + Add Admin User
+                </button>
+              )}
+              {activeTab === 'audit' && (
                 <button
                   type="button"
                   onClick={() =>
                     downloadCsv(
-                      '/api/admin/visitors/export',
-                      `paymentstools-visitors-${new Date().toISOString().slice(0, 10)}.csv`
+                      '/api/admin/audit-logs/export',
+                      `paymentstools-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`
                     )
                   }
-                  className="h-8.5 sm:h-9 rounded-lg bg-violet-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-violet-700"
+                  className="h-8.5 sm:h-9 rounded-lg bg-slate-900 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
                 >
-                  Export Visitors CSV
+                  Export Audit CSV
                 </button>
-              </>
-            )}
-          </div>
-        </div>
+              )}
+              {activeTab === 'visitors' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => confirmPurgeVisitors(30)}
+                    className="h-8.5 sm:h-9 rounded-lg border border-amber-300 bg-amber-50 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                  >
+                    Purge &gt;30 Days
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadCsv(
+                        '/api/admin/visitors/export',
+                        `paymentstools-visitors-${new Date().toISOString().slice(0, 10)}.csv`
+                      )
+                    }
+                    className="h-8.5 sm:h-9 rounded-lg bg-violet-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-violet-700"
+                  >
+                    Export Visitors CSV
+                  </button>
+                </>
+              )}
+            </>
+          }
+        />
 
         {/* TAB 1: OVERVIEW & ANALYTICS */}
         {activeTab === 'overview' && (
@@ -1813,16 +1854,16 @@ const AdminPanel = () => {
                     key={card.title}
                     className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 space-y-3"
                   >
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
+                    <h3 className="text-[13px] font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
                       {card.title}
                     </h3>
                     {card.rows.length === 0 ? (
-                      <p className="text-xs text-slate-400">No data yet</p>
+                      <p className="text-sm text-slate-400">No data yet</p>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         {card.rows.map((r) => (
                           <div key={r.label} className="space-y-1">
-                            <div className="flex justify-between text-xs gap-2">
+                            <div className="flex justify-between text-sm gap-2">
                               <span className="font-mono truncate text-slate-800 dark:text-zinc-200">{r.label}</span>
                               <span className="font-mono font-bold text-slate-950 dark:text-white">{r.count}</span>
                             </div>
@@ -1997,7 +2038,7 @@ const AdminPanel = () => {
             )}
 
             {reports.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                 No bug reports or feedback match the current filter.
               </div>
             ) : (
@@ -2028,10 +2069,10 @@ const AdminPanel = () => {
                             }
                             className="mt-1 h-4 w-4 rounded border-slate-300"
                           />
-                          <div className="space-y-1 min-w-0">
+                          <div className="space-y-1.5 min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                                   r.type === 'bug'
                                     ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'
                                     : 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'
@@ -2041,26 +2082,26 @@ const AdminPanel = () => {
                               </span>
                               {r.type === 'bug' && (
                                 <span
-                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${SEVERITY_CLASS[r.severity]}`}
+                                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${SEVERITY_CLASS[r.severity]}`}
                                 >
                                   {r.severity}
                                 </span>
                               )}
                               {r.rating ? (
-                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                                   ★ {r.rating}/5
                                 </span>
                               ) : null}
                               {r.toolId && (
-                                <span className="rounded-full border border-slate-200 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-zinc-700 dark:text-zinc-300">
+                                <span className="rounded-full border border-slate-200 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:border-zinc-700 dark:text-zinc-300">
                                   {r.toolId}
                                 </span>
                               )}
-                              <span className="rounded-full border border-slate-200 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-500 dark:border-zinc-700 dark:text-zinc-400">
+                              <span className="rounded-full border border-slate-200 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase text-slate-500 dark:border-zinc-700 dark:text-zinc-400">
                                 {r.platform}
                               </span>
                             </div>
-                            <h3 className="text-sm font-bold text-slate-950 dark:text-white">{r.title}</h3>
+                            <h3 className="text-base font-bold text-slate-950 dark:text-white">{r.title}</h3>
                           </div>
                         </div>
 
@@ -2072,7 +2113,7 @@ const AdminPanel = () => {
                                 handleUpdateReport(r.id, { severity: e.target.value as ReportRecord['severity'] })
                               }
                               title="Change bug severity"
-                              className="h-8 rounded-lg border border-slate-300 bg-slate-50 px-2 text-[11px] font-bold uppercase dark:border-zinc-700 dark:bg-zinc-950"
+                              className="h-8.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs font-bold uppercase dark:border-zinc-700 dark:bg-zinc-950"
                             >
                               <option value="low">Low</option>
                               <option value="medium">Medium</option>
@@ -2088,7 +2129,7 @@ const AdminPanel = () => {
                                 setReplyStatus(r.status === 'open' ? 'resolved' : r.status);
                                 setReplyMessage('');
                               }}
-                              className="h-8 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                              className="h-8.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
                               title={`Reply to ${r.email} via ZeptoMail`}
                             >
                               Reply
@@ -2099,7 +2140,7 @@ const AdminPanel = () => {
                             onChange={(e) =>
                               handleUpdateReport(r.id, { status: e.target.value as ReportRecord['status'] })
                             }
-                            className="h-8 rounded-lg border border-slate-300 bg-slate-50 px-2 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-950"
+                            className="h-8.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-950"
                           >
                             <option value="open">Open</option>
                             <option value="in_progress">In Progress</option>
@@ -2109,18 +2150,18 @@ const AdminPanel = () => {
                           <button
                             type="button"
                             onClick={() => confirmDeleteReport(r)}
-                            className="h-8 rounded-lg border border-rose-200 px-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                            className="h-8.5 rounded-lg border border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                           >
                             Delete
                           </button>
                         </div>
                       </div>
 
-                      <p className="whitespace-pre-wrap text-xs leading-relaxed text-slate-700 dark:text-zinc-300">
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
                         {r.description}
                       </p>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
                         <span>
                           From: <strong className="text-slate-800 dark:text-zinc-200">{r.name || 'Anonymous'}</strong>
                           {r.email ? ` (${r.email})` : ''} · {new Date(r.createdAt).toLocaleString()}
@@ -2130,7 +2171,7 @@ const AdminPanel = () => {
                             href={r.pageUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-mono text-[10.5px] text-blue-600 hover:underline dark:text-cyan-400 truncate max-w-xs"
+                            className="font-mono text-xs text-blue-600 hover:underline dark:text-cyan-400 truncate max-w-xs"
                           >
                             {r.pageUrl}
                           </a>
@@ -2143,12 +2184,12 @@ const AdminPanel = () => {
                           value={noteDrafts[r.id] ?? r.adminNote ?? ''}
                           onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [r.id]: e.target.value }))}
                           placeholder="Add internal admin note..."
-                          className="h-8 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                          className="h-9 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-[13px] dark:border-zinc-800 dark:bg-zinc-950"
                         />
                         <button
                           type="button"
                           onClick={() => handleUpdateReport(r.id, { adminNote: noteDrafts[r.id] ?? r.adminNote ?? '' })}
-                          className="h-8 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
+                          className="h-9 rounded-lg bg-slate-900 px-3.5 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
                         >
                           Save Note
                         </button>
@@ -2168,183 +2209,9 @@ const AdminPanel = () => {
           </div>
         )}
 
-        {/* TAB 3: SUBSCRIBERS */}
+        {/* TAB 3: SUBSCRIBERS (All Add / Broadcast / Bulk Import / Test Email handled via separate modals) */}
         {activeTab === 'subscribers' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              {/* Manual Add + Test ZeptoMail */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
-                <form onSubmit={handleManualAddSub} className="space-y-2">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">
-                    Add Subscriber (Sends ZeptoMail Welcome Email)
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      type="email"
-                      required
-                      value={newSubEmail}
-                      onChange={(e) => setNewSubEmail(e.target.value)}
-                      placeholder="email@company.com"
-                      className="h-9 flex-1 min-w-45 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    <input
-                      type="text"
-                      value={newSubName}
-                      onChange={(e) => setNewSubName(e.target.value)}
-                      placeholder="Name (optional)"
-                      className="h-9 w-36 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    <button
-                      type="submit"
-                      className="h-9 rounded-lg bg-blue-600 px-3.5 text-xs font-bold text-white hover:bg-blue-700"
-                    >
-                      + Add
-                    </button>
-                  </div>
-                </form>
-
-                <div className="border-t border-slate-100 pt-3 dark:border-zinc-800">
-                  <div className="text-xs font-bold text-slate-700 dark:text-zinc-300 mb-2">
-                    Test ZeptoMail Delivery
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="email"
-                      value={testEmailAddr}
-                      onChange={(e) => setTestEmailAddr(e.target.value)}
-                      placeholder="recipient@domain.com"
-                      className="h-9 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    <button
-                      type="button"
-                      disabled={sendingMail}
-                      onClick={handleSendTestEmail}
-                      className="h-9 rounded-lg border border-blue-200 bg-blue-50 px-3.5 text-xs font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
-                    >
-                      {sendingMail ? 'Sending...' : 'Send Test'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Broadcast Newsletter (with confirmation) */}
-              <form
-                onSubmit={requestBroadcastEmail}
-                className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 space-y-2.5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">
-                    Broadcast Email to Active Subscribers
-                  </span>
-                  <span className="font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                    ZeptoMail · {stats?.subscribers.active ?? 0} active
-                  </span>
-                </div>
-                <input
-                  type="text"
-                  required
-                  value={mailSubject}
-                  onChange={(e) => setMailSubject(e.target.value)}
-                  placeholder="Subject (e.g., Payment Workbench v1.1 — 3DS 2.x & EMV Scripts)"
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                />
-                <textarea
-                  required
-                  rows={2}
-                  value={mailBody}
-                  onChange={(e) => setMailBody(e.target.value)}
-                  placeholder="Write your release update message..."
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                />
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="submit"
-                    disabled={sendingMail}
-                    className="h-9 rounded-lg bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-zinc-950"
-                  >
-                    {sendingMail ? 'Broadcasting...' : 'Send Broadcast via ZeptoMail'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowBroadcastPreview((v) => !v)}
-                    className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300"
-                  >
-                    {showBroadcastPreview ? 'Hide Preview' : 'Preview Email'}
-                  </button>
-                </div>
-
-                {showBroadcastPreview && (
-                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-zinc-700 dark:bg-zinc-950">
-                    <div className="bg-slate-900 px-4 py-3 text-white">
-                      <div className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-sky-400">
-                        Payment Workbench
-                      </div>
-                      <div className="mt-0.5 text-xs font-extrabold">
-                        {mailSubject.trim() || '(Subject preview)'}
-                      </div>
-                    </div>
-                    <div className="p-3.5 text-xs leading-relaxed text-slate-700 dark:text-zinc-300 space-y-2">
-                      <p>
-                        Hi <strong>Payment Engineer</strong>,
-                      </p>
-                      <p className="whitespace-pre-wrap">
-                        {mailBody.trim() || 'Your release update message will appear here...'}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </form>
-            </div>
-
-            {/* Bulk Import Subscribers Collapsible Panel */}
-            {showBulkImport && (
-              <form
-                onSubmit={handleBulkImportSubs}
-                className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20 space-y-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-950 dark:text-white">
-                      Bulk Import Subscribers (CSV / Multi-Line)
-                    </h3>
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-400">
-                      Paste one per line: <code className="font-mono">user@bank.com</code>,{' '}
-                      <code className="font-mono">user@bank.com, Jane Doe</code>, or{' '}
-                      <code className="font-mono">Jane Doe &lt;user@bank.com&gt;</code>.
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-                    {parsedBulkCount} valid email(s) detected
-                  </span>
-                </div>
-                <textarea
-                  rows={4}
-                  value={bulkSubText}
-                  onChange={(e) => setBulkSubText(e.target.value)}
-                  placeholder={'alice@bank.com, Alice\nbob@switch.io\nCarol <carol@issuer.com>'}
-                  className="w-full rounded-lg border border-slate-300 bg-white p-2.5 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-900"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={bulkSubSendWelcome}
-                      onChange={(e) => setBulkSubSendWelcome(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-slate-300"
-                    />
-                    Send ZeptoMail welcome email to newly imported addresses
-                  </label>
-                  <button
-                    type="submit"
-                    disabled={importingSubs || parsedBulkCount === 0}
-                    className="h-8.5 rounded-lg bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
-                  >
-                    {importingSubs ? 'Importing...' : `Import ${parsedBulkCount} Subscriber(s)`}
-                  </button>
-                </div>
-              </form>
-            )}
-
             <div className="flex items-center gap-2">
               <label className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 cursor-pointer dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
                 <input
@@ -2414,7 +2281,7 @@ const AdminPanel = () => {
             {/* Mobile Subscriber Cards */}
             <div className="sm:hidden space-y-2.5">
               {subscribers.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900">
                   No subscribers yet.
                 </div>
               ) : (
@@ -2423,12 +2290,12 @@ const AdminPanel = () => {
                   return (
                     <div
                       key={s.id}
-                      className={`rounded-xl border bg-white p-3 dark:bg-zinc-900 space-y-2 ${
+                      className={`rounded-xl border bg-white p-3.5 dark:bg-zinc-900 space-y-2.5 ${
                         checked ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-slate-200 dark:border-zinc-800'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
+                        <div className="flex items-start gap-2.5 min-w-0">
                           <input
                             type="checkbox"
                             checked={checked}
@@ -2443,17 +2310,17 @@ const AdminPanel = () => {
                             className="mt-0.5 h-4 w-4 rounded border-slate-300"
                           />
                           <div className="min-w-0">
-                            <div className="font-mono text-xs font-bold text-slate-950 dark:text-white break-all">
+                            <div className="font-mono text-sm font-bold text-slate-950 dark:text-white break-all">
                               {s.email}
                             </div>
-                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                            <div className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
                               {s.name || 'No name'} · <span className="font-mono uppercase">{s.source}</span> ·{' '}
                               {new Date(s.createdAt).toLocaleDateString()}
                             </div>
                           </div>
                         </div>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase ${
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                             s.status === 'active'
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
                               : 'bg-slate-200 text-slate-700 dark:bg-zinc-800 dark:text-zinc-400'
@@ -2462,18 +2329,18 @@ const AdminPanel = () => {
                           {s.status}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+                      <div className="flex items-center gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800">
                         <button
                           type="button"
                           onClick={() => handleToggleSub(s)}
-                          className="flex-1 h-7.5 rounded-lg border border-slate-200 text-[11px] font-bold text-slate-700 dark:border-zinc-700 dark:text-zinc-200"
+                          className="flex-1 h-8 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 dark:border-zinc-700 dark:text-zinc-200"
                         >
                           {s.status === 'active' ? 'Unsubscribe' : 'Reactivate'}
                         </button>
                         <button
                           type="button"
                           onClick={() => confirmDeleteSub(s)}
-                          className="h-7.5 rounded-lg border border-rose-200 px-3 text-[11px] font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
+                          className="h-8 rounded-lg border border-rose-200 px-3 text-xs font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
                         >
                           Delete
                         </button>
@@ -2487,29 +2354,29 @@ const AdminPanel = () => {
             {/* Desktop Subscriber Table */}
             <div className="hidden sm:block overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
                     <tr>
-                      <th className="w-9 px-3 py-2.5">
+                      <th className="w-10 px-3.5 py-3">
                         <input
                           type="checkbox"
                           checked={allSubsSelected}
                           onChange={toggleSelectAllSubs}
-                          className="h-3.5 w-3.5 rounded border-slate-300"
+                          className="h-4 w-4 rounded border-slate-300"
                         />
                       </th>
-                      <th className="px-4 py-2.5 font-bold">Email</th>
-                      <th className="px-4 py-2.5 font-bold">Name</th>
-                      <th className="px-4 py-2.5 font-bold">Source</th>
-                      <th className="px-4 py-2.5 font-bold">Status</th>
-                      <th className="px-4 py-2.5 font-bold">Subscribed</th>
-                      <th className="px-4 py-2.5 text-right font-bold">Actions</th>
+                      <th className="px-4 py-3 font-bold">Email</th>
+                      <th className="px-4 py-3 font-bold">Name</th>
+                      <th className="px-4 py-3 font-bold">Source</th>
+                      <th className="px-4 py-3 font-bold">Status</th>
+                      <th className="px-4 py-3 font-bold">Subscribed</th>
+                      <th className="px-4 py-3 text-right font-bold">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {subscribers.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center font-semibold text-slate-500 dark:text-zinc-400">
+                        <td colSpan={7} className="px-4 py-8 text-center text-sm font-semibold text-slate-500 dark:text-zinc-400">
                           No subscribers yet.
                         </td>
                       </tr>
@@ -2523,7 +2390,7 @@ const AdminPanel = () => {
                               checked ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''
                             }`}
                           >
-                            <td className="px-3 py-2.5">
+                            <td className="px-3.5 py-3">
                               <input
                                 type="checkbox"
                                 checked={checked}
@@ -2535,15 +2402,15 @@ const AdminPanel = () => {
                                     return next;
                                   })
                                 }
-                                className="h-3.5 w-3.5 rounded border-slate-300"
+                                className="h-4 w-4 rounded border-slate-300"
                               />
                             </td>
-                            <td className="px-4 py-2.5 font-mono font-bold text-slate-950 dark:text-white">{s.email}</td>
-                            <td className="px-4 py-2.5 text-slate-700 dark:text-zinc-300">{s.name || '—'}</td>
-                            <td className="px-4 py-2.5 font-mono uppercase text-[11px] text-slate-500">{s.source}</td>
-                            <td className="px-4 py-2.5">
+                            <td className="px-4 py-3 font-mono font-bold text-slate-950 dark:text-white">{s.email}</td>
+                            <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">{s.name || '—'}</td>
+                            <td className="px-4 py-3 font-mono uppercase text-xs text-slate-500">{s.source}</td>
+                            <td className="px-4 py-3">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                                   s.status === 'active'
                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
                                     : 'bg-slate-200 text-slate-700 dark:bg-zinc-800 dark:text-zinc-400'
@@ -2552,21 +2419,21 @@ const AdminPanel = () => {
                                 {s.status}
                               </span>
                             </td>
-                            <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500">
+                            <td className="px-4 py-3 font-mono text-xs text-slate-500">
                               {new Date(s.createdAt).toLocaleDateString()}
                             </td>
-                            <td className="px-4 py-2.5 text-right space-x-2">
+                            <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => handleToggleSub(s)}
-                                className="rounded border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                               >
                                 {s.status === 'active' ? 'Unsubscribe' : 'Reactivate'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => confirmDeleteSub(s)}
-                                className="rounded border border-rose-200 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
+                                className="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
                               >
                                 Delete
                               </button>
@@ -2643,30 +2510,30 @@ const AdminPanel = () => {
             </div>
 
             {/* Mobile Visitor Cards */}
-            <div className="sm:hidden space-y-2">
+            <div className="sm:hidden space-y-2.5">
               {visitors.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900">
                   No visitor logs recorded yet.
                 </div>
               ) : (
                 visitors.map((v) => (
                   <div
                     key={v.id}
-                    className="rounded-xl border border-slate-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900 space-y-1.5"
+                    className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-slate-950 dark:text-white">{v.ip}</span>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      <span className="font-mono text-sm font-bold text-slate-950 dark:text-white">{v.ip}</span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
                         {v.device} · {v.os} · {v.browser}
                       </span>
                     </div>
-                    <div className="font-mono text-[11px] text-blue-700 dark:text-blue-400 truncate">{v.path}</div>
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800 text-[10.5px] text-slate-500">
+                    <div className="font-mono text-[13px] text-blue-700 dark:text-blue-400 truncate">{v.path}</div>
+                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800 text-xs text-slate-500">
                       <span className="font-mono truncate">{new Date(v.visitedAt).toLocaleString()}</span>
                       <button
                         type="button"
                         onClick={() => confirmDeleteVisitor(v)}
-                        className="shrink-0 rounded border border-rose-200 px-2 py-0.5 text-[10.5px] font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
+                        className="shrink-0 rounded-md border border-rose-200 px-2.5 py-1 text-xs font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
                       >
                         Delete
                       </button>
@@ -2679,51 +2546,51 @@ const AdminPanel = () => {
             {/* Desktop Visitor Table */}
             <div className="hidden sm:block overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
                     <tr>
-                      <th className="px-4 py-2.5 font-bold">Visited At</th>
-                      <th className="px-4 py-2.5 font-bold">IP Address</th>
-                      <th className="px-4 py-2.5 font-bold">Page / Path</th>
-                      <th className="px-4 py-2.5 font-bold">Device &amp; OS</th>
-                      <th className="px-4 py-2.5 font-bold">Browser</th>
-                      <th className="px-4 py-2.5 font-bold">Referrer</th>
-                      <th className="px-4 py-2.5 text-right font-bold">Action</th>
+                      <th className="px-4 py-3 font-bold">Visited At</th>
+                      <th className="px-4 py-3 font-bold">IP Address</th>
+                      <th className="px-4 py-3 font-bold">Page / Path</th>
+                      <th className="px-4 py-3 font-bold">Device &amp; OS</th>
+                      <th className="px-4 py-3 font-bold">Browser</th>
+                      <th className="px-4 py-3 font-bold">Referrer</th>
+                      <th className="px-4 py-3 text-right font-bold">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {visitors.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center font-semibold text-slate-500 dark:text-zinc-400">
+                        <td colSpan={7} className="px-4 py-8 text-center text-sm font-semibold text-slate-500 dark:text-zinc-400">
                           No visitor logs recorded yet.
                         </td>
                       </tr>
                     ) : (
                       visitors.map((v) => (
                         <tr key={v.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-slate-600 dark:text-zinc-300 whitespace-nowrap">
+                          <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-zinc-300 whitespace-nowrap">
                             {new Date(v.visitedAt).toLocaleString()}
                           </td>
-                          <td className="px-4 py-2.5 font-mono font-bold text-slate-950 dark:text-white whitespace-nowrap">
+                          <td className="px-4 py-3 font-mono font-bold text-slate-950 dark:text-white whitespace-nowrap">
                             {v.ip}
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-blue-700 dark:text-blue-400 max-w-55 truncate">
+                          <td className="px-4 py-3 font-mono text-[13px] text-blue-700 dark:text-blue-400 max-w-60 truncate">
                             {v.path}
                           </td>
-                          <td className="px-4 py-2.5 whitespace-nowrap">
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
                               {v.device} · {v.os}
                             </span>
                           </td>
-                          <td className="px-4 py-2.5 text-slate-700 dark:text-zinc-300 whitespace-nowrap">{v.browser}</td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 max-w-55 truncate">
+                          <td className="px-4 py-3 text-slate-700 dark:text-zinc-300 whitespace-nowrap">{v.browser}</td>
+                          <td className="px-4 py-3 font-mono text-xs text-slate-500 max-w-60 truncate">
                             {v.referrer || 'Direct'}
                           </td>
-                          <td className="px-4 py-2.5 text-right">
+                          <td className="px-4 py-3 text-right">
                             <button
                               type="button"
                               onClick={() => confirmDeleteVisitor(v)}
-                              className="rounded border border-rose-200 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
+                              className="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
                             >
                               Delete
                             </button>
@@ -2750,7 +2617,7 @@ const AdminPanel = () => {
           <div className="space-y-3">
             {announcements.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
-                <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                <p className="text-sm font-semibold text-slate-500 dark:text-zinc-400">
                   No announcements created yet. Active banners appear at the top of the Homepage and Mobile App.
                 </p>
                 <button
@@ -2768,10 +2635,10 @@ const AdminPanel = () => {
                     key={a.id}
                     className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 flex flex-wrap items-start justify-between gap-3"
                   >
-                    <div className="space-y-1 flex-1 min-w-0">
+                    <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                             a.active
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
                               : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
@@ -2779,17 +2646,17 @@ const AdminPanel = () => {
                         >
                           {a.active ? 'Live' : 'Paused'}
                         </span>
-                        <span className="rounded-full border border-slate-200 px-2 py-0.5 font-mono text-[10px] uppercase text-slate-500 dark:border-zinc-700">
+                        <span className="rounded-full border border-slate-200 px-2.5 py-0.5 font-mono text-[11px] uppercase text-slate-500 dark:border-zinc-700">
                           {a.type}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-400">
+                        <span className="font-mono text-xs text-slate-400">
                           {new Date(a.createdAt).toLocaleDateString()}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold text-slate-950 dark:text-white">{a.title}</h3>
-                      <p className="text-xs text-slate-600 dark:text-zinc-300">{a.message}</p>
+                      <h3 className="text-base font-bold text-slate-950 dark:text-white">{a.title}</h3>
+                      <p className="text-sm leading-relaxed text-slate-600 dark:text-zinc-300">{a.message}</p>
                       {a.linkUrl && (
-                        <p className="font-mono text-[11px] text-blue-600 dark:text-cyan-400 truncate">
+                        <p className="font-mono text-xs text-blue-600 dark:text-cyan-400 truncate">
                           Link: {a.linkLabel || a.linkUrl} ({a.linkUrl})
                         </p>
                       )}
@@ -2798,21 +2665,21 @@ const AdminPanel = () => {
                       <button
                         type="button"
                         onClick={() => startEditAnnouncement(a)}
-                        className="h-8 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                        className="h-8.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleToggleAnnouncement(a)}
-                        className="h-8 rounded-lg border border-slate-200 px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200"
+                        className="h-8.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200"
                       >
                         {a.active ? 'Pause' : 'Activate'}
                       </button>
                       <button
                         type="button"
                         onClick={() => confirmDeleteAnnouncement(a)}
-                        className="h-8 rounded-lg border border-rose-200 px-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
+                        className="h-8.5 rounded-lg border border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
                       >
                         Delete
                       </button>
@@ -2890,27 +2757,27 @@ const AdminPanel = () => {
             </div>
 
             {/* Mobile Email Logs Cards */}
-            <div className="sm:hidden space-y-2">
+            <div className="sm:hidden space-y-2.5">
               {emailLogs.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900">
                   No emails sent yet.
                 </div>
               ) : (
                 emailLogs.map((e) => (
                   <div
                     key={e.id}
-                    className="rounded-xl border border-slate-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900 space-y-1.5"
+                    className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-slate-950 dark:text-white break-all">
+                      <span className="font-mono text-sm font-bold text-slate-950 dark:text-white break-all">
                         {e.toEmail}
                       </span>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
                           {e.kind}
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase ${
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                             EMAIL_STATUS_CLASS[e.status] || EMAIL_STATUS_CLASS.skipped
                           }`}
                         >
@@ -2918,13 +2785,13 @@ const AdminPanel = () => {
                         </span>
                       </div>
                     </div>
-                    <div className="text-xs font-medium text-slate-800 dark:text-zinc-200">{e.subject}</div>
+                    <div className="text-[13px] font-medium text-slate-800 dark:text-zinc-200">{e.subject}</div>
                     {e.error && (
-                      <div className="font-mono text-[10.5px] text-rose-600 dark:text-rose-400 break-all">
+                      <div className="font-mono text-xs text-rose-600 dark:text-rose-400 break-all">
                         {e.error}
                       </div>
                     )}
-                    <div className="font-mono text-[10px] text-slate-400">
+                    <div className="font-mono text-xs text-slate-400">
                       {new Date(e.createdAt).toLocaleString()}
                     </div>
                   </div>
@@ -2935,51 +2802,51 @@ const AdminPanel = () => {
             {/* Desktop Email Logs Table */}
             <div className="hidden sm:block overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
                     <tr>
-                      <th className="px-4 py-2.5 font-bold">Sent At</th>
-                      <th className="px-4 py-2.5 font-bold">Recipient</th>
-                      <th className="px-4 py-2.5 font-bold">Type</th>
-                      <th className="px-4 py-2.5 font-bold">Status</th>
-                      <th className="px-4 py-2.5 font-bold">Subject</th>
-                      <th className="px-4 py-2.5 font-bold">Error</th>
+                      <th className="px-4 py-3 font-bold">Sent At</th>
+                      <th className="px-4 py-3 font-bold">Recipient</th>
+                      <th className="px-4 py-3 font-bold">Type</th>
+                      <th className="px-4 py-3 font-bold">Status</th>
+                      <th className="px-4 py-3 font-bold">Subject</th>
+                      <th className="px-4 py-3 font-bold">Error</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {emailLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center font-semibold text-slate-500 dark:text-zinc-400">
+                        <td colSpan={6} className="px-4 py-8 text-center text-sm font-semibold text-slate-500 dark:text-zinc-400">
                           No emails sent yet.
                         </td>
                       </tr>
                     ) : (
                       emailLogs.map((e) => (
                         <tr key={e.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                          <td className="px-4 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">
                             {new Date(e.createdAt).toLocaleString()}
                           </td>
-                          <td className="px-4 py-2.5 font-mono font-bold text-slate-950 dark:text-white whitespace-nowrap">
+                          <td className="px-4 py-3 font-mono font-bold text-slate-950 dark:text-white whitespace-nowrap">
                             {e.toEmail}
                           </td>
-                          <td className="px-4 py-2.5">
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
+                          <td className="px-4 py-3">
+                            <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
                               {e.kind}
                             </span>
                           </td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-4 py-3">
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                                 EMAIL_STATUS_CLASS[e.status] || EMAIL_STATUS_CLASS.skipped
                               }`}
                             >
                               {e.status}
                             </span>
                           </td>
-                          <td className="px-4 py-2.5 text-slate-800 dark:text-zinc-200 max-w-xs truncate">
+                          <td className="px-4 py-3 text-slate-800 dark:text-zinc-200 max-w-xs truncate">
                             {e.subject}
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-rose-600 dark:text-rose-400 max-w-xs truncate">
+                          <td className="px-4 py-3 font-mono text-xs text-rose-600 dark:text-rose-400 max-w-xs truncate">
                             {e.error || '—'}
                           </td>
                         </tr>
@@ -3130,29 +2997,29 @@ const AdminPanel = () => {
 
                 {/* Recent Activity by This Admin */}
                 <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-                  <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
+                  <div className="border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
                     Recent Actions by {selectedUser.name} ({userAuditLogs.length})
                   </div>
                   {userAuditLogs.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-500">
+                    <div className="p-6 text-center text-sm text-slate-500">
                       No recent audit log entries found for this admin on the current page.
                     </div>
                   ) : (
                     <div className="divide-y divide-slate-100 dark:divide-zinc-800">
                       {userAuditLogs.slice(0, 12).map((a) => (
-                        <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+                        <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                           <div className="flex flex-wrap items-center gap-2 min-w-0">
-                            <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                            <span className="rounded bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
                               {a.action}
                             </span>
                             <span className="font-semibold text-slate-900 dark:text-white truncate">
                               {a.target || '—'}
                             </span>
                             {a.details && (
-                              <span className="font-mono text-[11px] text-slate-500 truncate">{a.details}</span>
+                              <span className="font-mono text-xs text-slate-500 truncate">{a.details}</span>
                             )}
                           </div>
-                          <span className="font-mono text-[10.5px] text-slate-400 shrink-0">
+                          <span className="font-mono text-xs text-slate-400 shrink-0">
                             {new Date(a.createdAt).toLocaleString()}
                           </span>
                         </div>
@@ -3166,14 +3033,14 @@ const AdminPanel = () => {
 
           return (
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
-                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
+                <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">
                   Admin Accounts ({adminUsers.length})
                 </span>
                 <button
                   type="button"
                   onClick={openAddAdminModal}
-                  className="h-7.5 rounded-lg bg-slate-900 px-2.5 text-[11px] font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
+                  className="h-8 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
                 >
                   + Add User
                 </button>
@@ -3184,30 +3051,30 @@ const AdminPanel = () => {
                 {adminUsers.map((u) => {
                   const isSelf = u.email === admin?.email;
                   return (
-                    <div key={u.id} className="p-3 space-y-2">
+                    <div key={u.id} className="p-3.5 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => openUserDetails(u)}
                           className="min-w-0 text-left flex-1"
                         >
-                          <div className="text-xs font-bold text-slate-950 dark:text-white">
+                          <div className="text-sm font-bold text-slate-950 dark:text-white">
                             {u.name}{' '}
                             {isSelf && (
-                              <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                              <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
                                 YOU
                               </span>
                             )}
                           </div>
-                          <div className="font-mono text-[11px] text-slate-600 dark:text-zinc-300 break-all">
+                          <div className="font-mono text-[13px] text-slate-600 dark:text-zinc-300 break-all">
                             {u.email}
                           </div>
-                          <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                          <div className="mt-0.5 font-mono text-xs text-slate-400">
                             Last login: {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
                           </div>
                         </button>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase ${
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                             u.active !== false
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
                               : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
@@ -3220,7 +3087,7 @@ const AdminPanel = () => {
                         <button
                           type="button"
                           onClick={() => openUserDetails(u)}
-                          className="flex-1 h-7.5 rounded-lg border border-blue-200 bg-blue-50 text-[11px] font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                          className="flex-1 h-8 rounded-lg border border-blue-200 bg-blue-50 text-xs font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
                         >
                           View Details
                         </button>
@@ -3229,14 +3096,14 @@ const AdminPanel = () => {
                             <button
                               type="button"
                               onClick={() => handleToggleAdminUser(u)}
-                              className="h-7.5 rounded-lg border border-slate-200 px-2.5 text-[11px] font-bold text-slate-700 dark:border-zinc-700 dark:text-zinc-200"
+                              className="h-8 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 dark:border-zinc-700 dark:text-zinc-200"
                             >
                               {u.active !== false ? 'Disable' : 'Enable'}
                             </button>
                             <button
                               type="button"
                               onClick={() => confirmDeleteAdminUser(u)}
-                              className="h-7.5 rounded-lg border border-rose-200 px-2.5 text-[11px] font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
+                              className="h-8 rounded-lg border border-rose-200 px-3 text-xs font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
                             >
                               Delete
                             </button>
@@ -3250,14 +3117,14 @@ const AdminPanel = () => {
 
               {/* Desktop Admin Account Table */}
               <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
                     <tr>
-                      <th className="px-4 py-2 font-bold">Name</th>
-                      <th className="px-4 py-2 font-bold">Email</th>
-                      <th className="px-4 py-2 font-bold">Status</th>
-                      <th className="px-4 py-2 font-bold">Last Login</th>
-                      <th className="px-4 py-2 text-right font-bold">Actions</th>
+                      <th className="px-4 py-3 font-bold">Name</th>
+                      <th className="px-4 py-3 font-bold">Email</th>
+                      <th className="px-4 py-3 font-bold">Status</th>
+                      <th className="px-4 py-3 font-bold">Last Login</th>
+                      <th className="px-4 py-3 text-right font-bold">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
@@ -3265,7 +3132,7 @@ const AdminPanel = () => {
                       const isSelf = u.email === admin?.email;
                       return (
                         <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
-                          <td className="px-4 py-2.5">
+                          <td className="px-4 py-3">
                             <button
                               type="button"
                               onClick={() => openUserDetails(u)}
@@ -3273,16 +3140,16 @@ const AdminPanel = () => {
                             >
                               {u.name}{' '}
                               {isSelf && (
-                                <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                                <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
                                   YOU
                                 </span>
                               )}
                             </button>
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-slate-700 dark:text-zinc-300">{u.email}</td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-4 py-3 font-mono text-slate-700 dark:text-zinc-300">{u.email}</td>
+                          <td className="px-4 py-3">
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                                 u.active !== false
                                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
                                   : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
@@ -3291,14 +3158,14 @@ const AdminPanel = () => {
                               {u.active !== false ? 'Active' : 'Disabled'}
                             </span>
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                          <td className="px-4 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">
                             {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
                           </td>
-                          <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                          <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => openUserDetails(u)}
-                              className="rounded border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                              className="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
                             >
                               Details →
                             </button>
@@ -3306,7 +3173,7 @@ const AdminPanel = () => {
                               type="button"
                               disabled={isSelf}
                               onClick={() => handleToggleAdminUser(u)}
-                              className="rounded border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200"
+                              className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200"
                             >
                               {u.active !== false ? 'Disable' : 'Enable'}
                             </button>
@@ -3314,7 +3181,7 @@ const AdminPanel = () => {
                               type="button"
                               disabled={isSelf}
                               onClick={() => confirmDeleteAdminUser(u)}
-                              className="rounded border border-rose-200 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40 dark:border-rose-900/50 dark:text-rose-400"
+                              className="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40 dark:border-rose-900/50 dark:text-rose-400"
                             >
                               Delete
                             </button>
@@ -3333,8 +3200,8 @@ const AdminPanel = () => {
         {activeTab === 'audit' && (
           <div className="space-y-4">
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
-                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
+                <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">
                   Admin Activity Audit Log ({auditTotal})
                 </span>
                 <input
@@ -3342,31 +3209,31 @@ const AdminPanel = () => {
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
                   placeholder="Filter action, admin, target..."
-                  className="h-7.5 w-full sm:w-64 rounded-lg border border-slate-300 bg-white px-2.5 text-[11.5px] font-medium dark:border-zinc-700 dark:bg-zinc-900"
+                  className="h-8 w-full sm:w-64 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
               {/* Mobile Audit Log Cards */}
               <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800">
                 {auditLogs.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-500">No admin actions recorded yet.</div>
+                  <div className="p-6 text-center text-sm text-slate-500">No admin actions recorded yet.</div>
                 ) : (
                   auditLogs.map((a) => (
-                    <div key={a.id} className="p-3 space-y-1">
+                    <div key={a.id} className="p-3.5 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                        <span className="rounded bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
                           {a.action}
                         </span>
-                        <span className="font-mono text-[10px] text-slate-400">
+                        <span className="font-mono text-xs text-slate-400">
                           {new Date(a.createdAt).toLocaleString()}
                         </span>
                       </div>
                       {a.target && (
-                        <div className="text-xs font-semibold text-slate-900 dark:text-white break-all">
+                        <div className="text-sm font-semibold text-slate-900 dark:text-white break-all">
                           {a.target}
                         </div>
                       )}
-                      <div className="font-mono text-[10.5px] text-slate-500 break-all">
+                      <div className="font-mono text-xs text-slate-500 break-all">
                         {a.adminEmail}
                         {a.details ? ` · ${a.details}` : ''}
                       </div>
@@ -3377,39 +3244,39 @@ const AdminPanel = () => {
 
               {/* Desktop Audit Log Table */}
               <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
                     <tr>
-                      <th className="px-4 py-2 font-bold">Time</th>
-                      <th className="px-4 py-2 font-bold">Admin</th>
-                      <th className="px-4 py-2 font-bold">Action</th>
-                      <th className="px-4 py-2 font-bold">Target</th>
-                      <th className="px-4 py-2 font-bold">Details</th>
+                      <th className="px-4 py-3 font-bold">Time</th>
+                      <th className="px-4 py-3 font-bold">Admin</th>
+                      <th className="px-4 py-3 font-bold">Action</th>
+                      <th className="px-4 py-3 font-bold">Target</th>
+                      <th className="px-4 py-3 font-bold">Details</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {auditLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                        <td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">
                           No admin actions recorded yet.
                         </td>
                       </tr>
                     ) : (
                       auditLogs.map((a) => (
                         <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
-                          <td className="px-4 py-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                          <td className="px-4 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">
                             {new Date(a.createdAt).toLocaleString()}
                           </td>
-                          <td className="px-4 py-2 font-mono text-[11px]">{a.adminEmail}</td>
-                          <td className="px-4 py-2">
-                            <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                          <td className="px-4 py-3 font-mono text-[13px]">{a.adminEmail}</td>
+                          <td className="px-4 py-3">
+                            <span className="rounded bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
                               {a.action}
                             </span>
                           </td>
-                          <td className="px-4 py-2 font-medium text-slate-800 dark:text-zinc-200">
+                          <td className="px-4 py-3 font-medium text-slate-800 dark:text-zinc-200">
                             {a.target || '—'}
                           </td>
-                          <td className="px-4 py-2 font-mono text-[11px] text-slate-500">{a.details || '—'}</td>
+                          <td className="px-4 py-3 font-mono text-xs text-slate-500">{a.details || '—'}</td>
                         </tr>
                       ))
                     )}
@@ -3840,9 +3707,86 @@ const AdminPanel = () => {
         </div>
       )}
 
+      {/* Mobile Slide-Over Navigation Drawer & Sticky Bottom Tab Bar */}
+      <AdminMobileDrawer
+        isOpen={mobileMenuOpen}
+        activeTab={activeTab}
+        counts={{
+          reports: reportsTotal,
+          subscribers: subsTotal,
+          visitors: visitorsTotal,
+          announcements: announcements.length,
+          emails: emailLogsTotal,
+          team: adminUsers.length,
+          audit: auditTotal,
+        }}
+        adminName={admin?.name}
+        adminEmail={admin?.email || loginEmail}
+        dbName={systemStatus?.database.name}
+        mailConfigured={systemStatus?.mail?.configured}
+        autoRefresh={autoRefresh}
+        theme={theme}
+        onClose={() => setMobileMenuOpen(false)}
+        onSelectTab={setActiveTab}
+        onOpenAccount={() => {
+          const selfUser = adminUsers.find((u) => u.email === admin?.email) || admin;
+          if (selfUser) openUserDetails(selfUser);
+          else setActiveTab('team');
+        }}
+        onToggleAutoRefresh={() => setAutoRefresh((v) => !v)}
+        onToggleTheme={toggleTheme}
+        onLogout={handleLogout}
+      />
+
+      <AdminMobileBottomBar
+        activeTab={activeTab}
+        counts={{
+          reports: reportsTotal,
+          subscribers: subsTotal,
+          visitors: visitorsTotal,
+          announcements: announcements.length,
+          emails: emailLogsTotal,
+          team: adminUsers.length,
+          audit: auditTotal,
+        }}
+        drawerOpen={mobileMenuOpen}
+        onSelectTab={setActiveTab}
+        onOpenMenu={() => setMobileMenuOpen(true)}
+      />
+
+      {/* Separate Subscriber Modals */}
+      <AddSubscriberModal
+        isOpen={addSubModalOpen}
+        onClose={() => setAddSubModalOpen(false)}
+        onSubmit={handleManualAddSub}
+      />
+
+      <BroadcastEmailModal
+        isOpen={broadcastModalOpen}
+        activeSubscriberCount={stats?.subscribers.active ?? 0}
+        sending={sendingMail}
+        onClose={() => setBroadcastModalOpen(false)}
+        onRequestBroadcast={requestBroadcastEmail}
+      />
+
+      <BulkImportSubscribersModal
+        isOpen={bulkImportModalOpen}
+        importing={importingSubs}
+        onClose={() => setBulkImportModalOpen(false)}
+        onImport={handleBulkImportSubs}
+      />
+
+      <TestEmailModal
+        isOpen={testEmailModalOpen}
+        defaultEmail={admin?.email || 'contact@mahabub.bd'}
+        sending={sendingMail}
+        onClose={() => setTestEmailModalOpen(false)}
+        onSend={handleSendTestEmail}
+      />
+
       {/* Confirmation Dialog Modal */}
       {confirmDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs">
           <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 space-y-4">
             <div>
               <h2 className="text-sm font-extrabold text-slate-950 dark:text-white">{confirmDialog.title}</h2>

@@ -11,11 +11,11 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@nestjs/common": "^11.1.0",
-    "@nestjs/config": "^4.0.2",
-    "@nestjs/core": "^11.1.0",
-    "@nestjs/platform-express": "^11.1.0",
-    "@nestjs/typeorm": "^11.0.0",
+    "@nestjs/common": "^12.8.0",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.8.0",
+    "@nestjs/platform-express": "^12.8.0",
+    "@nestjs/typeorm": "^12.0.4",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "pg": "^8.16.0",
@@ -27,6 +27,6 @@
     "@types/express": "^5.0.0",
     "@types/node": "^22.15.0",
     "@types/pg": "^8.11.11",
-    "typescript": "^5.8.3"
+    "typescript": "^6.0.3"
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useToast } from '../contexts/ToastContext';
 import { menuItems } from '../data';
 import { API_BASE_URL as API_BASE } from '../utils/apiBase';
 
@@ -15,6 +16,7 @@ export const FeedbackBugModal = ({
   defaultTab = 'bug',
   defaultToolId = '',
 }: FeedbackBugModalProps) => {
+  const toast = useToast();
   const [type, setType] = useState<'bug' | 'feedback'>(defaultTab);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -76,13 +78,16 @@ export const FeedbackBugModal = ({
         const msg = Array.isArray(data.message) ? data.message.join(', ') : data.message || data.error;
         throw new Error(msg || `Submission failed (HTTP ${res.status})`);
       }
-      setSuccessMsg(data.message || 'Submitted successfully! Thank you.');
+      const okMessage = data.message || 'Submitted successfully! Thank you.';
+      setSuccessMsg(okMessage);
+      toast.success(type === 'bug' ? 'Bug report submitted' : 'Feedback sent', okMessage);
       setTitle('');
       setDescription('');
     } catch (err) {
-      setError(
-        (err as Error).message || 'Could not reach backend API. Make sure NestJS server is running on port 8080.'
-      );
+      const errMessage =
+        (err as Error).message || 'Could not reach backend API. Make sure NestJS server is running on port 8080.';
+      setError(errMessage);
+      toast.error('Submission failed', errMessage);
     } finally {
       setSubmitting(false);
     }

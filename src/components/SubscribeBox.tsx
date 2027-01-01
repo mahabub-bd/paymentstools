@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
+import { useToast } from '../contexts/ToastContext';
 import { API_BASE_URL as API_BASE } from '../utils/apiBase';
 
 export const SubscribeBox = () => {
+  const toast = useToast();
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,12 +32,16 @@ export const SubscribeBox = () => {
         const msg = Array.isArray(data.message) ? data.message.join(', ') : data.message || data.error;
         throw new Error(msg || `Subscription failed (HTTP ${res.status})`);
       }
-      setMessage(data.message || 'Subscribed successfully!');
+      const successMessage = data.message || 'Subscribed successfully!';
+      setMessage(successMessage);
+      toast.success('Subscribed!', successMessage);
       setEmail('');
       setName('');
     } catch (err) {
+      const errorMessage = (err as Error).message || 'Could not subscribe right now.';
       setIsError(true);
-      setMessage((err as Error).message || 'Could not subscribe right now.');
+      setMessage(errorMessage);
+      toast.error('Subscription failed', errorMessage);
     } finally {
       setLoading(false);
     }

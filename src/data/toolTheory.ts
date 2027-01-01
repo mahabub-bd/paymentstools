@@ -190,6 +190,66 @@ export const TOOL_THEORY: Record<string, ToolTheoryEntry> = {
       },
     ],
   },
+  cavvcalc: {
+    standard: 'Visa Secure · EMV 3DS 2.x · CAVV Usage 3, Version 7 (PA)',
+    columns: [
+      {
+        heading: '1. Dynamic Linking (PSD2 / SCA)',
+        body: 'CAVV Version 7 (Payment Authentication) binds the PAN, authentication result & method, ECI, 2-byte Seed, 12-digit minor-unit Amount (5-byte hex), 3-digit ISO currency, Julian Day (DDD), and 3DS protocol version into a 20-byte cryptogram.',
+        highlights: ['Output is 20 bytes = 40 hex chars or 28 Base64 chars', 'Carried in 3DS ARes/RReq authenticationValue & ISO 8583 DE 126.9', 'Byte 15 encodes Version 7 + Protocol Version (e.g. 0x74 = EMV 3DS 2.1.x)'],
+      },
+      {
+        heading: '2. Retail MAC Computation',
+        body: 'Uses a 16-byte (32 hex) double-length 3DES CAVV Key (KA || KB) with ISO/IEC 9797-1 Algorithm 3 Retail MAC across the PAN, auth/ECI/seed metadata, and supplementary amount/currency/date block.',
+        highlights: ['Single-DES CBC with KA over all 8-byte blocks', 'Final block: DES Decrypt with KB, then DES Encrypt with KA', 'Key Set 01–08 = Issuer Keys · 10–11 = Visa Attempts Server Keys'],
+      },
+      {
+        heading: '3. Verification & Liability Shift',
+        body: 'During authorization, the issuer or VisaNet re-computes the CAVV using the matching Key Set and verifies dynamic linking against the authorization amount, currency, and date.',
+        highlights: ['ECI 05 = Authenticated (Status Y) — Issuer liability shift', 'ECI 06 = Attempted (Status A) — Attempts proof', 'ECI 07 = Not authenticated — Merchant liability'],
+      },
+    ],
+  },
+  spaaav: {
+    standard: 'Mastercard SecureCode / Identity Check · SPA AAV (CVC2) · UCAF',
+    columns: [
+      {
+        heading: '1. 20-Byte SPA AAV Layout',
+        body: 'Mastercard SPA AAV packs a 1-byte Control Byte (Mode), 8-byte SHA-1 Merchant Name hash, 1-byte ACS ID, 1-byte Authentication Method & Key ID, 4-byte Sequence Number, and 5-byte cryptographic MAC into 20 bytes (28 Base64 chars).',
+        highlights: ["x'86' = Attempted (UCAF Indicator 1 / ECI 01)", "x'8C' = Authenticated (UCAF Indicator 2 / ECI 02)", 'Carried in ISO 8583 DE 48 Subfield 43 (UCAF)'],
+      },
+      {
+        heading: '2. Merchant Binding & Sequence Counter',
+        body: 'Hashing the ASCII Merchant Name (up to 40 chars) via SHA-1 binds the AAV to the specific merchant storefront, while the 4-byte ACS Sequence Number prevents replay attacks.',
+        highlights: ['ACS ID 8 typically designates Mastercard Attempts Server', 'Key Identifier (0–F) selects the issuer SPA key slot', 'Base64 encoding converts 20 bytes into 28 printable characters'],
+      },
+      {
+        heading: '3. 3DES Retail MAC & CVC2',
+        body: 'Uses a 16-byte double-length 3DES key (KA || KB) to compute an ISO/IEC 9797-1 Algorithm 3 Retail MAC across the PAN and 15-byte AAV header, binding cardholder identity to the UCAF cryptogram.',
+        highlights: ['Single-DES CBC with KA, followed by DES_DEC(KB) and DES_ENC(KA)', 'Leftmost 5 bytes form Bytes 15–19 of the AAV', 'Verify 16-byte key integrity via 6-hex-digit 3DES KCV'],
+      },
+    ],
+  },
+  dcvvcalc: {
+    standard: 'Visa Contactless Payment Specification (VCPS) · Dynamic CVV (dCVV)',
+    columns: [
+      {
+        heading: '1. Why Dynamic CVV?',
+        body: 'Static Track 2 CVV1 never changes and can be skimmed or replayed. dCVV injects the card\'s monotonically increasing Application Transaction Counter (ATC, Tag 9F36) so every contactless tap produces a unique 3-digit code.',
+        highlights: ['Used in Visa contactless MSD / dynamic Track 2 & display cards', 'ATC is a 2-byte (4 hex) counter incremented on each tap', 'Prevents replay attacks if Track 2 data is intercepted'],
+      },
+      {
+        heading: '2. MDK → UDK Key Derivation',
+        body: 'Derives a card-unique 16-byte 3DES key (UDK) from the issuer\'s 16-byte MDK using EMV Option A over the rightmost 16 digits of PAN || PSN (00) and its bitwise complement, adjusted to DES odd parity.',
+        highlights: ['UDK_L = 3DES_ENC(Y, MDK) · UDK_R = 3DES_ENC(Y ⊕ FF..FF, MDK)', 'Split into 8-byte Key A and 8-byte Key B', 'Verify key integrity via 6-hex-digit 3DES KCV'],
+      },
+      {
+        heading: '3. 3DES CBC-MAC & Decimalization',
+        body: 'Concatenates PAN + Expiry (YYMM) + Service Code + ATC, zero-pads to 16 bytes (Block 1 || Block 2), runs Visa 3DES CBC-MAC with Key A/B, and applies standard Visa decimalization (0–9 first, then A–F minus 10).',
+        highlights: ['First 3 decimalized digits form the 3-digit dCVV', 'Matches Visa / Thales payShield CVV decimalization rules', 'Use ATC +1 to simulate consecutive contactless taps'],
+      },
+    ],
+  },
   cvvcalc: {
     standard: 'Visa CVV / CVV2 / iCVV · MasterCard CVC / CVC2 · 3DES',
     columns: [
@@ -567,6 +627,26 @@ export const TOOL_THEORY: Record<string, ToolTheoryEntry> = {
         heading: '3. Byte Order & Padding',
         body: 'Network protocols (ISO 8583 TCP headers, EMV BER-TLV lengths, HSM payloads) use Big-Endian (network byte order, MSB first).',
         highlights: ['2-byte length 0x0100 = 256 bytes', 'UTF-8 / ASCII matches 1:1 for 0x20–0x7E', 'Verify EBCDIC codepage CP037/CP500 on mainframe logs'],
+      },
+    ],
+  },
+  bitwise: {
+    standard: 'IEEE / ISO Bitwise Logic · 8–128 Bit · Two\'s Complement · EMV Byte/Bit',
+    columns: [
+      {
+        heading: '1. Bitmasking in Payment Protocols',
+        body: 'EMV flags (TVR Tag 95, TSI Tag 9B, AIP Tag 82, CVR) and ISO 8583 bitmaps pack boolean flags into individual bits. Use AND (&) to test masks, OR (|) to set flags, and NOT (~) to invert.',
+        highlights: ['EMV specs number bytes 1..N and bits b8 (MSB) down to b1 (LSB)', 'ISO 8583 Primary Bitmap = 64 bits (8 bytes); bit 1 signals Secondary Bitmap', 'DES odd parity uses bitmask 0xFE to clear LSB parity bits'],
+      },
+      {
+        heading: '2. XOR, Shifts & Rotates',
+        body: 'XOR (^) underpins ISO 9564-1 Format 0 PIN blocks, key-component ceremonies, CBC chaining, and LRC checksums. Logical/arithmetic shifts and circular rotates (ROL/ROR) appear in symmetric ciphers and checksums.',
+        highlights: ['Self-inverse: (A ^ B) ^ B = A', 'Hamming distance = popcount(A ^ B) (count of differing bits)', 'SAR preserves the MSB sign bit; SHR zero-fills from the left'],
+      },
+      {
+        heading: '3. Endianness & Two\'s Complement',
+        body: 'Financial networks transmit multi-byte integers in Big-Endian (network byte order), whereas x86/ARM CPUs store values Little-Endian. Use BSWAP to convert byte order and Two\'s Complement (-A) for signed integers.',
+        highlights: ['BSWAP(0xDEADBEEF) = 0xEFBEADDE', 'Two\'s complement: -A = (~A + 1) mod 2^N', 'Supports 8, 16, 32, 64, and 128-bit unsigned & signed inspection'],
       },
     ],
   },

@@ -1,0 +1,116 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+
+interface TestEmailModalProps {
+  isOpen: boolean;
+  defaultEmail?: string;
+  sending: boolean;
+  onClose: () => void;
+  onSend: (email: string) => Promise<boolean>;
+}
+
+export function TestEmailModal({
+  isOpen,
+  defaultEmail = 'contact@mahabub.bd',
+  sending,
+  onClose,
+  onSend,
+}: TestEmailModalProps) {
+  const [email, setEmail] = useState(defaultEmail);
+
+  useEffect(() => {
+    if (isOpen && !email) {
+      setEmail(defaultEmail);
+    }
+  }, [isOpen, defaultEmail, email]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !sending) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, sending, onClose]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || sending) return;
+    const ok = await onSend(email.trim());
+    if (ok) {
+      onClose();
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs"
+      onClick={() => !sending && onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="test-email-modal-title"
+    >
+      <form
+        onSubmit={handleSubmit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 space-y-4"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 id="test-email-modal-title" className="text-sm font-extrabold text-slate-950 dark:text-white">
+              Test ZeptoMail Delivery
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+              Send a quick diagnostic email to confirm ZeptoMail credentials and inbox delivery.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={sending}
+            onClick={onClose}
+            className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+            aria-label="Close modal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-bold text-slate-700 dark:text-zinc-300 mb-1">
+            Recipient Email *
+          </label>
+          <input
+            type="email"
+            required
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="recipient@domain.com"
+            className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+          />
+        </div>
+
+        <div className="flex justify-end gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+          <button
+            type="button"
+            disabled={sending}
+            onClick={onClose}
+            className="h-9 rounded-lg border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={sending || !email.trim()}
+            className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            {sending ? 'Sending...' : 'Send Test Email'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

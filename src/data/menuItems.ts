@@ -36,6 +36,8 @@ export const menuItems: MenuItem[] = [
   { id: 'emvkeyscript', label: 'EMV UDK & Scripts', icon: '🔑', category: 'emv', group: 'Cryptography', description: 'Derive UDK (Opt A/B), SK-AC/SMI/SMC & build Tag 91 ARPC + Tag 71/72 Scripts', shortcut: '' },
   { id: 'threeds2', label: '3DS 2.x Inspector', icon: '🛡️', category: 'emv', group: 'Cryptography', description: 'Parse AReq/ARes/CReq/CRes/RReq/RRes JSON, ECI, transStatus & CAVV', shortcut: '' },
   { id: 'cavv', label: 'CAVV Decoder', icon: '🔐', category: 'emv', group: 'Cryptography', description: 'Decode Cardholder Authentication Verification Value', shortcut: 'z' },
+  { id: 'cavvcalc', label: 'CAVV v7 (PA) Calc', icon: '🛡️', category: 'emv', group: 'Cryptography', description: 'Calculate Visa 3DS 2.x CAVV Version 7 (PA) in Hex & Base64', shortcut: '' },
+  { id: 'spaaav', label: 'SPA AAV (CVC2) Calc', icon: '🔐', category: 'emv', group: 'Cryptography', description: 'Calculate Mastercard SPA AAV (CVC2) 20-byte / Base64 UCAF token', shortcut: '' },
   { id: 'tvr', label: 'TVR', icon: '🧾', category: 'emv', group: 'Data Decoders', description: 'Tag 95 decoder', shortcut: 'v' },
   { id: 'cvmresults', label: 'CVM Results', icon: '✅', category: 'emv', group: 'Data Decoders', description: 'Tag 9F34 decoder', shortcut: 'y' },
   { id: 'aip', label: 'AIP', icon: '🧩', category: 'emv', group: 'Data Decoders', description: 'Tag 82 decoder', shortcut: 'u' },
@@ -58,6 +60,7 @@ export const menuItems: MenuItem[] = [
   { id: 'visapvv', label: 'Visa PVV', icon: '💳', category: 'pin', group: 'Verification Values', description: 'Visa PIN Verification Value', shortcut: '0' },
   { id: 'ibm3624', label: 'IBM 3624 PIN Offset', icon: '🔢', category: 'pin', group: 'Verification Values', description: 'IBM 3624 Natural PIN, Offset & Verification', shortcut: '' },
   { id: 'cvvcalc', label: 'CVV Calculator', icon: '🔢', category: 'pin', group: 'Verification Values', description: 'Calculate CVV/CVC values', shortcut: 'c' },
+  { id: 'dcvvcalc', label: 'dCVV Calculator', icon: '⚡', category: 'pin', group: 'Verification Values', description: 'Calculate dynamic CVV (dCVV) from PAN, Expiry, Service Code, ATC & MDK', shortcut: '' },
 
   // Reference
   { id: 'servicecode', label: 'Service Codes', icon: '🔑', category: 'reference', group: 'Card References', description: 'Card service codes reference', shortcut: 'w' },
@@ -75,4 +78,5 @@ export const menuItems: MenuItem[] = [
   { id: 'trackgen', label: 'Track Generator', icon: '💳', category: 'utilities', group: 'Generators', description: 'Generate card Track 1 & Track 2 data', shortcut: 'f' },
   { id: 'cardgen', label: 'Card Generator', icon: '🎴', category: 'utilities', group: 'Generators', description: 'Generate test card numbers', shortcut: 'g' },
   { id: 'converter', label: 'Converters', icon: '🔄', category: 'utilities', group: 'Converters', description: 'Hex, ASCII, Base64 converters', shortcut: 't' },
+  { id: 'bitwise', label: 'Bitwise Calculator', icon: '⚡', category: 'utilities', group: 'Converters', description: 'AND, OR, XOR, NOT, shifts, rotates, endian swap & clickable 8–128b bit grid', shortcut: '' },
 ];

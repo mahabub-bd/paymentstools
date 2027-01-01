@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'Payment Workbench (paybench.dev) — 53 free, open-source, 100% browser-based ISO 8583 parser & bitmap editor, DE 55 EMV TLV inspector, Visa PVV, CVV, PIN block (Fmt 0/1/3/4 AES), DUKPT, TR-31, 3DS 2.x, BanglaQR, and HSM utilities.',
+    'Payment Workbench (paybench.dev) — 57 free, open-source, 100% browser-based ISO 8583 parser & bitmap editor, DE 55 EMV TLV inspector, Visa PVV, CVV, dCVV, CAVV v7 (PA), Mastercard SPA AAV, PIN block (Fmt 0/1/3/4 AES), DUKPT, TR-31, 3DS 2.x, BanglaQR, Bitwise calculator, and HSM utilities.',
   keywords: BASE_KEYWORDS,
   authors: [{ name: SITE_AUTHOR, url: 'https://github.com/mahabub-bd' }],
   creator: SITE_AUTHOR,
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: `${SITE_NAME} — ISO 8583, EMV, HSM & PIN Engineering Tools`,
     description:
-      '53 open-source payment systems utilities running locally in your browser at paybench.dev: ISO 8583, EMV TLV/DE 55, Visa PVV, DUKPT, TR-31, 3DS 2.x, Key Ceremony, and BanglaQR.',
+      '57 open-source payment systems utilities running locally in your browser at paybench.dev: ISO 8583, EMV TLV/DE 55, Visa PVV, dCVV, CAVV v7, Mastercard SPA AAV, DUKPT, TR-31, 3DS 2.x, Key Ceremony, Bitwise Calculator, and BanglaQR.',
   },
   twitter: {
     card: 'summary_large_image',

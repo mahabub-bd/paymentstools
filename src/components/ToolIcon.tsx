@@ -124,6 +124,18 @@ export const ToolIcon = ({ toolId, category, className = 'h-4 w-4' }: ToolIconPr
     );
   }
 
+  // Bitwise Calculator (binary 1/0 & logic gate)
+  if (toolId === 'bitwise') {
+    return (
+      <svg {...props}>
+        <rect x="3" y="4" width="7" height="7" rx="1.5" />
+        <path d="M16 4v7M14.5 5.5L16 4M14 11h4" />
+        <path d="M6.5 13v7M5 14.5L6.5 13M4.5 20h4" />
+        <rect x="14" y="13" width="7" height="7" rx="1.5" />
+      </svg>
+    );
+  }
+
   // Globe (Currency & Country)
   if (toolId === 'iso4217') {
     return (
@@ -159,7 +171,9 @@ export const ToolIcon = ({ toolId, category, className = 'h-4 w-4' }: ToolIconPr
     toolId === 'desaes' ||
     toolId === 'maccalculator' ||
     toolId === 'emvcryptogram' ||
-    toolId === 'cavv'
+    toolId === 'cavv' ||
+    toolId === 'cavvcalc' ||
+    toolId === 'spaaav'
   ) {
     return (
       <svg {...props}>

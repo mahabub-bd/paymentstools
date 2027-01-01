@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useToast } from '../contexts/ToastContext';
 import { menuItems, TOOL_CATEGORIES } from '../data';
 import { useToolPreferences } from '../hooks/useToolPreferences';
 import { AboutModal } from './AboutModal';
@@ -18,6 +19,7 @@ export type HomeCategoryFilter = 'all' | 'pinned' | keyof typeof TOOL_CATEGORIES
 
 const HomePage = () => {
   const router = useRouter();
+  const toast = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<HomeCategoryFilter>('all');
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -28,6 +30,26 @@ const HomePage = () => {
   const toolsSectionRef = useRef<HTMLElement>(null);
 
   const { favorites, recentTools, toggleFavorite, recordRecent, clearRecent } = useToolPreferences();
+
+  const handleToggleFavorite = useCallback(
+    (toolId: string) => {
+      const item = menuItems.find((m) => m.id === toolId);
+      const isCurrentlyFav = favorites.includes(toolId);
+      toggleFavorite(toolId);
+      const label = item?.label || toolId;
+      if (isCurrentlyFav) {
+        toast.info('Removed from favorites', label);
+      } else {
+        toast.success('Added to favorites', label);
+      }
+    },
+    [favorites, toggleFavorite, toast]
+  );
+
+  const handleClearRecent = useCallback(() => {
+    clearRecent();
+    toast.info('Cleared recent tools');
+  }, [clearRecent, toast]);
 
   // Global keyboard shortcuts: Ctrl+K / Cmd+K for Command Palette, '/' for inline search
   useEffect(() => {
@@ -105,8 +127,8 @@ const HomePage = () => {
             onCategoryChange={setActiveCategory}
             favorites={favorites}
             recentTools={recentTools}
-            onToggleFavorite={toggleFavorite}
-            onClearRecent={clearRecent}
+            onToggleFavorite={handleToggleFavorite}
+            onClearRecent={handleClearRecent}
             onOpenTool={handleOpenTool}
             searchInputRef={searchInputRef}
           />
@@ -142,7 +164,7 @@ const HomePage = () => {
         favorites={favorites}
         recentTools={recentTools}
         onSelectTool={handleOpenTool}
-        onToggleFavorite={toggleFavorite}
+        onToggleFavorite={handleToggleFavorite}
       />
     </div>
   );

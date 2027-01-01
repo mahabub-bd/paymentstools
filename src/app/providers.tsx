@@ -3,6 +3,7 @@
 import { Analytics } from '@vercel/analytics/react';
 import { useEffect, type ReactNode } from 'react';
 import { ThemeProvider } from '../contexts/ThemeContext';
+import { ToastProvider } from '../contexts/ToastContext';
 
 export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -15,8 +16,10 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <ThemeProvider>
-      <Analytics />
-      {children}
+      <ToastProvider>
+        <Analytics />
+        {children}
+      </ToastProvider>
     </ThemeProvider>
   );
 }
