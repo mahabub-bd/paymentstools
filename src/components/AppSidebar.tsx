@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { BrandLogo } from './BrandLogo';
 
 interface MenuItem {
@@ -257,7 +259,7 @@ export const AppSidebar = ({
           {expanded ? (
             <div className="flex items-center justify-between gap-2">
               <Link
-                to="/"
+                href="/"
                 className="flex min-w-0 items-center rounded-md px-1 py-0.5 transition-opacity hover:opacity-80"
                 title="Back to Home"
               >
@@ -285,7 +287,7 @@ export const AppSidebar = ({
           ) : (
             <div className="flex flex-col items-center gap-2">
               <Link
-                to="/"
+                href="/"
                 className="flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-slate-100 dark:hover:bg-zinc-900"
                 title="Back to Home"
               >
@@ -551,7 +553,7 @@ export const AppSidebar = ({
           {expanded ? (
             <div className="flex items-center justify-between gap-1">
               <Link
-                to="/"
+                href="/"
                 className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
                 title="Home"
               >

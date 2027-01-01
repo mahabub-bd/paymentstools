@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { useTheme } from '../contexts/ThemeContext';
 import { TOOL_CATEGORIES } from '../data';
 import { BrandLogo } from './BrandLogo';
@@ -26,24 +28,27 @@ export const HomePageHeader = ({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/75 bg-white/80 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/80">
-      <div className="mx-auto flex h-14 w-full max-w-400 items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 xl:px-10">
+      <div className="mx-auto flex h-14 w-full max-w-400 items-center justify-between gap-2 lg:gap-3 px-3 sm:px-6 lg:px-8 xl:px-10">
         {/* Left: Brand & Tool Count */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <Link to="/" className="flex items-center shrink-0">
-            <BrandLogo className="h-7 sm:h-8 w-auto" />
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <Link href="/" className="flex items-center shrink-0">
+            <BrandLogo className="h-7 sm:h-7.5 w-auto" />
           </Link>
-          <span className="hidden h-4 w-px bg-slate-200 sm:inline-block dark:bg-zinc-800" />
-          <span className="hidden rounded-full border border-blue-200/80 bg-blue-50/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700 sm:inline-block dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
+          <span className="hidden h-4 w-px bg-slate-200 sm:inline-block xl:hidden 2xl:inline-block dark:bg-zinc-800" />
+          <span className="hidden rounded-full border border-blue-200/80 bg-blue-50/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold whitespace-nowrap text-blue-700 sm:inline-block xl:hidden 2xl:inline-block dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
             {totalTools} tools
           </span>
         </div>
 
         {/* Center: Quick Category Navigation (xl+) */}
-        <nav className="hidden xl:flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 dark:border-zinc-800 dark:bg-zinc-900/70" aria-label="Tool categories">
+        <nav
+          className="hidden xl:flex min-w-0 items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 overflow-x-auto dark:border-zinc-800 dark:bg-zinc-900/70"
+          aria-label="Tool categories"
+        >
           <button
             type="button"
             onClick={() => onSelectCategory('all')}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 2xl:px-3 py-1 text-[11.5px] 2xl:text-xs font-semibold transition-all ${
               activeCategory === 'all'
                 ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
                 : 'text-slate-600 hover:text-slate-950 dark:text-zinc-300 dark:hover:text-white'
@@ -56,7 +61,7 @@ export const HomePageHeader = ({
               key={catId}
               type="button"
               onClick={() => onSelectCategory(catId as keyof typeof TOOL_CATEGORIES)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-2.5 2xl:px-3 py-1 text-[11.5px] 2xl:text-xs font-semibold transition-all ${
                 activeCategory === catId
                   ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
                   : 'text-slate-600 hover:text-slate-950 dark:text-zinc-300 dark:hover:text-white'
@@ -68,26 +73,26 @@ export const HomePageHeader = ({
         </nav>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-8 w-8 sm:w-auto items-center justify-center sm:justify-start gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 sm:px-3 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-950 dark:hover:text-white"
+            className="inline-flex h-8 w-8 sm:w-auto items-center justify-center sm:justify-start gap-1.5 rounded-full border border-slate-200/90 bg-slate-50/90 sm:px-2.5 text-xs font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-950 dark:hover:text-white"
             title="Quick jump (Ctrl+K)"
             aria-label="Quick jump"
           >
             <svg className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <span className="hidden md:inline">Quick jump...</span>
+            <span className="hidden md:inline xl:hidden 2xl:inline">Quick jump...</span>
             <kbd className="hidden sm:inline-block rounded-full border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
               Ctrl K
             </kbd>
           </button>
 
           <Link
-            to={`/app/${primaryToolId}`}
-            className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-3.5 text-xs font-bold text-white shadow-xs transition-all hover:from-blue-700 hover:to-cyan-700 dark:from-blue-500 dark:to-cyan-500"
+            href={`/app/${primaryToolId}`}
+            className="hidden sm:inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-3 text-xs font-bold text-white shadow-xs transition-all hover:from-blue-700 hover:to-cyan-700 dark:from-blue-500 dark:to-cyan-500"
           >
             Workspace
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -95,7 +100,7 @@ export const HomePageHeader = ({
             </svg>
           </Link>
 
-          <BuyMeCoffeeButton variant="pill" label="Support" className="hidden md:inline-flex h-8 px-3 text-xs" />
+          <BuyMeCoffeeButton variant="pill" label="Support" className="hidden md:inline-flex xl:hidden 2xl:inline-flex h-8 px-3 text-xs whitespace-nowrap" />
 
           <a
             href="https://github.com/mahabub-bd/paymentstools"

@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
 
 const FAVORITES_KEY = 'paymentstools:favorites';
@@ -6,6 +8,7 @@ const MAX_RECENT = 5;
 const PREFS_EVENT = 'paymentstools:prefs-updated';
 
 function readStorageArray(key: string): string[] {
+  if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return [];
@@ -17,6 +20,7 @@ function readStorageArray(key: string): string[] {
 }
 
 function writeStorageArray(key: string, value: string[]) {
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
     window.dispatchEvent(new CustomEvent(PREFS_EVENT));
@@ -26,8 +30,8 @@ function writeStorageArray(key: string, value: string[]) {
 }
 
 export function useToolPreferences() {
-  const [favorites, setFavorites] = useState<string[]>(() => readStorageArray(FAVORITES_KEY));
-  const [recentTools, setRecentTools] = useState<string[]>(() => readStorageArray(RECENT_KEY));
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [recentTools, setRecentTools] = useState<string[]>([]);
 
   useEffect(() => {
     const sync = () => {
@@ -35,6 +39,7 @@ export function useToolPreferences() {
       setRecentTools(readStorageArray(RECENT_KEY));
     };
 
+    sync();
     window.addEventListener(PREFS_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {

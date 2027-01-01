@@ -1,5 +1,7 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { saveWebHandoff } from '../utils/toolChaining';
 import {
   CARD_NETWORK_THEMES,
@@ -209,7 +211,7 @@ const buildCard = (
 };
 
 const CardGenerator = ({ className = '' }: { className?: string }) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [selectedType, setSelectedType] = useState<CardNetworkId>('visa');
   const [customBin, setCustomBin] = useState('');
   const [lengthMode, setLengthMode] = useState<'standard' | '16' | '19'>('standard');
@@ -451,7 +453,7 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
                         cvv: card.cvv,
                         serviceCode: card.serviceCode,
                       });
-                      navigate('/app/pinblock');
+                      router.push('/app/pinblock');
                     }}
                     className="px-2 py-0.5 text-[11px] font-semibold rounded border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white"
                     title="Send PAN to PIN Block Calculator"
@@ -469,7 +471,7 @@ const CardGenerator = ({ className = '' }: { className?: string }) => {
                         cvv: card.cvv,
                         serviceCode: card.serviceCode,
                       });
-                      navigate('/app/panbin');
+                      router.push('/app/panbin');
                     }}
                     className="px-2 py-0.5 text-[11px] font-semibold rounded border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 hover:bg-violet-600 hover:text-white"
                     title="Inspect PAN / BIN & Luhn"

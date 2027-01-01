@@ -1,0 +1,63 @@
+# syntax=docker/dockerfile:1
+
+# -----------------------------------------------------------------------------
+# Stage 1: Build Next.js App Router production standalone bundle
+# -----------------------------------------------------------------------------
+FROM node:24-alpine AS builder
+
+WORKDIR /app
+
+# Enable pnpm via Corepack for reproducible lockfile installs
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+# Install dependencies first for optimal Docker layer caching
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+# Copy Next.js config, public assets, and application source
+COPY next.config.mjs tsconfig.json postcss.config.js tailwind.config.js ./
+COPY public ./public
+COPY src ./src
+
+# Backend API URL (supports both NEXT_PUBLIC_API_BASE_URL and legacy VITE_API_BASE_URL)
+ARG NEXT_PUBLIC_API_BASE_URL=""
+ARG VITE_API_BASE_URL=""
+ARG NEXT_PUBLIC_SITE_URL="https://paybench.dev"
+
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
+    VITE_API_BASE_URL=$VITE_API_BASE_URL \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_OUTPUT_STANDALONE=1 \
+    NEXT_TELEMETRY_DISABLED=1
+
+RUN pnpm run build
+
+# -----------------------------------------------------------------------------
+# Stage 2: Production Next.js standalone runtime (SSR + Static SEO pages)
+# -----------------------------------------------------------------------------
+FROM node:24-alpine AS runtime
+
+LABEL org.opencontainers.image.title="Payment Workbench" \
+      org.opencontainers.image.description="Open-source ISO 8583, EMV, HSM & PIN engineering workbench (Next.js App Router)" \
+      org.opencontainers.image.url="https://paybench.dev" \
+      org.opencontainers.image.source="https://github.com/mahabub-bd/paymentstools"
+
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0 \
+    PORT=8080 \
+    NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+
+USER node
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1
+
+CMD ["node", "server.js"]

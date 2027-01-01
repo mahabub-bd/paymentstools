@@ -1,20 +1,28 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
+import { TOOL_CATEGORIES } from '../data';
 import { APP_VERSION } from './AboutModal';
 import { BrandLogo } from './BrandLogo';
 import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
+import { SubscribeBox } from './SubscribeBox';
 import { VisitorCounter } from './VisitorCounter';
 
 interface HomePageFooterProps {
   primaryToolId: string;
   onOpenPalette: () => void;
   onOpenAbout: () => void;
+  onOpenFeedback: (tab?: 'bug' | 'feedback') => void;
 }
 
-export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: HomePageFooterProps) => {
+export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout, onOpenFeedback }: HomePageFooterProps) => {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+      {/* Newsletter / Updates Subscribe Strip */}
+      <SubscribeBox />
+
       {/* Open-Source Support Strip */}
       <div className="border-b border-slate-200/80 bg-slate-50/80 dark:border-zinc-800/80 dark:bg-zinc-900/40">
         <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
@@ -39,6 +47,27 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: Ho
         </div>
       </div>
 
+      {/* Category Hubs Navigation Strip (SEO + Quick Directory) */}
+      <nav
+        aria-label="Payment tool categories"
+        className="border-b border-slate-200/70 bg-white dark:border-zinc-800/70 dark:bg-zinc-950"
+      >
+        <div className="mx-auto flex w-full max-w-400 flex-wrap items-center justify-center sm:justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8 xl:px-10 text-xs">
+          <span className="font-bold text-slate-500 dark:text-zinc-400">Tool Categories:</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+            {Object.entries(TOOL_CATEGORIES).map(([catId, cat]) => (
+              <Link
+                key={catId}
+                href={`/category/${catId}`}
+                className="font-semibold text-slate-600 transition-colors hover:text-blue-600 dark:text-zinc-300 dark:hover:text-cyan-400"
+              >
+                {cat.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </nav>
+
       <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
           <BrandLogo className="h-7 w-auto" />
@@ -54,7 +83,7 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: Ho
 
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-600 dark:text-zinc-300">
           <Link
-            to={`/app/${primaryToolId}`}
+            href={`/app/${primaryToolId}`}
             className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
           >
             Workspace
@@ -70,11 +99,34 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout }: Ho
           <span aria-hidden="true">·</span>
           <button
             type="button"
+            onClick={() => onOpenFeedback('bug')}
+            className="transition-colors hover:text-rose-600 dark:hover:text-rose-400"
+          >
+            Report Bug
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => onOpenFeedback('feedback')}
+            className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+          >
+            Feedback
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
             onClick={onOpenAbout}
             className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
           >
             About
           </button>
+          <span aria-hidden="true">·</span>
+          <Link
+            href="/admin"
+            className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"
+          >
+            Admin
+          </Link>
           <span aria-hidden="true">·</span>
           <a
             href="https://github.com/mahabub-bd/paymentstools"

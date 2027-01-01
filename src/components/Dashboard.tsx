@@ -1,5 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+'use client';
+
+import dynamic from 'next/dynamic';
+import { usePathname, useRouter } from 'next/navigation';
+import { type ComponentType, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import type { MenuItem } from '../data';
 import { menuItems, TOOL_CATEGORIES } from '../data';
@@ -10,62 +13,9 @@ import { AppFooter } from './AppFooter';
 import { AppHeader } from './AppHeader';
 import { AppSidebar } from './AppSidebar';
 import { CommandPalette } from './CommandPalette';
+import { FeedbackBugModal } from './FeedbackBugModal';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { ToolTheoryCard } from './ToolTheoryCard';
-
-const CardGenerator = lazy(() => import('./CardGenerator'));
-const ConverterTools = lazy(() => import('./ConverterTools'));
-const ApduTransactionParser = lazy(() => import('./ApduTransactionParser'));
-const EmvTlvParser = lazy(() => import('./EmvTlvParser'));
-const EmvTlvBuilder = lazy(() => import('./EmvTlvBuilder'));
-const EmvTlvComparator = lazy(() => import('./EmvTlvComparator'));
-const CavvDecoder = lazy(() => import('./CavvDecoder'));
-const TrackGenerator = lazy(() => import('./TrackGenerator'));
-const Iso8583VersionParser = lazy(() => import('./Iso8583VersionParser'));
-const IsoBitmapEditor = lazy(() => import('./IsoBitmapEditor'));
-const MtiReference = lazy(() => import('./MtiReference'));
-const ThalesHsmCommands = lazy(() => import('./ThalesHsmCommands'));
-const EmvNfcTags = lazy(() => import('./EmvNfcTags'));
-const MccList = lazy(() => import('./MccList'));
-const PaymentKeysReference = lazy(() => import('./PaymentKeysReference'));
-const Iso8583MacCalculator = lazy(() => import('./Iso8583MacCalculator'));
-const PinBlockCalculator = lazy(() => import('./PinBlockCalculator'));
-const PinFromPinBlock = lazy(() => import('./PinFromPinBlock'));
-const PosEntryModeDecoder = lazy(() => import('./PosEntryModeDecoder'));
-const PosConditionCodeDecoder = lazy(() => import('./PosConditionCodeDecoder'));
-const ServiceCodeList = lazy(() => import('./ServiceCodeList'));
-const VisaPVV = lazy(() => import('./VisaPVV'));
-const CvvCalculator = lazy(() => import('./CvvCalculator'));
-const EmvCryptogramCalculator = lazy(() => import('./EmvCryptogramCalculator'));
-const EmvRIDReference = lazy(() => import('./EmvRIDReference'));
-const TvrDecoder = lazy(() => import('./TvrDecoder'));
-const CvmResultsDecoder = lazy(() => import('./CvmResultsDecoder'));
-const AipDecoder = lazy(() => import('./AipDecoder'));
-const IadDecoder = lazy(() => import('./IadDecoder'));
-const CvrDecoder = lazy(() => import('./CvrDecoder'));
-const TerminalCapabilitiesDecoder = lazy(() => import('./TerminalCapabilitiesDecoder'));
-const TsiDecoder = lazy(() => import('./TsiDecoder'));
-const KnowledgeBase = lazy(() => import('./KnowledgeBase'));
-const IssuerEmvTestKeys = lazy(() => import('./IssuerEmvTestKeys'));
-const AidList = lazy(() => import('./AidList'));
-const NdcParser = lazy(() => import('./NdcParser'));
-const KeyCeremonyKcv = lazy(() => import('./KeyCeremonyKcv'));
-const DesAesCalculator = lazy(() => import('./DesAesCalculator'));
-const DukptCalculator = lazy(() => import('./DukptCalculator'));
-const Tr31Decoder = lazy(() => import('./Tr31Decoder'));
-const Ibm3624PinOffset = lazy(() => import('./Ibm3624PinOffset'));
-const Iso8583Builder = lazy(() => import('./Iso8583Builder'));
-const IsoResponseProcessingRef = lazy(() => import('./IsoResponseProcessingRef'));
-const EmvExtendedDecoders = lazy(() => import('./EmvExtendedDecoders'));
-const EmvQrDecoder = lazy(() => import('./EmvQrDecoder'));
-const CurrencyCountryRef = lazy(() => import('./CurrencyCountryRef'));
-const EmvDe55Inspector = lazy(() => import('./EmvDe55Inspector'));
-const Iso8583Comparator = lazy(() => import('./Iso8583Comparator'));
-const PanBinInspector = lazy(() => import('./PanBinInspector'));
-const BatchTestGenerator = lazy(() => import('./BatchTestGenerator'));
-const SavedProfilesManager = lazy(() => import('./SavedProfilesManager'));
-const ThreeDsInspector = lazy(() => import('./ThreeDsInspector'));
-const EmvKeyScriptBuilder = lazy(() => import('./EmvKeyScriptBuilder'));
 
 const ToolFallback = () => (
   <div className="w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-5">
@@ -78,9 +28,69 @@ const ToolFallback = () => (
   </div>
 );
 
-const Dashboard = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
+const TOOL_COMPONENTS: Record<string, ComponentType> = {
+  bitmap: dynamic(() => import('./IsoBitmapEditor'), { loading: ToolFallback }),
+  parser: dynamic(() => import('./Iso8583VersionParser'), { loading: ToolFallback }),
+  mtireference: dynamic(() => import('./MtiReference'), { loading: ToolFallback }),
+  maccalculator: dynamic(() => import('./Iso8583MacCalculator'), { loading: ToolFallback }),
+  thaleshsm: dynamic(() => import('./ThalesHsmCommands'), { loading: ToolFallback }),
+  tlv: dynamic(() => import('./EmvTlvParser'), { loading: ToolFallback }),
+  apduparser: dynamic(() => import('./ApduTransactionParser'), { loading: ToolFallback }),
+  tlvbuilder: dynamic(() => import('./EmvTlvBuilder'), { loading: ToolFallback }),
+  tlvcomparator: dynamic(() => import('./EmvTlvComparator'), { loading: ToolFallback }),
+  cavv: dynamic(() => import('./CavvDecoder'), { loading: ToolFallback }),
+  emvtags: dynamic(() => import('./EmvNfcTags'), { loading: ToolFallback }),
+  emvrid: dynamic(() => import('./EmvRIDReference'), { loading: ToolFallback }),
+  emvcryptogram: dynamic(() => import('./EmvCryptogramCalculator'), { loading: ToolFallback }),
+  tvr: dynamic(() => import('./TvrDecoder'), { loading: ToolFallback }),
+  cvmresults: dynamic(() => import('./CvmResultsDecoder'), { loading: ToolFallback }),
+  aip: dynamic(() => import('./AipDecoder'), { loading: ToolFallback }),
+  iad: dynamic(() => import('./IadDecoder'), { loading: ToolFallback }),
+  cvr: dynamic(() => import('./CvrDecoder'), { loading: ToolFallback }),
+  terminalcaps: dynamic(() => import('./TerminalCapabilitiesDecoder'), { loading: ToolFallback }),
+  tsi: dynamic(() => import('./TsiDecoder'), { loading: ToolFallback }),
+  pinblock: dynamic(() => import('./PinBlockCalculator'), { loading: ToolFallback }),
+  pinfromblock: dynamic(() => import('./PinFromPinBlock'), { loading: ToolFallback }),
+  visapvv: dynamic(() => import('./VisaPVV'), { loading: ToolFallback }),
+  cvvcalc: dynamic(() => import('./CvvCalculator'), { loading: ToolFallback }),
+  cardgen: dynamic(() => import('./CardGenerator'), { loading: ToolFallback }),
+  trackgen: dynamic(() => import('./TrackGenerator'), { loading: ToolFallback }),
+  servicecode: dynamic(() => import('./ServiceCodeList'), { loading: ToolFallback }),
+  converter: dynamic(() => import('./ConverterTools'), { loading: ToolFallback }),
+  mcclist: dynamic(() => import('./MccList'), { loading: ToolFallback }),
+  aidlist: dynamic(() => import('./AidList'), { loading: ToolFallback }),
+  posentry: dynamic(() => import('./PosEntryModeDecoder'), { loading: ToolFallback }),
+  poscondition: dynamic(() => import('./PosConditionCodeDecoder'), { loading: ToolFallback }),
+  paymentkeys: dynamic(() => import('./PaymentKeysReference'), { loading: ToolFallback }),
+  emvtestkeys: dynamic(() => import('./IssuerEmvTestKeys'), { loading: ToolFallback }),
+  knowledgebase: dynamic(() => import('./KnowledgeBase'), { loading: ToolFallback }),
+  ndcparser: dynamic(() => import('./NdcParser'), { loading: ToolFallback }),
+  keyceremony: dynamic(() => import('./KeyCeremonyKcv'), { loading: ToolFallback }),
+  desaes: dynamic(() => import('./DesAesCalculator'), { loading: ToolFallback }),
+  dukpt: dynamic(() => import('./DukptCalculator'), { loading: ToolFallback }),
+  tr31: dynamic(() => import('./Tr31Decoder'), { loading: ToolFallback }),
+  ibm3624: dynamic(() => import('./Ibm3624PinOffset'), { loading: ToolFallback }),
+  isobuilder: dynamic(() => import('./Iso8583Builder'), { loading: ToolFallback }),
+  isoresponse: dynamic(() => import('./IsoResponseProcessingRef'), { loading: ToolFallback }),
+  emvdecoders: dynamic(() => import('./EmvExtendedDecoders'), { loading: ToolFallback }),
+  emvqr: dynamic(() => import('./EmvQrDecoder'), { loading: ToolFallback }),
+  iso4217: dynamic(() => import('./CurrencyCountryRef'), { loading: ToolFallback }),
+  de55inspector: dynamic(() => import('./EmvDe55Inspector'), { loading: ToolFallback }),
+  isocomparator: dynamic(() => import('./Iso8583Comparator'), { loading: ToolFallback }),
+  panbin: dynamic(() => import('./PanBinInspector'), { loading: ToolFallback }),
+  batchgen: dynamic(() => import('./BatchTestGenerator'), { loading: ToolFallback }),
+  profiles: dynamic(() => import('./SavedProfilesManager'), { loading: ToolFallback }),
+  threeds2: dynamic(() => import('./ThreeDsInspector'), { loading: ToolFallback }),
+  emvkeyscript: dynamic(() => import('./EmvKeyScriptBuilder'), { loading: ToolFallback }),
+};
+
+interface DashboardProps {
+  initialToolId?: string;
+}
+
+const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
+  const router = useRouter();
+  const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -88,44 +98,52 @@ const Dashboard = () => {
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [feedbackTab, setFeedbackTab] = useState<'bug' | 'feedback'>('bug');
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
   const [isAnimating, setIsAnimating] = useState(false);
 
   const { favorites, recentTools, toggleFavorite, recordRecent, clearRecent } = useToolPreferences();
 
-  // Get active menu from URL path
+  // Derive active tool ID from URL path (falling back to initialToolId for SSR)
   const activeMenu = useMemo(() => {
-    const path = location.pathname;
-    // Remove /app/ prefix to get tool ID
-    const match = path.match(/^\/app\/(.+)$/);
-    if (match) {
+    const match = (pathname || '').match(/^\/app\/([^/]+)/);
+    if (match && TOOL_COMPONENTS[match[1]]) {
       return match[1];
     }
-    return 'bitmap';
-  }, [location.pathname]);
+    return TOOL_COMPONENTS[initialToolId] ? initialToolId : 'bitmap';
+  }, [pathname, initialToolId]);
 
   // Load sidebar state (desktop only)
   useEffect(() => {
-    const saved = localStorage.getItem('sidebarOpen');
-    if (saved !== null) {
-      setSidebarOpen(saved === 'true');
+    try {
+      const saved = localStorage.getItem('sidebarOpen');
+      if (saved !== null) {
+        setSidebarOpen(saved === 'true');
+      }
+    } catch {
+      // ignore storage errors
     }
   }, []);
 
   // Save sidebar state (desktop only)
   useEffect(() => {
-    localStorage.setItem('sidebarOpen', sidebarOpen.toString());
+    try {
+      localStorage.setItem('sidebarOpen', sidebarOpen.toString());
+    } catch {
+      // ignore storage errors
+    }
   }, [sidebarOpen]);
 
   // Close mobile sidebar and record recent tool on route change
   useEffect(() => {
     setMobileSidebarOpen(false);
     recordRecent(activeMenu);
-  }, [location.pathname, activeMenu, recordRecent]);
+  }, [pathname, activeMenu, recordRecent]);
 
   // Toggle category collapse
   const toggleCategory = (categoryId: string) => {
-    setCollapsedCategories(prev => {
+    setCollapsedCategories((prev) => {
       const next = new Set(prev);
       if (next.has(categoryId)) {
         next.delete(categoryId);
@@ -139,36 +157,40 @@ const Dashboard = () => {
   // Expand or collapse all categories
   const toggleAllCategories = () => {
     const allIds = Object.keys(TOOL_CATEGORIES);
-    setCollapsedCategories(prev => {
-      const allCollapsed = allIds.every(id => prev.has(id));
+    setCollapsedCategories((prev) => {
+      const allCollapsed = allIds.every((id) => prev.has(id));
       return allCollapsed ? new Set() : new Set(allIds);
     });
   };
 
   // Handle menu change - navigate to route
-  const handleMenuChange = useCallback((menuId: string) => {
-    if (menuId === activeMenu) return;
-    setIsAnimating(true);
-    navigate(`/app/${menuId}`);
-    setTimeout(() => setIsAnimating(false), 180);
-  }, [activeMenu, navigate]);
+  const handleMenuChange = useCallback(
+    (menuId: string) => {
+      if (menuId === activeMenu) return;
+      setIsAnimating(true);
+      router.push(`/app/${menuId}`);
+      setTimeout(() => setIsAnimating(false), 180);
+    },
+    [activeMenu, router]
+  );
 
   // Filter menu items
   const filteredMenuItems = useMemo(() => {
     if (!searchQuery.trim()) return menuItems;
     const query = searchQuery.toLowerCase();
-    return menuItems.filter(item =>
-      item.label.toLowerCase().includes(query) ||
-      item.description.toLowerCase().includes(query) ||
-      item.id.toLowerCase().includes(query) ||
-      (item.group && item.group.toLowerCase().includes(query))
+    return menuItems.filter(
+      (item) =>
+        item.label.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query) ||
+        item.id.toLowerCase().includes(query) ||
+        (item.group && item.group.toLowerCase().includes(query))
     );
   }, [searchQuery]);
 
   // Group items by category
   const groupedMenuItems = useMemo(() => {
     const groups: Record<string, MenuItem[]> = {};
-    filteredMenuItems.forEach(item => {
+    filteredMenuItems.forEach((item) => {
       if (!groups[item.category]) {
         groups[item.category] = [];
       }
@@ -178,38 +200,37 @@ const Dashboard = () => {
   }, [filteredMenuItems]);
 
   // Get active item
-  const activeItem = menuItems.find(item => item.id === activeMenu);
+  const activeItem = menuItems.find((item) => item.id === activeMenu);
+  const ActiveToolComponent = TOOL_COMPONENTS[activeMenu] || TOOL_COMPONENTS.bitmap;
 
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Command Palette: Ctrl+K / Cmd+K works anywhere
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setShowKeyboardShortcuts(false);
-        setShowCommandPalette(prev => !prev);
+        setShowCommandPalette((prev) => !prev);
         return;
       }
 
       if (showCommandPalette) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      // Skip if Ctrl or Cmd key is pressed (allows copy, paste, select all, etc.)
       if (e.ctrlKey || e.metaKey) return;
       if (e.key === '?') {
         e.preventDefault();
-        setShowKeyboardShortcuts(prev => !prev);
+        setShowKeyboardShortcuts((prev) => !prev);
         return;
       }
       if (e.key === '[') {
         e.preventDefault();
-        setSidebarOpen(prev => !prev);
+        setSidebarOpen((prev) => !prev);
         return;
       }
       if (e.key === 'Escape' && showKeyboardShortcuts) {
         setShowKeyboardShortcuts(false);
         return;
       }
-      const shortcutItem = menuItems.find(item => item.shortcut && item.shortcut === e.key.toLowerCase());
+      const shortcutItem = menuItems.find((item) => item.shortcut && item.shortcut === e.key.toLowerCase());
       if (shortcutItem) {
         e.preventDefault();
         handleMenuChange(shortcutItem.id);
@@ -307,75 +328,32 @@ const Dashboard = () => {
         {/* Content Area */}
         <div className="px-3 py-3 sm:px-4 sm:py-4 flex-1">
           <div className={`pt-workbench w-full transition-opacity duration-150 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
-            <Suspense fallback={<ToolFallback />}>
-              <Routes>
-                <Route path="/" element={<IsoBitmapEditor />} />
-                <Route path="/bitmap" element={<IsoBitmapEditor />} />
-                <Route path="/parser" element={<Iso8583VersionParser />} />
-                <Route path="/mtireference" element={<MtiReference />} />
-                <Route path="/maccalculator" element={<Iso8583MacCalculator />} />
-                <Route path="/thaleshsm" element={<ThalesHsmCommands />} />
-                <Route path="/tlv" element={<EmvTlvParser />} />
-                <Route path="/apduparser" element={<ApduTransactionParser />} />
-                <Route path="/tlvbuilder" element={<EmvTlvBuilder />} />
-                <Route path="/tlvcomparator" element={<EmvTlvComparator />} />
-                                <Route path="/cavv" element={<CavvDecoder />} />
-                <Route path="/emvtags" element={<EmvNfcTags />} />
-                <Route path="/emvrid" element={<EmvRIDReference />} />
-                <Route path="/emvcryptogram" element={<EmvCryptogramCalculator />} />
-                <Route path="/tvr" element={<TvrDecoder />} />
-                <Route path="/cvmresults" element={<CvmResultsDecoder />} />
-                <Route path="/aip" element={<AipDecoder />} />
-                <Route path="/iad" element={<IadDecoder />} />
-                <Route path="/cvr" element={<CvrDecoder />} />
-                <Route path="/terminalcaps" element={<TerminalCapabilitiesDecoder />} />
-                <Route path="/tsi" element={<TsiDecoder />} />
-                <Route path="/pinblock" element={<PinBlockCalculator />} />
-                <Route path="/pinfromblock" element={<PinFromPinBlock />} />
-                <Route path="/visapvv" element={<VisaPVV />} />
-                <Route path="/cvvcalc" element={<CvvCalculator />} />
-                <Route path="/cardgen" element={<CardGenerator />} />
-                <Route path="/trackgen" element={<TrackGenerator />} />
-                <Route path="/servicecode" element={<ServiceCodeList />} />
-                <Route path="/converter" element={<ConverterTools />} />
-                <Route path="/mcclist" element={<MccList />} />
-                <Route path="/aidlist" element={<AidList />} />
-                <Route path="/posentry" element={<PosEntryModeDecoder />} />
-                <Route path="/poscondition" element={<PosConditionCodeDecoder />} />
-                <Route path="/paymentkeys" element={<PaymentKeysReference />} />
-                <Route path="/emvtestkeys" element={<IssuerEmvTestKeys />} />
-                <Route path="/knowledgebase" element={<KnowledgeBase />} />
-                <Route path="/ndcparser" element={<NdcParser />} />
-                <Route path="/keyceremony" element={<KeyCeremonyKcv />} />
-                <Route path="/desaes" element={<DesAesCalculator />} />
-                <Route path="/dukpt" element={<DukptCalculator />} />
-                <Route path="/tr31" element={<Tr31Decoder />} />
-                <Route path="/ibm3624" element={<Ibm3624PinOffset />} />
-                <Route path="/isobuilder" element={<Iso8583Builder />} />
-                <Route path="/isoresponse" element={<IsoResponseProcessingRef />} />
-                <Route path="/emvdecoders" element={<EmvExtendedDecoders />} />
-                <Route path="/emvqr" element={<EmvQrDecoder />} />
-                <Route path="/iso4217" element={<CurrencyCountryRef />} />
-                <Route path="/de55inspector" element={<EmvDe55Inspector />} />
-                <Route path="/isocomparator" element={<Iso8583Comparator />} />
-                <Route path="/panbin" element={<PanBinInspector />} />
-                <Route path="/batchgen" element={<BatchTestGenerator />} />
-                <Route path="/profiles" element={<SavedProfilesManager />} />
-                <Route path="/threeds2" element={<ThreeDsInspector />} />
-                <Route path="/emvkeyscript" element={<EmvKeyScriptBuilder />} />
-              </Routes>
-              <ToolTheoryCard
-                toolId={activeMenu}
-                toolLabel={activeItem?.label}
-                category={activeItem?.category}
-              />
-            </Suspense>
+            <ActiveToolComponent />
+            <ToolTheoryCard
+              toolId={activeMenu}
+              toolLabel={activeItem?.label}
+              category={activeItem?.category}
+            />
           </div>
         </div>
 
         {/* Footer */}
-        <AppFooter onOpenAbout={() => setShowAbout(true)} />
+        <AppFooter
+          onOpenAbout={() => setShowAbout(true)}
+          onOpenFeedback={(tab = 'bug') => {
+            setFeedbackTab(tab);
+            setShowFeedback(true);
+          }}
+        />
       </main>
+
+      {/* Bug Report & Feedback Modal */}
+      <FeedbackBugModal
+        isOpen={showFeedback}
+        onClose={() => setShowFeedback(false)}
+        defaultTab={feedbackTab}
+        defaultToolId={activeMenu}
+      />
 
       {/* About Modal */}
       <AboutModal

@@ -1,9 +1,13 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { menuItems, TOOL_CATEGORIES } from '../data';
 import { useToolPreferences } from '../hooks/useToolPreferences';
 import { AboutModal } from './AboutModal';
+import { AnnouncementBanner } from './AnnouncementBanner';
 import { CommandPalette } from './CommandPalette';
+import { FeedbackBugModal } from './FeedbackBugModal';
 import { HomePageFooter } from './HomePageFooter';
 import { HomePageHeader } from './HomePageHeader';
 import { HomePageHero } from './HomePageHero';
@@ -12,11 +16,13 @@ import { HomePageTools } from './HomePageTools';
 export type HomeCategoryFilter = 'all' | 'pinned' | keyof typeof TOOL_CATEGORIES;
 
 const HomePage = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<HomeCategoryFilter>('all');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackTab, setFeedbackTab] = useState<'bug' | 'feedback'>('bug');
   const searchInputRef = useRef<HTMLInputElement>(null);
   const toolsSectionRef = useRef<HTMLElement>(null);
 
@@ -48,7 +54,7 @@ const HomePage = () => {
 
   const handleOpenTool = (toolId: string) => {
     recordRecent(toolId);
-    navigate(`/app/${toolId}`);
+    router.push(`/app/${toolId}`);
   };
 
   const handleJumpCategory = (category: HomeCategoryFilter) => {
@@ -70,6 +76,8 @@ const HomePage = () => {
         onOpenAbout={() => setAboutOpen(true)}
       />
 
+      <AnnouncementBanner />
+
       <main className="flex-1">
         <HomePageHero
           totalTools={menuItems.length}
@@ -84,7 +92,7 @@ const HomePage = () => {
 
         <section
           ref={toolsSectionRef}
-          className="mx-auto w-full max-w-[1600px] px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-8 scroll-mt-14"
+          className="mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-8 scroll-mt-14"
         >
           <HomePageTools
             menuItems={menuItems}
@@ -106,6 +114,16 @@ const HomePage = () => {
         primaryToolId={primaryToolId}
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenAbout={() => setAboutOpen(true)}
+        onOpenFeedback={(tab = 'bug') => {
+          setFeedbackTab(tab);
+          setFeedbackOpen(true);
+        }}
+      />
+
+      <FeedbackBugModal
+        isOpen={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        defaultTab={feedbackTab}
       />
 
       <AboutModal

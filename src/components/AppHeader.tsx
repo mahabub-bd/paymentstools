@@ -1,3 +1,6 @@
+'use client';
+
+import Link from 'next/link';
 import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
 
 interface CategoryType {
@@ -71,10 +74,14 @@ export const AppHeader = ({
               {activeItem?.label || 'Payment Workbench'}
             </h1>
             {category && (
-              <span className="hidden items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-flex shrink-0 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+              <Link
+                href={`/category/${category.id}`}
+                className="hidden items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-600 sm:inline-flex shrink-0 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-blue-700 dark:hover:text-cyan-400"
+                title={`View all ${category.label} tools`}
+              >
                 <span className={`h-1.5 w-1.5 rounded-full ${getCategoryColor(category.color)}`} />
                 {category.label}
-              </span>
+              </Link>
             )}
             {activeItem?.description && (
               <span className="hidden truncate text-xs text-slate-400 xl:inline dark:text-zinc-500">

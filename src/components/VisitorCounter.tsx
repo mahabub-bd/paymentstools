@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
+'use client';
 
-const VISITS_API_URL = import.meta.env.VITE_VISITS_API_URL || '/api/visits';
+import { useEffect, useState } from 'react';
+import { apiUrl } from '../utils/apiBase';
+
+const VISITS_API_URL = process.env.NEXT_PUBLIC_VISITS_API_URL || apiUrl('/api/visits');
 const SESSION_FLAG_KEY = 'pw_visitor_counted_v2';
 const CACHE_STATS_KEY = 'pw_visitor_stats_cache_v2';
 
@@ -60,7 +63,18 @@ async function requestVisits(method: 'GET' | 'POST'): Promise<VisitStats | null>
   try {
     const res = await fetch(VISITS_API_URL, {
       method,
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(method === 'POST'
+        ? {
+            body: JSON.stringify({
+              path: typeof window !== 'undefined' ? window.location.pathname : '/',
+              referrer: typeof document !== 'undefined' && document.referrer ? document.referrer : undefined,
+            }),
+          }
+        : {}),
       signal: controller.signal,
     });
     if (!res.ok) return null;
@@ -118,10 +132,15 @@ interface VisitorCounterProps {
 }
 
 export const VisitorCounter = ({ compact = false, className = '' }: VisitorCounterProps) => {
-  const [stats, setStats] = useState<VisitStats | null>(() => cachedStats ?? readCachedStats());
-  const [loading, setLoading] = useState<boolean>(cachedStats === null);
+  const [stats, setStats] = useState<VisitStats | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    const initial = cachedStats ?? readCachedStats();
+    if (initial !== null) {
+      setStats(initial);
+      if (cachedStats !== null) setLoading(false);
+    }
     let active = true;
     loadVisitStats().then((next) => {
       if (!active) return;

@@ -1,2 +1,8 @@
 node_modules
+.next/
+next-env.d.ts
 data/
+.env
+.env.local
+backend/.env
+backend/dist/

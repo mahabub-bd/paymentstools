@@ -2,27 +2,20 @@ services:
   payment-workbench:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
     image: payment-workbench:latest
     container_name: payment-workbench
     ports:
       - "${PORT:-8080}:8080"
     environment:
       - PORT=8080
-      - DB_PATH=/data/visits.db
-      - INITIAL_VISITS=${INITIAL_VISITS:-0}
-    volumes:
-      - paybench-data:/data
+      - HOSTNAME=0.0.0.0
     restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1"]
       interval: 30s
-      timeout: 3s
+      timeout: 5s
       retries: 3
-      start_period: 5s
-
-volumes:
-  paybench-data:
+      start_period: 15s

@@ -1,0 +1,79 @@
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { AuditService } from '../admin-ops/audit.service';
+import { AdminAuthGuard, type AuthenticatedRequest } from '../auth/admin-auth.guard';
+import { BulkStatusReportDto, CreateReportDto, UpdateReportDto } from './report.dto';
+import { ReportsService } from './reports.service';
+
+@Controller('api')
+export class ReportsController {
+  constructor(
+    private readonly reportsService: ReportsService,
+    private readonly auditService: AuditService
+  ) {}
+
+  @Post('reports')
+  async submitReport(
+    @Body() dto: CreateReportDto,
+    @Headers('user-agent') userAgent?: string
+  ) {
+    const saved = await this.reportsService.create(dto, userAgent);
+    return {
+      id: saved.id,
+      type: saved.type,
+      status: saved.status,
+      createdAt: saved.createdAt,
+      message: saved.type === 'bug' ? 'Bug report submitted. Thank you!' : 'Feedback received. Thank you!',
+    };
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Get('admin/reports')
+  listReports(
+    @Query('type') type?: string,
+    @Query('status') status?: string,
+    @Query('search') search?: string
+  ) {
+    return this.reportsService.findAll({ type, status, search });
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Post('admin/reports/bulk-status')
+  async bulkStatus(@Req() req: AuthenticatedRequest, @Body() dto: BulkStatusReportDto) {
+    const res = await this.reportsService.bulkUpdateStatus(dto.ids, dto.status);
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'BULK_UPDATE_REPORTS',
+      target: `${dto.ids.length} report(s)`,
+      details: `status=${dto.status}`,
+      ip: req.ip,
+    });
+    return res;
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Patch('admin/reports/:id')
+  async updateReport(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() dto: UpdateReportDto) {
+    const updated = await this.reportsService.update(id, dto);
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'UPDATE_REPORT',
+      target: updated.title,
+      details: `status=${updated.status}`,
+      ip: req.ip,
+    });
+    return updated;
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Delete('admin/reports/:id')
+  async deleteReport(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    const res = await this.reportsService.remove(id);
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'DELETE_REPORT',
+      target: id,
+      ip: req.ip,
+    });
+    return res;
+  }
+}

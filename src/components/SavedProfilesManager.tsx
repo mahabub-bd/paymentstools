@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import {
   DEFAULT_PROFILES,
   parseImportedProfiles,
@@ -10,6 +12,7 @@ import {
 } from '../utils/toolChaining';
 
 function loadProfiles(): SavedTestProfile[] {
+  if (typeof window === 'undefined') return DEFAULT_PROFILES;
   try {
     const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
     if (!raw) return DEFAULT_PROFILES;
@@ -21,8 +24,9 @@ function loadProfiles(): SavedTestProfile[] {
 }
 
 const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
-  const navigate = useNavigate();
-  const [profiles, setProfiles] = useState<SavedTestProfile[]>(loadProfiles);
+  const router = useRouter();
+  const [profiles, setProfiles] = useState<SavedTestProfile[]>(DEFAULT_PROFILES);
+  const [hydrated, setHydrated] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [pan, setPan] = useState('4532015112830366');
@@ -35,12 +39,18 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
   const [statusMsg, setStatusMsg] = useState('');
 
   useEffect(() => {
+    setProfiles(loadProfiles());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
     } catch {
       // ignore
     }
-  }, [profiles]);
+  }, [profiles, hydrated]);
 
   const notify = (msg: string) => {
     setStatusMsg(msg);
@@ -112,7 +122,7 @@ const SavedProfilesManager = ({ className = '' }: { className?: string }) => {
       isoHex: p.isoSampleHex,
       qrPayload: p.qrPayload,
     });
-    navigate(`/app/${toolId}`);
+    router.push(`/app/${toolId}`);
   };
 
   return (

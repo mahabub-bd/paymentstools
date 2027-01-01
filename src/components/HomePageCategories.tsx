@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 
 interface Category {
   id: string;
@@ -61,7 +63,7 @@ export const HomePageCategories = ({ categories, loaded }: HomePageCategoriesPro
           {categories.map((category, index) => (
             <Link
               key={category.id}
-              to="/app/bitmap"
+              href="/app/bitmap"
               className={`category-card group relative overflow-hidden rounded-2xl p-4 bg-white/70 dark:bg-zinc-900/70 shadow-md hover:shadow-xl hover:shadow-cyan-500/20 transition-all duration-300 hover:scale-105 hover:-translate-y-1 animate-card-entrance ${loaded ? 'opacity-100' : 'opacity-0'}`}
               style={{
                 transitionDelay: loaded ? `${index * 50}ms` : '0ms',

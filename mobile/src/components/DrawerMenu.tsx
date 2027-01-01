@@ -33,6 +33,7 @@ interface DrawerMenuProps {
   onToggleFavorite: (id: string) => void;
   onClearRecent: () => void;
   onOpenAbout: () => void;
+  onOpenFeedback: () => void;
 }
 
 const DRAWER_WIDTH = Math.min(324, Math.round(Dimensions.get('window').width * 0.84));
@@ -49,6 +50,7 @@ export const DrawerMenu = ({
   onToggleFavorite,
   onClearRecent,
   onOpenAbout,
+  onOpenFeedback,
 }: DrawerMenuProps) => {
   const { colors, isDark, setThemeMode } = useAppTheme();
   const [filter, setFilter] = useState('');
@@ -362,6 +364,30 @@ export const DrawerMenu = ({
                 <Text style={{ fontSize: 12, color: colors.success }}>♥</Text>
                 <Text style={{ fontFamily: FONT.bold, fontSize: 12, color: colors.success }}>
                   Sponsor · BanglaQR (BD)
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  triggerHaptic(6);
+                  onClose();
+                  onOpenFeedback();
+                }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  paddingHorizontal: 10,
+                  paddingVertical: 8,
+                  borderRadius: 10,
+                  backgroundColor: colors.accentSoft,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                }}
+              >
+                <Text style={{ fontFamily: FONT.bold, fontSize: 12, color: colors.accent }}>
+                  Bug Report · Feedback · Subscribe
                 </Text>
               </Pressable>
 

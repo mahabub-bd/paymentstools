@@ -1,5 +1,3 @@
-import logoMark from '../../images/logo.png';
-
 interface BrandLogoProps {
   className?: string;
   iconOnly?: boolean;
@@ -12,7 +10,7 @@ export const BrandLogo = ({ className = '', iconOnly }: BrandLogoProps) => {
   if (isCompactSquare) {
     return (
       <img
-        src={logoMark}
+        src="/images/logo.png"
         alt="Payment Workbench"
         className={`rounded-lg object-contain shadow-xs ${className}`}
         draggable={false}
@@ -23,7 +21,7 @@ export const BrandLogo = ({ className = '', iconOnly }: BrandLogoProps) => {
   return (
     <span className={`inline-flex items-center gap-1.5 sm:gap-2 shrink-0 select-none ${className}`}>
       <img
-        src={logoMark}
+        src="/images/logo.png"
         alt=""
         aria-hidden="true"
         className={`${isLarge ? 'h-11 w-11 rounded-2xl' : 'h-6 w-6 sm:h-7 sm:w-7 rounded-lg'} shrink-0 object-contain shadow-xs`}

@@ -147,7 +147,9 @@ npx tsc --noEmit    # Run strict TypeScript typecheck
 
 ## Docker & Dokploy Deployment
 
-Payment Workbench includes a hardened multi-stage [Dockerfile](Dockerfile) (`node:24-alpine` builder + unprivileged `node:24-alpine` runtime), an embedded zero-dependency SQLite visitor counter server ([server/index.mjs](server/index.mjs) using Node's built-in `node:sqlite`), and [docker-compose.yml](docker-compose.yml).
+Payment Workbench includes hardened multi-stage Dockerfiles for separate frontend and backend deployments:
+- **[Dockerfile.frontend](Dockerfile.frontend)** — Vite React frontend (`node:24-alpine` builder + unprivileged static SPA runtime)
+- **[Dockerfile.backend](Dockerfile.backend)** — NestJS + PostgreSQL API (`node:24-alpine` builder + unprivileged runtime)
 
 ### Run with Docker Compose
 
@@ -165,15 +167,14 @@ curl http://localhost:8080/api/visits
 
 ### Dokploy / Coolify / PaaS Settings
 
-| Setting | Value |
-|---------|-------|
-| **Build Type** | Dockerfile |
-| **Dockerfile Path** | `Dockerfile` |
-| **Docker Context Path** | `.` |
-| **Container Port** | `8080` |
-| **Health Check Path** | `/healthz` |
-| **Persistent Volume Mount** | Mount Path: `/data` (persists `/data/visits.db` across redeploys) |
-| **Optional Env Vars** | `INITIAL_VISITS=0` (seed starting count on fresh DB) |
+| Setting | Frontend App | Backend App |
+|---------|--------------|-------------|
+| **Build Type** | Dockerfile | Dockerfile |
+| **Docker File** | `Dockerfile.frontend` | `Dockerfile.backend` |
+| **Docker Context Path** | `.` | `.` |
+| **Container Port** | `8080` | `8080` |
+| **Health Check Path** | `/healthz` | `/api/health` |
+| **Key Env / Build Args** | `VITE_API_BASE_URL=https://api.paybench.dev` | PostgreSQL (`DB_*`), `CORS_ORIGIN`, `ADMIN_*`, `JWT_SECRET`, `ZEPTOMAIL_*` |
 
 ---
 

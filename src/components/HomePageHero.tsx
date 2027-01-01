@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import type { MenuItem } from '../data';
 import { TOOL_CATEGORIES } from '../data';
 import { CATEGORY_ICON_COLOR, ToolIcon } from './ToolIcon';
@@ -165,7 +167,7 @@ export const HomePageHero = ({
             {/* Primary Actions */}
             <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <Link
-                to={`/app/${primaryToolId}`}
+                href={`/app/${primaryToolId}`}
                 className="inline-flex h-9 sm:h-11 items-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-4 sm:px-6 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all duration-150 hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-blue-600/30 dark:from-blue-500 dark:to-cyan-500 dark:shadow-blue-500/20"
               >
                 Open Workspace

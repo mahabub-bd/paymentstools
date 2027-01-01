@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import {
   ISSUER_SCRIPT_COMMANDS,
   buildArpcTag91,
@@ -14,7 +16,7 @@ import {
 import { consumeWebHandoff, saveWebHandoff } from '../utils/toolChaining';
 
 const EmvKeyScriptBuilder = ({ className = '' }: { className?: string }) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [tab, setTab] = useState<'keys' | 'script'>('keys');
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -117,7 +119,7 @@ const EmvKeyScriptBuilder = ({ className = '' }: { className?: string }) => {
 
   const sendToDe55 = (hex: string) => {
     saveWebHandoff({ sourceTool: 'emvkeyscript', timestamp: Date.now(), tlvHex: hex });
-    navigate('/app/de55inspector');
+    router.push('/app/de55inspector');
   };
 
   return (

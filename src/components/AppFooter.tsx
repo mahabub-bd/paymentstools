@@ -4,9 +4,10 @@ import { VisitorCounter } from './VisitorCounter';
 
 interface AppFooterProps {
   onOpenAbout?: () => void;
+  onOpenFeedback?: (tab?: 'bug' | 'feedback') => void;
 }
 
-export const AppFooter = ({ onOpenAbout }: AppFooterProps) => {
+export const AppFooter = ({ onOpenAbout, onOpenFeedback }: AppFooterProps) => {
   return (
     <footer className="bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm border-t border-slate-200 dark:border-zinc-800">
       <div className="px-4 py-2.5">
@@ -32,6 +33,24 @@ export const AppFooter = ({ onOpenAbout }: AppFooterProps) => {
 
           <div className="flex items-center gap-3 flex-wrap justify-center">
             <BuyMeCoffeeButton variant="pill" label="Sponsor / BanglaQR" />
+            {onOpenFeedback && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onOpenFeedback('bug')}
+                  className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 transition-colors"
+                >
+                  Report Bug
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenFeedback('feedback')}
+                  className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 transition-colors"
+                >
+                  Feedback
+                </button>
+              </>
+            )}
             {onOpenAbout && (
               <button
                 type="button"

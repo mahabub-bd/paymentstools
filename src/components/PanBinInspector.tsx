@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { inspectPanOrBin } from '../utils/advancedPaymentCrypto';
 import { consumeWebHandoff, saveWebHandoff } from '../utils/toolChaining';
 
@@ -11,7 +13,7 @@ const SAMPLE_PANS = [
 ];
 
 const PanBinInspector = ({ className = '' }: { className?: string }) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [input, setInput] = useState(SAMPLE_PANS[0].value);
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -42,7 +44,7 @@ const PanBinInspector = ({ className = '' }: { className?: string }) => {
       timestamp: Date.now(),
       pan: info.luhnValid ? info.rawDigits : info.suggestedValidPan,
     });
-    navigate(`/app/${targetTool}`);
+    router.push(`/app/${targetTool}`);
   };
 
   return (

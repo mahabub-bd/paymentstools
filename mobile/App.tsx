@@ -20,6 +20,7 @@ import {
   SearchIcon,
 } from './src/components/AppIcons';
 import { DrawerMenu } from './src/components/DrawerMenu';
+import { FeedbackSubscribeModal } from './src/components/FeedbackSubscribeModal';
 import { SearchModal } from './src/components/SearchModal';
 import { FONT } from './src/fonts';
 import { ToolHandoffProvider } from './src/handoff';
@@ -37,6 +38,7 @@ const MainAppShell = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const { favorites, recentTools, toggleFavorite, recordRecent, clearRecent } =
     useMobileToolPreferences();
@@ -423,6 +425,13 @@ const MainAppShell = () => {
         onToggleFavorite={toggleFavorite}
         onClearRecent={clearRecent}
         onOpenAbout={() => setAboutOpen(true)}
+        onOpenFeedback={() => setFeedbackOpen(true)}
+      />
+
+      <FeedbackSubscribeModal
+        visible={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        activeToolId={activeToolId}
       />
 
       <SearchModal

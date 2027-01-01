@@ -1,3 +1,6 @@
+'use client';
+
+import Link from 'next/link';
 import { useMemo, useState, type RefObject } from 'react';
 import type { MenuItem } from '../data';
 import { TOOL_CATEGORIES } from '../data';
@@ -158,9 +161,16 @@ export const HomePageTools = ({
             <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${iconBadgeClass}`}>
               <ToolIcon toolId={item.id} category={item.category} className="h-3.5 w-3.5" />
             </span>
-            <span className="truncate text-xs font-bold text-slate-950 dark:text-white">
+            <Link
+              href={`/app/${item.id}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenTool(item.id);
+              }}
+              className="truncate text-xs font-bold text-slate-950 dark:text-white"
+            >
               {item.label}
-            </span>
+            </Link>
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
@@ -220,7 +230,16 @@ export const HomePageTools = ({
               </span>
               <div className="min-w-0">
                 <h3 className="truncate text-xs sm:text-[13.5px] font-bold tracking-tight text-slate-950 dark:text-white">
-                  {item.label}
+                  <Link
+                    href={`/app/${item.id}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenTool(item.id);
+                    }}
+                    className="hover:underline focus:outline-none"
+                  >
+                    {item.label}
+                  </Link>
                 </h3>
                 <span className={`mt-0.5 inline-block max-w-full truncate rounded-full px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold ${pillClass}`}>
                   {item.group || cat.label}
