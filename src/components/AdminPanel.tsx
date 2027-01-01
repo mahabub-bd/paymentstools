@@ -297,7 +297,7 @@ const AdminPanel = () => {
   }, []);
 
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'reports' | 'subscribers' | 'visitors' | 'announcements' | 'emails' | 'audit'
+    'overview' | 'reports' | 'subscribers' | 'visitors' | 'announcements' | 'emails' | 'team' | 'audit'
   >('overview');
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -361,8 +361,10 @@ const AdminPanel = () => {
   const [visitorSearch, setVisitorSearch] = useState('');
   const debouncedVisitorSearch = useDebouncedValue(visitorSearch, 300);
 
-  // Announcements state (create + edit)
+  // Announcements state (create + edit modal)
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
+  const [annModalOpen, setAnnModalOpen] = useState(false);
+  const [savingAnn, setSavingAnn] = useState(false);
   const [editingAnnId, setEditingAnnId] = useState<string | null>(null);
   const [annTitle, setAnnTitle] = useState('');
   const [annMessage, setAnnMessage] = useState('');
@@ -393,12 +395,19 @@ const AdminPanel = () => {
   const [auditSearch, setAuditSearch] = useState('');
   const debouncedAuditSearch = useDebouncedValue(auditSearch, 300);
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [selectedTeamUserId, setSelectedTeamUserId] = useState<string | null>(null);
+  const [addAdminModalOpen, setAddAdminModalOpen] = useState(false);
+  const [addAdminError, setAddAdminError] = useState('');
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
   const [newAdminName, setNewAdminName] = useState('');
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [pwdModalOpen, setPwdModalOpen] = useState(false);
+  const [savingPwd, setSavingPwd] = useState(false);
   const [curPwd, setCurPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
-  const [pwdMsg, setPwdMsg] = useState('');
+  const [confirmNewPwd, setConfirmNewPwd] = useState('');
+  const [pwdError, setPwdError] = useState('');
 
   // Global UI state
   const [loadingData, setLoadingData] = useState(false);
@@ -983,7 +992,7 @@ const AdminPanel = () => {
     });
   };
 
-  // Announcement actions (create + edit)
+  // Announcement actions (create + edit modal)
   const resetAnnForm = () => {
     setEditingAnnId(null);
     setAnnTitle('');
@@ -993,6 +1002,11 @@ const AdminPanel = () => {
     setAnnLinkLabel('');
   };
 
+  const openCreateAnnouncementModal = () => {
+    resetAnnForm();
+    setAnnModalOpen(true);
+  };
+
   const startEditAnnouncement = (a: AnnouncementRecord) => {
     setEditingAnnId(a.id);
     setAnnTitle(a.title);
@@ -1000,33 +1014,40 @@ const AdminPanel = () => {
     setAnnType(a.type);
     setAnnLinkUrl(a.linkUrl || '');
     setAnnLinkLabel(a.linkLabel || '');
+    setAnnModalOpen(true);
   };
 
   const handleSaveAnnouncement = async (e: FormEvent) => {
     e.preventDefault();
     if (!annTitle.trim() || !annMessage.trim()) return;
-    const payload = {
-      title: annTitle.trim(),
-      message: annMessage.trim(),
-      type: annType,
-      linkUrl: annLinkUrl.trim(),
-      linkLabel: annLinkLabel.trim(),
-    };
+    setSavingAnn(true);
+    try {
+      const payload = {
+        title: annTitle.trim(),
+        message: annMessage.trim(),
+        type: annType,
+        linkUrl: annLinkUrl.trim(),
+        linkLabel: annLinkLabel.trim(),
+      };
 
-    const res = editingAnnId
-      ? await apiFetch(`/api/admin/announcements/${editingAnnId}`, {
-          method: 'PATCH',
-          body: JSON.stringify(payload),
-        })
-      : await apiFetch('/api/admin/announcements', {
-          method: 'POST',
-          body: JSON.stringify({ ...payload, active: true }),
-        });
+      const res = editingAnnId
+        ? await apiFetch(`/api/admin/announcements/${editingAnnId}`, {
+            method: 'PATCH',
+            body: JSON.stringify(payload),
+          })
+        : await apiFetch('/api/admin/announcements', {
+            method: 'POST',
+            body: JSON.stringify({ ...payload, active: true }),
+          });
 
-    if (res.ok) {
-      showNotice(editingAnnId ? 'Announcement updated' : 'Announcement published live');
-      resetAnnForm();
-      await Promise.all([fetchAnnouncements(), fetchCore(), fetchAuditAndTeam()]);
+      if (res.ok) {
+        showNotice(editingAnnId ? 'Announcement updated' : 'Announcement published live');
+        resetAnnForm();
+        setAnnModalOpen(false);
+        await Promise.all([fetchAnnouncements(), fetchCore(), fetchAuditAndTeam()]);
+      }
+    } finally {
+      setSavingAnn(false);
     }
   };
 
@@ -1059,27 +1080,43 @@ const AdminPanel = () => {
   };
 
   // Admin Team & Security actions
-  const handleCreateAdminUser = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!newAdminEmail.trim() || !newAdminName.trim() || newAdminPassword.length < 6) return;
-    const res = await apiFetch('/api/admin/users', {
-      method: 'POST',
-      body: JSON.stringify({
-        name: newAdminName.trim(),
-        email: newAdminEmail.trim(),
-        password: newAdminPassword,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      showNotice(data.message || 'Could not create admin user');
-      return;
-    }
+  const openAddAdminModal = () => {
+    setAddAdminError('');
     setNewAdminName('');
     setNewAdminEmail('');
     setNewAdminPassword('');
-    showNotice(`Admin user ${data.email} created`);
-    await fetchAuditAndTeam();
+    setAddAdminModalOpen(true);
+  };
+
+  const handleCreateAdminUser = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newAdminEmail.trim() || !newAdminName.trim() || newAdminPassword.length < 6) return;
+    setAddAdminError('');
+    setCreatingAdmin(true);
+    try {
+      const res = await apiFetch('/api/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: newAdminName.trim(),
+          email: newAdminEmail.trim(),
+          password: newAdminPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = Array.isArray(data.message) ? data.message.join(', ') : data.message || 'Could not create admin user';
+        setAddAdminError(msg);
+        return;
+      }
+      setNewAdminName('');
+      setNewAdminEmail('');
+      setNewAdminPassword('');
+      setAddAdminModalOpen(false);
+      showNotice(`Admin user ${data.email} created`);
+      await fetchAuditAndTeam();
+    } finally {
+      setCreatingAdmin(false);
+    }
   };
 
   const handleToggleAdminUser = async (u: AdminUser) => {
@@ -1109,28 +1146,54 @@ const AdminPanel = () => {
           showNotice(data.message || 'Could not delete admin');
           return;
         }
+        if (selectedTeamUserId === u.id) setSelectedTeamUserId(null);
         showNotice(`Deleted admin ${u.email}`);
         await fetchAuditAndTeam();
       },
     });
   };
 
-  const handleChangePassword = async (e: FormEvent) => {
-    e.preventDefault();
-    setPwdMsg('');
-    const res = await apiFetch('/api/admin/change-password', {
-      method: 'POST',
-      body: JSON.stringify({ currentPassword: curPwd, newPassword: newPwd }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setPwdMsg(data.message || 'Failed to update password');
-      return;
-    }
+  const openPasswordModal = () => {
+    setPwdError('');
     setCurPwd('');
     setNewPwd('');
-    setPwdMsg('Password updated successfully.');
-    await fetchAuditAndTeam();
+    setConfirmNewPwd('');
+    setPwdModalOpen(true);
+  };
+
+  const openUserDetails = (u: AdminUser) => {
+    setSelectedTeamUserId(u.id);
+    setActiveTab('team');
+  };
+
+  const handleChangePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setPwdError('');
+    if (newPwd !== confirmNewPwd) {
+      setPwdError('New password and confirmation do not match.');
+      return;
+    }
+    setSavingPwd(true);
+    try {
+      const res = await apiFetch('/api/admin/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword: curPwd, newPassword: newPwd }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = Array.isArray(data.message) ? data.message.join(', ') : data.message || 'Failed to update password';
+        setPwdError(msg);
+        return;
+      }
+      setCurPwd('');
+      setNewPwd('');
+      setConfirmNewPwd('');
+      setPwdModalOpen(false);
+      showNotice('Password updated successfully');
+      await fetchAuditAndTeam();
+    } finally {
+      setSavingPwd(false);
+    }
   };
 
   const downloadCsv = async (endpoint: string, filename: string) => {
@@ -1318,9 +1381,18 @@ const AdminPanel = () => {
                 </svg>
               )}
             </button>
-            <span className="hidden lg:inline font-mono text-slate-500 dark:text-zinc-400">
-              {admin?.email || loginEmail}
-            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const selfUser = adminUsers.find((u) => u.email === admin?.email) || admin;
+                if (selfUser) openUserDetails(selfUser);
+                else setActiveTab('team');
+              }}
+              className="hidden lg:inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono text-[11px] font-semibold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-blue-800 dark:hover:text-blue-300"
+              title="Open my account details"
+            >
+              <span>{admin?.email || loginEmail}</span>
+            </button>
             {lastSyncedAt && (
               <span className="hidden 2xl:inline font-mono text-[10px] text-slate-400 dark:text-zinc-500">
                 Synced {lastSyncedAt}
@@ -1484,7 +1556,8 @@ const AdminPanel = () => {
                 ['visitors', `Visitors (${visitorsTotal})`],
                 ['announcements', `Banners (${announcements.length})`],
                 ['emails', `Emails (${emailLogsTotal})`],
-                ['audit', `Team & Audit (${auditTotal})`],
+                ['team', `Team (${adminUsers.length})`],
+                ['audit', `Audit Log (${auditTotal})`],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -1550,6 +1623,15 @@ const AdminPanel = () => {
                 </button>
               </>
             )}
+            {activeTab === 'announcements' && (
+              <button
+                type="button"
+                onClick={openCreateAnnouncementModal}
+                className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
+              >
+                + Publish Banner
+              </button>
+            )}
             {activeTab === 'emails' && (
               <button
                 type="button"
@@ -1557,6 +1639,15 @@ const AdminPanel = () => {
                 className="h-8.5 sm:h-9 rounded-lg border border-amber-300 bg-amber-50 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
               >
                 Purge &gt;30 Days
+              </button>
+            )}
+            {activeTab === 'team' && (
+              <button
+                type="button"
+                onClick={openAddAdminModal}
+                className="h-8.5 sm:h-9 rounded-lg bg-blue-600 px-3 text-[11.5px] sm:text-xs font-bold text-white hover:bg-blue-700"
+              >
+                + Add Admin User
               </button>
             )}
             {activeTab === 'audit' && (
@@ -2654,121 +2745,28 @@ const AdminPanel = () => {
           </div>
         )}
 
-        {/* TAB 5: ANNOUNCEMENTS (Create + Edit + Toggle + Delete) */}
+        {/* TAB 5: ANNOUNCEMENTS (Create & Edit via Modal) */}
         {activeTab === 'announcements' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <form
-              onSubmit={handleSaveAnnouncement}
-              className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 space-y-3 h-fit"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-slate-950 dark:text-white">
-                  {editingAnnId ? 'Edit Announcement' : 'Publish Live Site Banner'}
-                </h2>
-                {editingAnnId && (
-                  <button
-                    type="button"
-                    onClick={resetAnnForm}
-                    className="text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                  >
-                    Cancel Edit
-                  </button>
-                )}
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
-                Active banners appear at the top of the Homepage automatically.
-              </p>
-              <div>
-                <label className="block text-[11px] font-bold mb-1">Banner Type</label>
-                <select
-                  value={annType}
-                  onChange={(e) => setAnnType(e.target.value as AnnouncementRecord['type'])}
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-950"
+          <div className="space-y-3">
+            {announcements.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
+                <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                  No announcements created yet. Active banners appear at the top of the Homepage and Mobile App.
+                </p>
+                <button
+                  type="button"
+                  onClick={openCreateAnnouncementModal}
+                  className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700"
                 >
-                  <option value="info">Info (Blue)</option>
-                  <option value="success">Release / Success (Green)</option>
-                  <option value="warning">Notice / Warning (Amber)</option>
-                  <option value="maintenance">Maintenance (Rose)</option>
-                </select>
+                  + Publish First Banner
+                </button>
               </div>
-              <div>
-                <label className="block text-[11px] font-bold mb-1">Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={annTitle}
-                  onChange={(e) => setAnnTitle(e.target.value)}
-                  placeholder="e.g., New 3DS 2.x & EMV UDK Tools Live!"
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold mb-1">Message *</label>
-                <textarea
-                  required
-                  rows={3}
-                  value={annMessage}
-                  onChange={(e) => setAnnMessage(e.target.value)}
-                  placeholder="Short announcement copy shown to visitors..."
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={annLinkLabel}
-                  onChange={(e) => setAnnLinkLabel(e.target.value)}
-                  placeholder="Link label (optional)"
-                  className="h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                />
-                <input
-                  type="url"
-                  value={annLinkUrl}
-                  onChange={(e) => setAnnLinkUrl(e.target.value)}
-                  placeholder="https://... (optional)"
-                  className="h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                />
-              </div>
-              {/* Live Banner Preview */}
-              {(annTitle.trim() || annMessage.trim()) && (
-                <div className="space-y-1">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Live Banner Preview
-                  </div>
-                  <div className={`rounded-xl border px-3 py-2 text-xs ${ANN_PREVIEW_STYLES[annType]}`}>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <strong className="font-bold">{annTitle.trim() || 'Banner Title'}</strong>
-                      <span>{annMessage.trim() || 'Announcement copy...'}</span>
-                      {annLinkUrl.trim() && (
-                        <span className="font-bold underline">{annLinkLabel.trim() || 'Learn more'} →</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="w-full h-9 rounded-lg bg-blue-600 text-xs font-bold text-white hover:bg-blue-700"
-              >
-                {editingAnnId ? 'Save Banner Changes' : 'Publish Announcement'}
-              </button>
-            </form>
-
-            <div className="lg:col-span-2 space-y-3">
-              {announcements.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs font-semibold text-slate-500 dark:border-zinc-800 dark:bg-zinc-900">
-                  No announcements created yet.
-                </div>
-              ) : (
-                announcements.map((a) => (
+            ) : (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+                {announcements.map((a) => (
                   <div
                     key={a.id}
-                    className={`rounded-xl border bg-white p-4 dark:bg-zinc-900 flex flex-wrap items-start justify-between gap-3 ${
-                      editingAnnId === a.id
-                        ? 'border-blue-500 ring-1 ring-blue-500/30'
-                        : 'border-slate-200 dark:border-zinc-800'
-                    }`}
+                    className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 flex flex-wrap items-start justify-between gap-3"
                   >
                     <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex items-center gap-2">
@@ -2820,9 +2818,9 @@ const AdminPanel = () => {
                       </button>
                     </div>
                   </div>
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -3001,118 +2999,290 @@ const AdminPanel = () => {
           </div>
         )}
 
-        {/* TAB 7: TEAM, SECURITY & AUDIT LOG */}
-        {activeTab === 'audit' && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              {/* Left Column: Add Admin + Change Password */}
-              <div className="space-y-5">
-                <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                  <h2 className="text-sm font-bold text-slate-950 dark:text-white">Add Admin User</h2>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
-                    Grant teammate access to the Admin Panel (scrypt-hashed).
-                  </p>
-                  <form onSubmit={handleCreateAdminUser} className="mt-3 space-y-2.5">
-                    <input
-                      type="text"
-                      required
-                      value={newAdminName}
-                      onChange={(e) => setNewAdminName(e.target.value)}
-                      placeholder="Full Name"
-                      className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    <input
-                      type="email"
-                      required
-                      value={newAdminEmail}
-                      onChange={(e) => setNewAdminEmail(e.target.value)}
-                      placeholder="admin@paybench.dev"
-                      className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={newAdminPassword}
-                      onChange={(e) => setNewAdminPassword(e.target.value)}
-                      placeholder="Password (min 6 chars)"
-                      className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    <button
-                      type="submit"
-                      className="w-full h-9 rounded-lg bg-slate-900 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
-                    >
-                      + Create Admin Account
-                    </button>
-                  </form>
+        {/* TAB 7: TEAM LIST & USER DETAILS PAGE */}
+        {activeTab === 'team' && (() => {
+          const selectedUser = selectedTeamUserId
+            ? adminUsers.find((u) => u.id === selectedTeamUserId) ||
+              (admin?.id === selectedTeamUserId ? admin : null)
+            : null;
+
+          if (selectedUser) {
+            const isSelf = selectedUser.email === admin?.email;
+            const initials = (selectedUser.name || selectedUser.email)
+              .split(/\s+/)
+              .map((w) => w[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase();
+            const userAuditLogs = auditLogs.filter((a) => a.adminEmail === selectedUser.email);
+
+            return (
+              <div className="space-y-4">
+                {/* Top Back Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTeamUserId(null)}
+                    className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                  >
+                    ← Back to Team
+                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isSelf ? (
+                      <button
+                        type="button"
+                        onClick={openPasswordModal}
+                        className="h-8.5 rounded-lg bg-blue-600 px-3.5 text-xs font-bold text-white hover:bg-blue-700"
+                      >
+                        Change Password
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleAdminUser(selectedUser)}
+                          className="h-8.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                        >
+                          {selectedUser.active !== false ? 'Disable Account' : 'Enable Account'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => confirmDeleteAdminUser(selectedUser)}
+                          className="h-8.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                        >
+                          Delete Account
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                  <h2 className="text-sm font-bold text-slate-950 dark:text-white">Change My Password</h2>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
-                    Updates password in PostgreSQL for {admin?.email}.
-                  </p>
-                  <form onSubmit={handleChangePassword} className="mt-3 space-y-2.5">
-                    <input
-                      type="password"
-                      required
-                      value={curPwd}
-                      onChange={(e) => setCurPwd(e.target.value)}
-                      placeholder="Current password"
-                      className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={newPwd}
-                      onChange={(e) => setNewPwd(e.target.value)}
-                      placeholder="New password (min 6 chars)"
-                      className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                    />
-                    {pwdMsg && <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">{pwdMsg}</p>}
-                    <button
-                      type="submit"
-                      className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700"
-                    >
-                      Update Password
-                    </button>
-                  </form>
-                </div>
-              </div>
+                {/* User Profile Details Card */}
+                <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-zinc-800">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-600 to-cyan-500 font-mono text-sm font-extrabold text-white shadow-xs">
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-base font-extrabold text-slate-950 dark:text-white truncate">
+                            {selectedUser.name}
+                          </h2>
+                          {isSelf && (
+                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                              SIGNED IN
+                            </span>
+                          )}
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              selectedUser.active !== false
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
+                            }`}
+                          >
+                            {selectedUser.active !== false ? 'Active' : 'Disabled'}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-mono text-xs text-slate-600 dark:text-zinc-400 break-all">
+                          {selectedUser.email}
+                        </p>
+                      </div>
+                    </div>
 
-              {/* Right Column: Admin Users + Audit Log */}
-              <div className="lg:col-span-2 space-y-5">
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-                  <div className="border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
-                    Admin Accounts ({adminUsers.length})
+                    {isSelf && (
+                      <button
+                        type="button"
+                        onClick={openPasswordModal}
+                        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                      >
+                        🔑 Update Password
+                      </button>
+                    )}
                   </div>
 
-                  {/* Mobile Admin Account Cards */}
-                  <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+                  {/* Account Metadata Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-zinc-950">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Role</div>
+                      <div className="mt-0.5 font-bold text-slate-950 dark:text-white">Administrator</div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-zinc-950">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Last Login</div>
+                      <div className="mt-0.5 font-mono font-bold text-slate-950 dark:text-white">
+                        {selectedUser.lastLoginAt ? new Date(selectedUser.lastLoginAt).toLocaleString() : 'Never'}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-zinc-950">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Created</div>
+                      <div className="mt-0.5 font-mono font-bold text-slate-950 dark:text-white">
+                        {selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString() : '—'}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-zinc-950">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">User ID</div>
+                      <div className="mt-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:text-zinc-300 truncate">
+                        {selectedUser.id}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Recent Activity by This Admin */}
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
+                    Recent Actions by {selectedUser.name} ({userAuditLogs.length})
+                  </div>
+                  {userAuditLogs.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-slate-500">
+                      No recent audit log entries found for this admin on the current page.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+                      {userAuditLogs.slice(0, 12).map((a) => (
+                        <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                            <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                              {a.action}
+                            </span>
+                            <span className="font-semibold text-slate-900 dark:text-white truncate">
+                              {a.target || '—'}
+                            </span>
+                            {a.details && (
+                              <span className="font-mono text-[11px] text-slate-500 truncate">{a.details}</span>
+                            )}
+                          </div>
+                          <span className="font-mono text-[10.5px] text-slate-400 shrink-0">
+                            {new Date(a.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                  Admin Accounts ({adminUsers.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={openAddAdminModal}
+                  className="h-7.5 rounded-lg bg-slate-900 px-2.5 text-[11px] font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-zinc-950"
+                >
+                  + Add User
+                </button>
+              </div>
+
+              {/* Mobile Admin Account Cards */}
+              <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+                {adminUsers.map((u) => {
+                  const isSelf = u.email === admin?.email;
+                  return (
+                    <div key={u.id} className="p-3 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openUserDetails(u)}
+                          className="min-w-0 text-left flex-1"
+                        >
+                          <div className="text-xs font-bold text-slate-950 dark:text-white">
+                            {u.name}{' '}
+                            {isSelf && (
+                              <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                                YOU
+                              </span>
+                            )}
+                          </div>
+                          <div className="font-mono text-[11px] text-slate-600 dark:text-zinc-300 break-all">
+                            {u.email}
+                          </div>
+                          <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                            Last login: {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
+                          </div>
+                        </button>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase ${
+                            u.active !== false
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                              : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
+                          }`}
+                        >
+                          {u.active !== false ? 'Active' : 'Disabled'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openUserDetails(u)}
+                          className="flex-1 h-7.5 rounded-lg border border-blue-200 bg-blue-50 text-[11px] font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                        >
+                          View Details
+                        </button>
+                        {!isSelf && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleAdminUser(u)}
+                              className="h-7.5 rounded-lg border border-slate-200 px-2.5 text-[11px] font-bold text-slate-700 dark:border-zinc-700 dark:text-zinc-200"
+                            >
+                              {u.active !== false ? 'Disable' : 'Enable'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => confirmDeleteAdminUser(u)}
+                              className="h-7.5 rounded-lg border border-rose-200 px-2.5 text-[11px] font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Admin Account Table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
+                    <tr>
+                      <th className="px-4 py-2 font-bold">Name</th>
+                      <th className="px-4 py-2 font-bold">Email</th>
+                      <th className="px-4 py-2 font-bold">Status</th>
+                      <th className="px-4 py-2 font-bold">Last Login</th>
+                      <th className="px-4 py-2 text-right font-bold">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {adminUsers.map((u) => {
                       const isSelf = u.email === admin?.email;
                       return (
-                        <div key={u.id} className="p-3 space-y-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-950 dark:text-white">
-                                {u.name}{' '}
-                                {isSelf && (
-                                  <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-                                    YOU
-                                  </span>
-                                )}
-                              </div>
-                              <div className="font-mono text-[11px] text-slate-600 dark:text-zinc-300 break-all">
-                                {u.email}
-                              </div>
-                              <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-                                Last login: {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
-                              </div>
-                            </div>
+                        <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
+                          <td className="px-4 py-2.5">
+                            <button
+                              type="button"
+                              onClick={() => openUserDetails(u)}
+                              className="font-bold text-slate-950 hover:text-blue-600 dark:text-white dark:hover:text-cyan-400 text-left"
+                            >
+                              {u.name}{' '}
+                              {isSelf && (
+                                <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                                  YOU
+                                </span>
+                              )}
+                            </button>
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-slate-700 dark:text-zinc-300">{u.email}</td>
+                          <td className="px-4 py-2.5">
                             <span
-                              className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase ${
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                                 u.active !== false
                                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
                                   : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
@@ -3120,193 +3290,464 @@ const AdminPanel = () => {
                             >
                               {u.active !== false ? 'Active' : 'Disabled'}
                             </span>
-                          </div>
-                          {!isSelf && (
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleAdminUser(u)}
-                                className="flex-1 h-7.5 rounded-lg border border-slate-200 text-[11px] font-bold text-slate-700 dark:border-zinc-700 dark:text-zinc-200"
-                              >
-                                {u.active !== false ? 'Disable' : 'Enable'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => confirmDeleteAdminUser(u)}
-                                className="h-7.5 rounded-lg border border-rose-200 px-3 text-[11px] font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          )}
-                        </div>
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                            {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
+                          </td>
+                          <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => openUserDetails(u)}
+                              className="rounded border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                            >
+                              Details →
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isSelf}
+                              onClick={() => handleToggleAdminUser(u)}
+                              className="rounded border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200"
+                            >
+                              {u.active !== false ? 'Disable' : 'Enable'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isSelf}
+                              onClick={() => confirmDeleteAdminUser(u)}
+                              className="rounded border border-rose-200 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40 dark:border-rose-900/50 dark:text-rose-400"
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
                       );
                     })}
-                  </div>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })()}
 
-                  {/* Desktop Admin Account Table */}
-                  <div className="hidden sm:block overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
-                        <tr>
-                          <th className="px-4 py-2 font-bold">Name</th>
-                          <th className="px-4 py-2 font-bold">Email</th>
-                          <th className="px-4 py-2 font-bold">Status</th>
-                          <th className="px-4 py-2 font-bold">Last Login</th>
-                          <th className="px-4 py-2 text-right font-bold">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                        {adminUsers.map((u) => {
-                          const isSelf = u.email === admin?.email;
-                          return (
-                            <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
-                              <td className="px-4 py-2.5 font-bold text-slate-950 dark:text-white">
-                                {u.name}{' '}
-                                {isSelf && (
-                                  <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-                                    YOU
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-4 py-2.5 font-mono text-slate-700 dark:text-zinc-300">{u.email}</td>
-                              <td className="px-4 py-2.5">
-                                <span
-                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                                    u.active !== false
-                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                                      : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
-                                  }`}
-                                >
-                                  {u.active !== false ? 'Active' : 'Disabled'}
-                                </span>
-                              </td>
-                              <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
-                                {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
-                              </td>
-                              <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  disabled={isSelf}
-                                  onClick={() => handleToggleAdminUser(u)}
-                                  className="rounded border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200"
-                                >
-                                  {u.active !== false ? 'Disable' : 'Enable'}
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isSelf}
-                                  onClick={() => confirmDeleteAdminUser(u)}
-                                  className="rounded border border-rose-200 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40 dark:border-rose-900/50 dark:text-rose-400"
-                                >
-                                  Delete
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+        {/* TAB 8: AUDIT LOG */}
+        {activeTab === 'audit' && (
+          <div className="space-y-4">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                  Admin Activity Audit Log ({auditTotal})
+                </span>
+                <input
+                  type="text"
+                  value={auditSearch}
+                  onChange={(e) => setAuditSearch(e.target.value)}
+                  placeholder="Filter action, admin, target..."
+                  className="h-7.5 w-full sm:w-64 rounded-lg border border-slate-300 bg-white px-2.5 text-[11.5px] font-medium dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
 
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
-                    <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
-                      Admin Activity Audit Log ({auditTotal})
-                    </span>
-                    <input
-                      type="text"
-                      value={auditSearch}
-                      onChange={(e) => setAuditSearch(e.target.value)}
-                      placeholder="Filter action, admin, target..."
-                      className="h-7.5 w-full sm:w-56 rounded-lg border border-slate-300 bg-white px-2.5 text-[11.5px] font-medium dark:border-zinc-700 dark:bg-zinc-900"
-                    />
-                  </div>
+              {/* Mobile Audit Log Cards */}
+              <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+                {auditLogs.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-slate-500">No admin actions recorded yet.</div>
+                ) : (
+                  auditLogs.map((a) => (
+                    <div key={a.id} className="p-3 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                          {a.action}
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-400">
+                          {new Date(a.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                      {a.target && (
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white break-all">
+                          {a.target}
+                        </div>
+                      )}
+                      <div className="font-mono text-[10.5px] text-slate-500 break-all">
+                        {a.adminEmail}
+                        {a.details ? ` · ${a.details}` : ''}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
 
-                  {/* Mobile Audit Log Cards */}
-                  <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+              {/* Desktop Audit Log Table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
+                    <tr>
+                      <th className="px-4 py-2 font-bold">Time</th>
+                      <th className="px-4 py-2 font-bold">Admin</th>
+                      <th className="px-4 py-2 font-bold">Action</th>
+                      <th className="px-4 py-2 font-bold">Target</th>
+                      <th className="px-4 py-2 font-bold">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {auditLogs.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-500">No admin actions recorded yet.</div>
+                      <tr>
+                        <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                          No admin actions recorded yet.
+                        </td>
+                      </tr>
                     ) : (
                       auditLogs.map((a) => (
-                        <div key={a.id} className="p-3 space-y-1">
-                          <div className="flex items-center justify-between gap-2">
+                        <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
+                          <td className="px-4 py-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                            {new Date(a.createdAt).toLocaleString()}
+                          </td>
+                          <td className="px-4 py-2 font-mono text-[11px]">{a.adminEmail}</td>
+                          <td className="px-4 py-2">
                             <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
                               {a.action}
                             </span>
-                            <span className="font-mono text-[10px] text-slate-400">
-                              {new Date(a.createdAt).toLocaleString()}
-                            </span>
-                          </div>
-                          {a.target && (
-                            <div className="text-xs font-semibold text-slate-900 dark:text-white break-all">
-                              {a.target}
-                            </div>
-                          )}
-                          <div className="font-mono text-[10.5px] text-slate-500 break-all">
-                            {a.adminEmail}
-                            {a.details ? ` · ${a.details}` : ''}
-                          </div>
-                        </div>
+                          </td>
+                          <td className="px-4 py-2 font-medium text-slate-800 dark:text-zinc-200">
+                            {a.target || '—'}
+                          </td>
+                          <td className="px-4 py-2 font-mono text-[11px] text-slate-500">{a.details || '—'}</td>
+                        </tr>
                       ))
                     )}
-                  </div>
-
-                  {/* Desktop Audit Log Table */}
-                  <div className="hidden sm:block overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] uppercase text-slate-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
-                        <tr>
-                          <th className="px-4 py-2 font-bold">Time</th>
-                          <th className="px-4 py-2 font-bold">Admin</th>
-                          <th className="px-4 py-2 font-bold">Action</th>
-                          <th className="px-4 py-2 font-bold">Target</th>
-                          <th className="px-4 py-2 font-bold">Details</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                        {auditLogs.length === 0 ? (
-                          <tr>
-                            <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                              No admin actions recorded yet.
-                            </td>
-                          </tr>
-                        ) : (
-                          auditLogs.map((a) => (
-                            <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
-                              <td className="px-4 py-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">
-                                {new Date(a.createdAt).toLocaleString()}
-                              </td>
-                              <td className="px-4 py-2 font-mono text-[11px]">{a.adminEmail}</td>
-                              <td className="px-4 py-2">
-                                <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
-                                  {a.action}
-                                </span>
-                              </td>
-                              <td className="px-4 py-2 font-medium text-slate-800 dark:text-zinc-200">
-                                {a.target || '—'}
-                              </td>
-                              <td className="px-4 py-2 font-mono text-[11px] text-slate-500">{a.details || '—'}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <PaginationBar
-                  page={auditPage}
-                  totalPages={auditTotalPages}
-                  total={auditTotal}
-                  onPageChange={setAuditPage}
-                />
+                  </tbody>
+                </table>
               </div>
             </div>
+
+            <PaginationBar
+              page={auditPage}
+              totalPages={auditTotalPages}
+              total={auditTotal}
+              onPageChange={setAuditPage}
+            />
           </div>
         )}
       </main>
+
+      {/* Change Password Modal (opened from User Details Page) */}
+      {pwdModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs"
+          onClick={() => !savingPwd && setPwdModalOpen(false)}
+        >
+          <form
+            onSubmit={handleChangePassword}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 space-y-3.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-950 dark:text-white">Change Password</h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                  Updates password in PostgreSQL for <span className="font-mono font-semibold">{admin?.email}</span>.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingPwd}
+                onClick={() => setPwdModalOpen(false)}
+                className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Current Password *</label>
+                <input
+                  type="password"
+                  required
+                  autoFocus
+                  value={curPwd}
+                  onChange={(e) => setCurPwd(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold mb-1">New Password (min 6 chars) *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPwd}
+                  onChange={(e) => setNewPwd(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Confirm New Password *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={confirmNewPwd}
+                  onChange={(e) => setConfirmNewPwd(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+            </div>
+
+            {pwdError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+                {pwdError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={savingPwd}
+                onClick={() => setPwdModalOpen(false)}
+                className="h-9 rounded-lg border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingPwd}
+                className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {savingPwd ? 'Updating...' : 'Update Password'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Create / Edit Site Banner Modal */}
+      {annModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs"
+          onClick={() => {
+            if (!savingAnn) {
+              setAnnModalOpen(false);
+              resetAnnForm();
+            }
+          }}
+        >
+          <form
+            onSubmit={handleSaveAnnouncement}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 space-y-3.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-950 dark:text-white">
+                  {editingAnnId ? 'Edit Site Banner' : 'Publish Live Site Banner'}
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                  Active banners appear at the top of the Homepage and Mobile App automatically.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingAnn}
+                onClick={() => {
+                  setAnnModalOpen(false);
+                  resetAnnForm();
+                }}
+                className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Banner Type</label>
+                <select
+                  value={annType}
+                  onChange={(e) => setAnnType(e.target.value as AnnouncementRecord['type'])}
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-950"
+                >
+                  <option value="info">Info (Blue)</option>
+                  <option value="success">Release / Success (Green)</option>
+                  <option value="warning">Notice / Warning (Amber)</option>
+                  <option value="maintenance">Maintenance (Rose)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Title *</label>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  value={annTitle}
+                  onChange={(e) => setAnnTitle(e.target.value)}
+                  placeholder="e.g., New 3DS 2.x & EMV UDK Tools Live!"
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Message *</label>
+                <textarea
+                  required
+                  rows={3}
+                  value={annMessage}
+                  onChange={(e) => setAnnMessage(e.target.value)}
+                  placeholder="Short announcement copy shown to visitors..."
+                  className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={annLinkLabel}
+                  onChange={(e) => setAnnLinkLabel(e.target.value)}
+                  placeholder="Link label (optional)"
+                  className="h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+                <input
+                  type="url"
+                  value={annLinkUrl}
+                  onChange={(e) => setAnnLinkUrl(e.target.value)}
+                  placeholder="https://... (optional)"
+                  className="h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+
+              {(annTitle.trim() || annMessage.trim()) && (
+                <div className="space-y-1">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Live Banner Preview
+                  </div>
+                  <div className={`rounded-xl border px-3 py-2 text-xs ${ANN_PREVIEW_STYLES[annType]}`}>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <strong className="font-bold">{annTitle.trim() || 'Banner Title'}</strong>
+                      <span>{annMessage.trim() || 'Announcement copy...'}</span>
+                      {annLinkUrl.trim() && (
+                        <span className="font-bold underline">{annLinkLabel.trim() || 'Learn more'} →</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={savingAnn}
+                onClick={() => {
+                  setAnnModalOpen(false);
+                  resetAnnForm();
+                }}
+                className="h-9 rounded-lg border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingAnn}
+                className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {savingAnn ? 'Saving...' : editingAnnId ? 'Save Banner Changes' : 'Publish Banner'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Add Admin User Modal */}
+      {addAdminModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs"
+          onClick={() => !creatingAdmin && setAddAdminModalOpen(false)}
+        >
+          <form
+            onSubmit={handleCreateAdminUser}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 space-y-3.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-950 dark:text-white">Add Admin User</h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                  Grant teammate access to the Admin Panel (scrypt-hashed).
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={creatingAdmin}
+                onClick={() => setAddAdminModalOpen(false)}
+                className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  value={newAdminName}
+                  onChange={(e) => setNewAdminName(e.target.value)}
+                  placeholder="Full Name"
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Admin Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={newAdminEmail}
+                  onChange={(e) => setNewAdminEmail(e.target.value)}
+                  placeholder="admin@paybench.dev"
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Password (min 6 chars) *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newAdminPassword}
+                  onChange={(e) => setNewAdminPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
+              </div>
+            </div>
+
+            {addAdminError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+                {addAdminError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={creatingAdmin}
+                onClick={() => setAddAdminModalOpen(false)}
+                className="h-9 rounded-lg border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={creatingAdmin}
+                className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {creatingAdmin ? 'Creating...' : '+ Create Admin Account'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Reply via ZeptoMail Modal */}
       {replyTarget && (
