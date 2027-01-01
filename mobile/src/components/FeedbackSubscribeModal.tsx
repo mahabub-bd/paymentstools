@@ -1,16 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DEFAULT_MOBILE_API_BASE, getMobileApiBase, setMobileApiBase } from '../api';
 import { FONT } from '../fonts';
 import { triggerHaptic, useAppTheme } from '../theme';
 import { CloseIcon } from './AppIcons';
 import { ActionButton, ErrorBanner, MonoInput, PillTabs } from './UiPrimitives';
-
-const API_URL_KEY = 'paymentstools:mobile_api_base';
-const DEFAULT_API_BASE =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === 'android' ? 'http://10.0.2.2:8080' : 'http://localhost:8080');
 
 interface FeedbackSubscribeModalProps {
   visible: boolean;
@@ -25,7 +20,7 @@ export const FeedbackSubscribeModal = ({
 }: FeedbackSubscribeModalProps) => {
   const { colors, showToast } = useAppTheme();
   const [tab, setTab] = useState<'bug' | 'feedback' | 'subscribe'>('bug');
-  const [apiBase, setApiBase] = useState(DEFAULT_API_BASE);
+  const [apiBase, setApiBase] = useState(DEFAULT_MOBILE_API_BASE);
   const [showApiConfig, setShowApiConfig] = useState(false);
 
   // Report / Feedback state
@@ -45,10 +40,8 @@ export const FeedbackSubscribeModal = ({
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
-    AsyncStorage.getItem(API_URL_KEY)
-      .then((saved) => {
-        if (saved) setApiBase(saved);
-      })
+    getMobileApiBase()
+      .then((saved) => setApiBase(saved))
       .catch(() => {});
   }, []);
 
@@ -59,15 +52,11 @@ export const FeedbackSubscribeModal = ({
     }
   }, [visible, tab]);
 
-  const cleanBase = apiBase.trim().replace(/\/+$/, '');
+  const cleanBase = apiBase.trim().replace(/\/+$/, '') || DEFAULT_MOBILE_API_BASE;
 
   const saveApiBase = async (val: string) => {
     setApiBase(val);
-    try {
-      await AsyncStorage.setItem(API_URL_KEY, val.trim());
-    } catch {
-      // ignore storage errors
-    }
+    await setMobileApiBase(val);
   };
 
   const handleSubmitReport = async () => {
@@ -331,13 +320,22 @@ export const FeedbackSubscribeModal = ({
               </Text>
             </Pressable>
             {showApiConfig && (
-              <MonoInput
-                label="NestJS Backend Base URL"
-                value={apiBase}
-                onChangeText={saveApiBase}
-                autoCapitalize="none"
-                placeholder="http://192.168.1.10:8080"
-              />
+              <View style={{ gap: 6 }}>
+                <MonoInput
+                  label="NestJS Backend Base URL"
+                  value={apiBase}
+                  onChangeText={saveApiBase}
+                  autoCapitalize="none"
+                  placeholder="https://api.paybench.dev"
+                />
+                {cleanBase !== DEFAULT_MOBILE_API_BASE && (
+                  <Pressable onPress={() => saveApiBase(DEFAULT_MOBILE_API_BASE)}>
+                    <Text style={{ fontFamily: FONT.bold, fontSize: 11, color: colors.accent }}>
+                      Reset to {DEFAULT_MOBILE_API_BASE}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
             )}
           </ScrollView>
         </SafeAreaView>

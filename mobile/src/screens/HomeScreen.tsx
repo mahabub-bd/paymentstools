@@ -15,6 +15,7 @@ import {
   ThemeIcon,
   ToolIcon,
 } from '../components/AppIcons';
+import { MobileAnnouncementBanner } from '../components/MobileAnnouncementBanner';
 import { MONO_FONT } from '../components/UiPrimitives';
 import { FONT } from '../fonts';
 import { getCategoryTint, triggerHaptic, useAppTheme } from '../theme';
@@ -530,6 +531,9 @@ export const HomeScreen = ({
           contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 14, gap: 10 }}
           showsVerticalScrollIndicator={false}
         >
+          {/* Live Announcements from api.paybench.dev (silent when offline) */}
+          <MobileAnnouncementBanner />
+
           {/* Floating Spotlight Pill Search */}
           <View
             style={{

@@ -76,7 +76,7 @@ export const HomePageHero = ({
               {totalTools} Payment Tools · 100% Local
             </div>
 
-            <h1 className="mt-3 sm:mt-5 text-2xl font-bold leading-[1.15] tracking-tight text-slate-950 sm:text-4xl lg:text-[46px] dark:text-white">
+            <h1 className="mt-3 sm:mt-4 text-2xl font-bold leading-[1.15] tracking-tight text-slate-950 sm:text-3xl lg:text-[32px] xl:text-[36px] 2xl:text-[42px] dark:text-white">
               Modern payment card utilities for{' '}
               <span className="bg-linear-to-r from-blue-600 via-cyan-600 to-emerald-600 bg-clip-text text-transparent dark:from-cyan-400 dark:via-blue-400 dark:to-emerald-400">
                 ISO 8583, EMV &amp; PIN
@@ -84,7 +84,7 @@ export const HomePageHero = ({
               testing.
             </h1>
 
-            <p className="mt-2.5 sm:mt-4 max-w-2xl line-clamp-2 sm:line-clamp-none text-xs sm:text-base font-medium leading-relaxed text-slate-600 dark:text-zinc-300">
+            <p className="mt-2.5 sm:mt-3.5 max-w-2xl line-clamp-2 sm:line-clamp-none text-xs sm:text-sm xl:text-[15px] font-medium leading-relaxed text-slate-600 dark:text-zinc-300">
               Parse and build ISO 8583 messages, decode EMV TLV tags and BanglaQR payloads, run Key Ceremonies, derive DUKPT keys, inspect TR-31 blocks, and verify PINs — directly in your browser.
             </p>
 
