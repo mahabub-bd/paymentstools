@@ -24,19 +24,6 @@ const nextConfig = {
     NEXT_PUBLIC_VISITS_API_URL:
       process.env.NEXT_PUBLIC_VISITS_API_URL || process.env.VITE_VISITS_API_URL || '',
   },
-  async rewrites() {
-    // In local dev (when NEXT_PUBLIC_API_BASE_URL is empty), proxy /api/* to the NestJS backend
-    if (apiBase) return [];
-    const backendOrigin = (
-      process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8080'
-    ).replace(/\/+$/, '');
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${backendOrigin}/api/:path*`,
-      },
-    ];
-  },
   async headers() {
     return [
       {
