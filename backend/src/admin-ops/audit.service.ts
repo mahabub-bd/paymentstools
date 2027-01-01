@@ -31,14 +31,21 @@ export class AuditService {
     }
   }
 
-  async findRecent(limit = 30, pageRaw = 1) {
+  async findRecent(limit = 30, pageRaw = 1, search?: string) {
     const page = Math.max(1, Number(pageRaw) || 1);
     const pageSize = Math.max(5, Math.min(200, Number(limit) || 30));
-    const [items, total] = await this.auditRepo.findAndCount({
-      order: { createdAt: 'DESC' },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    });
+    const qb = this.auditRepo.createQueryBuilder('a').orderBy('a.createdAt', 'DESC');
+    if (search?.trim()) {
+      const s = `%${search.trim().toLowerCase()}%`;
+      qb.andWhere(
+        "(LOWER(a.adminEmail) LIKE :s OR LOWER(a.action) LIKE :s OR LOWER(COALESCE(a.target, '')) LIKE :s OR LOWER(COALESCE(a.details, '')) LIKE :s)",
+        { s }
+      );
+    }
+    const [items, total] = await qb
+      .skip((page - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
     return {
       items,
       total,
@@ -46,5 +53,17 @@ export class AuditService {
       pageSize,
       totalPages: Math.max(1, Math.ceil(total / pageSize)),
     };
+  }
+
+  async exportCsv(): Promise<string> {
+    const rows = await this.auditRepo.find({ order: { createdAt: 'DESC' }, take: 2000 });
+    const escape = (v: string | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = 'id,adminEmail,action,target,details,ip,createdAt';
+    const lines = rows.map((a) =>
+      [a.id, a.adminEmail, a.action, a.target || '', a.details || '', a.ip || '', a.createdAt.toISOString()]
+        .map(escape)
+        .join(',')
+    );
+    return [header, ...lines].join('\n');
   }
 }

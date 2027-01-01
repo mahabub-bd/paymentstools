@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { ReportEntity, type ReportStatus, type ReportType } from '../entities/report.entity';
+import { ReportEntity, type ReportSeverity, type ReportStatus, type ReportType } from '../entities/report.entity';
 import { MailService } from '../mail/mail.service';
 import type { CreateReportDto, UpdateReportDto } from './report.dto';
 
@@ -35,6 +35,7 @@ export class ReportsService {
   async findAll(query: {
     type?: string;
     status?: string;
+    severity?: string;
     search?: string;
     page?: number;
     pageSize?: number;
@@ -48,6 +49,9 @@ export class ReportsService {
     }
     if (query.status && ['open', 'in_progress', 'resolved', 'closed'].includes(query.status)) {
       qb.andWhere('r.status = :status', { status: query.status as ReportStatus });
+    }
+    if (query.severity && ['low', 'medium', 'high', 'critical'].includes(query.severity)) {
+      qb.andWhere('r.severity = :severity', { severity: query.severity as ReportSeverity });
     }
     if (query.search?.trim()) {
       const s = `%${query.search.trim().toLowerCase()}%`;
@@ -147,5 +151,10 @@ export class ReportsService {
   async bulkUpdateStatus(ids: string[], status: ReportStatus): Promise<{ updated: number }> {
     const res = await this.reportRepo.update({ id: In(ids) }, { status });
     return { updated: res.affected || 0 };
+  }
+
+  async bulkRemove(ids: string[]): Promise<{ deleted: number }> {
+    const res = await this.reportRepo.delete({ id: In(ids) });
+    return { deleted: res.affected || 0 };
   }
 }

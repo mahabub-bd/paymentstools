@@ -82,21 +82,70 @@ export class MailService {
     }
   }
 
-  async listLogs(pageRaw = 1, pageSizeRaw = 25) {
-    const page = Math.max(1, Number(pageRaw) || 1);
-    const pageSize = Math.max(5, Math.min(100, Number(pageSizeRaw) || 25));
-    const [items, total] = await this.emailLogRepo.findAndCount({
-      order: { createdAt: 'DESC' },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    });
+  async listLogs(query: {
+    page?: number;
+    pageSize?: number;
+    status?: string;
+    kind?: string;
+    search?: string;
+  } = {}) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const pageSize = Math.max(5, Math.min(100, Number(query.pageSize) || 25));
+    const qb = this.emailLogRepo.createQueryBuilder('e').orderBy('e.createdAt', 'DESC');
+
+    if (query.status && ['sent', 'failed', 'skipped'].includes(query.status)) {
+      qb.andWhere('e.status = :status', { status: query.status });
+    }
+    if (query.kind && ['welcome', 'broadcast', 'reply', 'test'].includes(query.kind)) {
+      qb.andWhere('e.kind = :kind', { kind: query.kind });
+    }
+    if (query.search?.trim()) {
+      const s = `%${query.search.trim().toLowerCase()}%`;
+      qb.andWhere(
+        "(LOWER(e.toEmail) LIKE :s OR LOWER(e.subject) LIKE :s OR LOWER(COALESCE(e.error, '')) LIKE :s)",
+        { s }
+      );
+    }
+
+    const [[items, total], countsRaw] = await Promise.all([
+      qb.skip((page - 1) * pageSize).take(pageSize).getManyAndCount(),
+      this.emailLogRepo
+        .createQueryBuilder('e')
+        .select('e.status', 'status')
+        .addSelect('COUNT(*)', 'count')
+        .groupBy('e.status')
+        .getRawMany<{ status: string; count: string }>(),
+    ]);
+
+    const summary = { sent: 0, failed: 0, skipped: 0 };
+    for (const row of countsRaw) {
+      if (row.status === 'sent' || row.status === 'failed' || row.status === 'skipped') {
+        summary[row.status] = Number(row.count);
+      }
+    }
+
     return {
       items,
       total,
+      summary,
       page,
       pageSize,
       totalPages: Math.max(1, Math.ceil(total / pageSize)),
     };
+  }
+
+  async purgeLogs(olderThanDays: number): Promise<{ deleted: number }> {
+    if (olderThanDays <= 0) {
+      const res = await this.emailLogRepo.createQueryBuilder().delete().execute();
+      return { deleted: res.affected || 0 };
+    }
+    const cutoff = new Date(Date.now() - olderThanDays * 24 * 60 * 60 * 1000);
+    const res = await this.emailLogRepo
+      .createQueryBuilder()
+      .delete()
+      .where('createdAt < :cutoff', { cutoff })
+      .execute();
+    return { deleted: res.affected || 0 };
   }
 
   async sendEmail(params: {

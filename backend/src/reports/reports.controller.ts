@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Header, Headers, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AuditService } from '../admin-ops/audit.service';
 import { AdminAuthGuard, type AuthenticatedRequest } from '../auth/admin-auth.guard';
-import { BulkStatusReportDto, CreateReportDto, ReplyReportDto, UpdateReportDto } from './report.dto';
+import { BulkDeleteReportsDto, BulkStatusReportDto, CreateReportDto, ReplyReportDto, UpdateReportDto } from './report.dto';
 import { ReportsService } from './reports.service';
 
 @Controller('api')
@@ -31,6 +31,7 @@ export class ReportsController {
   listReports(
     @Query('type') type?: string,
     @Query('status') status?: string,
+    @Query('severity') severity?: string,
     @Query('search') search?: string,
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string
@@ -38,6 +39,7 @@ export class ReportsController {
     return this.reportsService.findAll({
       type,
       status,
+      severity,
       search,
       page: page ? Number(page) : undefined,
       pageSize: pageSize ? Number(pageSize) : undefined,
@@ -61,6 +63,19 @@ export class ReportsController {
       action: 'BULK_UPDATE_REPORTS',
       target: `${dto.ids.length} report(s)`,
       details: `status=${dto.status}`,
+      ip: req.ip,
+    });
+    return res;
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Post('admin/reports/bulk-delete')
+  async bulkDelete(@Req() req: AuthenticatedRequest, @Body() dto: BulkDeleteReportsDto) {
+    const res = await this.reportsService.bulkRemove(dto.ids);
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'BULK_DELETE_REPORTS',
+      target: `${res.deleted} report(s)`,
       ip: req.ip,
     });
     return res;

@@ -64,8 +64,8 @@ export const HomePageHero = ({
         />
       </div>
 
-      <div className="relative mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-10">
-        <div className="grid items-center gap-6 sm:gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]">
+      <div className="relative mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-9">
+        <div className="grid items-center gap-4 sm:gap-8 lg:gap-10 xl:gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(490px,1.05fr)] xl:grid-cols-[minmax(0,0.92fr)_minmax(560px,1.08fr)]">
           {/* Left Column */}
           <div className="min-w-0">
             <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-0.5 sm:py-1 font-mono text-[10px] sm:text-[11px] font-semibold text-blue-700 shadow-2xs backdrop-blur-xs dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300">
@@ -88,11 +88,11 @@ export const HomePageHero = ({
               Parse and build ISO 8583 messages, decode EMV TLV tags and BanglaQR payloads, run Key Ceremonies, derive DUKPT keys, inspect TR-31 blocks, and verify PINs — directly in your browser.
             </p>
 
-            {/* Primary Actions */}
-            <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {/* Primary Actions (2-button mobile grid, inline on sm+) */}
+            <div className="mt-3.5 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
               <Link
                 href={`/app/${primaryToolId}`}
-                className="inline-flex h-9 sm:h-11 items-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-4 sm:px-6 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all duration-150 hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-blue-600/30 dark:from-blue-500 dark:to-cyan-500 dark:shadow-blue-500/20"
+                className="inline-flex h-9 sm:h-11 items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-3.5 sm:px-6 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all duration-150 hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-blue-600/30 dark:from-blue-500 dark:to-cyan-500 dark:shadow-blue-500/20"
               >
                 Open Workspace
                 <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,22 +103,23 @@ export const HomePageHero = ({
               <button
                 type="button"
                 onClick={onOpenPalette}
-                className="hidden sm:inline-flex h-11 items-center gap-2.5 rounded-full border border-slate-200/90 bg-white/90 px-5 text-sm font-semibold text-slate-800 shadow-xs backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
+                className="inline-flex h-9 sm:h-11 items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-slate-200/90 bg-white/90 px-3.5 sm:px-5 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
               >
-                <svg className="h-4 w-4 text-blue-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                Command Palette
-                <kbd className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                <span className="sm:hidden">Quick Search</span>
+                <span className="hidden sm:inline">Command Palette</span>
+                <kbd className="hidden sm:inline-block rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                   Ctrl K
                 </kbd>
               </button>
             </div>
 
-            {/* Quick Access / Recent Chips (Desktop/Tablet - Compact) */}
+            {/* Quick Access / Recent Chips (Horizontal scroll on mobile, wrapped on sm+) */}
             {quickItems.length > 0 && (
-              <div className="mt-4 hidden sm:flex flex-wrap items-center gap-1.5">
-                <span className="mr-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+              <div className="no-scrollbar mt-3 sm:mt-4 flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+                <span className="shrink-0 mr-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   {quickLabel}:
                 </span>
                 {quickItems.map((item) => {
@@ -129,7 +130,7 @@ export const HomePageHero = ({
                       key={item.id}
                       type="button"
                       onClick={() => onOpenTool(item.id)}
-                      className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/50 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-blue-700/70 dark:hover:bg-blue-950/30 dark:hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/50 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-blue-700/70 dark:hover:bg-blue-950/30 dark:hover:text-white"
                     >
                       <ToolIcon toolId={item.id} category={item.category} className={`h-3 w-3 ${iconColor}`} />
                       {item.label}

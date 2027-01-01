@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { SubscriberEntity, type SubscriberStatus } from '../entities/subscriber.entity';
 import { MailService } from '../mail/mail.service';
 import type { CreateSubscriberDto } from './subscriber.dto';
@@ -130,5 +130,60 @@ export class SubscribersService {
       else failedCount++;
     }
     return { totalActive: active.length, sentCount, failedCount };
+  }
+
+  async bulkImport(entries: { email: string; name?: string }[], sendWelcome = false) {
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let added = 0;
+    let reactivated = 0;
+    let skipped = 0;
+    let invalid = 0;
+
+    for (const item of entries.slice(0, 500)) {
+      const email = (item.email || '').trim().toLowerCase();
+      if (!emailRe.test(email)) {
+        invalid++;
+        continue;
+      }
+      const cleanName = item.name?.trim()?.slice(0, 120) || null;
+      const existing = await this.subRepo.findOne({ where: { email } });
+      if (existing) {
+        if (existing.status === 'active') {
+          skipped++;
+          continue;
+        }
+        existing.status = 'active';
+        if (cleanName && !existing.name) existing.name = cleanName;
+        await this.subRepo.save(existing);
+        reactivated++;
+        if (sendWelcome) {
+          await this.mailService.sendSubscribeThankYouEmail(existing.email, existing.name);
+        }
+        continue;
+      }
+      const created = this.subRepo.create({
+        email,
+        name: cleanName,
+        source: 'import',
+        status: 'active',
+      });
+      await this.subRepo.save(created);
+      added++;
+      if (sendWelcome) {
+        await this.mailService.sendSubscribeThankYouEmail(created.email, created.name);
+      }
+    }
+
+    return { added, reactivated, skipped, invalid };
+  }
+
+  async bulkAction(ids: string[], action: 'activate' | 'unsubscribe' | 'delete') {
+    if (action === 'delete') {
+      const res = await this.subRepo.delete({ id: In(ids) });
+      return { affected: res.affected || 0 };
+    }
+    const status: SubscriberStatus = action === 'activate' ? 'active' : 'unsubscribed';
+    const res = await this.subRepo.update({ id: In(ids) }, { status });
+    return { affected: res.affected || 0 };
   }
 }

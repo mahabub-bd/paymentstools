@@ -106,20 +106,20 @@ export const HomePageSchemes = ({ onOpenTool }: HomePageSchemesProps) => {
         }
       `}</style>
 
-      <div className="mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
-            <h2 className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
-              Supported Payment Card Schemes ({PAYMENT_SCHEMES.length})
+      <div className="mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
+        <div className="mb-2 sm:mb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 shrink-0 rounded-full bg-blue-500 animate-pulse" />
+            <h2 className="truncate text-[10.5px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
+              Payment Schemes ({PAYMENT_SCHEMES.length})
             </h2>
           </div>
           <button
             type="button"
             onClick={() => onOpenTool('cardgen')}
-            className="text-[11px] font-bold text-blue-600 hover:underline dark:text-cyan-400"
+            className="shrink-0 text-[10.5px] sm:text-[11px] font-bold text-blue-600 hover:underline dark:text-cyan-400"
           >
-            Test Card &amp; BIN Tools →
+            Card Tools →
           </button>
         </div>
 
@@ -131,31 +131,31 @@ export const HomePageSchemes = ({ onOpenTool }: HomePageSchemesProps) => {
             WebkitMaskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)',
           }}
         >
-          <div className="pw-marquee-track gap-3">
+          <div className="pw-marquee-track gap-2 sm:gap-3">
             {marqueeItems.map((scheme, idx) => (
               <button
                 key={`${scheme.id}-${idx}`}
                 type="button"
                 onClick={() => onOpenTool('cardgen')}
-                className={`group flex shrink-0 items-center gap-3 rounded-2xl border bg-white px-3.5 py-2.5 shadow-2xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md dark:bg-zinc-900/90 ${scheme.accent}`}
+                className={`group flex shrink-0 items-center gap-2 sm:gap-3 rounded-xl sm:rounded-2xl border bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 shadow-2xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md dark:bg-zinc-900/90 ${scheme.accent}`}
                 title={`Open ${scheme.name} test card tools`}
               >
                 <div
-                  className="pw-scheme-logo flex h-10 w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white px-2 py-1.5 shadow-2xs dark:border-zinc-700/80 dark:bg-slate-100"
+                  className="pw-scheme-logo flex h-8 w-12 sm:h-10 sm:w-16 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-slate-200/80 bg-white px-1.5 py-1 sm:px-2 sm:py-1.5 shadow-2xs dark:border-zinc-700/80 dark:bg-slate-100"
                   style={{ animationDelay: `${(idx % PAYMENT_SCHEMES.length) * 0.35}s` }}
                 >
                   <img
                     src={scheme.src}
                     alt={`${scheme.name} payment network logo`}
-                    className="max-h-7 w-auto max-w-full object-contain transition-transform duration-200 group-hover:scale-110"
+                    className="max-h-5 sm:max-h-7 w-auto max-w-full object-contain transition-transform duration-200 group-hover:scale-110"
                     draggable={false}
                   />
                 </div>
-                <div className="text-left min-w-0 pr-1">
-                  <div className="text-xs sm:text-[13px] font-extrabold text-slate-950 dark:text-white whitespace-nowrap">
+                <div className="text-left min-w-0 pr-0.5 sm:pr-1">
+                  <div className="text-[11.5px] sm:text-[13px] font-extrabold text-slate-950 dark:text-white whitespace-nowrap">
                     {scheme.name}
                   </div>
-                  <div className="mt-0.5 text-[10.5px] font-semibold text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                  <div className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-semibold text-slate-500 dark:text-zinc-400 whitespace-nowrap">
                     {scheme.tag}
                   </div>
                 </div>

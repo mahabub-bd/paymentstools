@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { ArrayMinSize, IsArray, IsBoolean, IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { AuditService } from '../admin-ops/audit.service';
 import { AdminAuthGuard, type AuthenticatedRequest } from '../auth/admin-auth.guard';
 import { MailService } from '../mail/mail.service';
@@ -21,6 +21,26 @@ class BroadcastNewsletterDto {
 class TestEmailDto {
   @IsEmail()
   email: string;
+}
+
+class BulkImportSubscribersDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  entries: { email: string; name?: string }[];
+
+  @IsOptional()
+  @IsBoolean()
+  sendWelcome?: boolean;
+}
+
+class BulkActionSubscribersDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  ids: string[];
+
+  @IsIn(['activate', 'unsubscribe', 'delete'])
+  action: 'activate' | 'unsubscribe' | 'delete';
 }
 
 @Controller('api')
@@ -122,6 +142,34 @@ export class SubscribersController {
       ip: req.ip,
     });
     return result;
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Post('admin/subscribers/bulk-import')
+  async bulkImport(@Req() req: AuthenticatedRequest, @Body() dto: BulkImportSubscribersDto) {
+    const res = await this.subscribersService.bulkImport(dto.entries || [], Boolean(dto.sendWelcome));
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'BULK_IMPORT_SUBSCRIBERS',
+      target: `${dto.entries?.length || 0} row(s)`,
+      details: `added=${res.added}, reactivated=${res.reactivated}, skipped=${res.skipped}, invalid=${res.invalid}`,
+      ip: req.ip,
+    });
+    return res;
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Post('admin/subscribers/bulk-action')
+  async bulkAction(@Req() req: AuthenticatedRequest, @Body() dto: BulkActionSubscribersDto) {
+    const res = await this.subscribersService.bulkAction(dto.ids, dto.action);
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'BULK_SUBSCRIBER_ACTION',
+      target: `${res.affected} subscriber(s)`,
+      details: `action=${dto.action}`,
+      ip: req.ip,
+    });
+    return res;
   }
 
   @UseGuards(AdminAuthGuard)

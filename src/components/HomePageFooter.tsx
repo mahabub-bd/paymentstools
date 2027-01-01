@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { TOOL_CATEGORIES } from '../data';
 import { APP_VERSION } from './AboutModal';
 import { BrandLogo } from './BrandLogo';
-import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
 import { SubscribeBox } from './SubscribeBox';
+import { SupportModal } from './SupportModal';
 import { VisitorCounter } from './VisitorCounter';
 
 interface HomePageFooterProps {
@@ -17,49 +18,123 @@ interface HomePageFooterProps {
 
 export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout, onOpenFeedback }: HomePageFooterProps) => {
   const currentYear = new Date().getFullYear();
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportTab, setSupportTab] = useState<'global' | 'bangladesh'>('global');
+
+  const openSupport = (tab: 'global' | 'bangladesh') => {
+    setSupportTab(tab);
+    setSupportOpen(true);
+  };
 
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       {/* Newsletter / Updates Subscribe Strip */}
       <SubscribeBox />
 
-      {/* Open-Source Support Strip */}
-      <div className="border-b border-slate-200/80 bg-slate-50/80 dark:border-zinc-800/80 dark:bg-zinc-900/40">
-        <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
-          <div className="text-center sm:text-left">
-            <span className="text-xs font-bold text-slate-900 dark:text-white">
-              Open-Source &amp; Free Forever
-            </span>
-            <span className="mx-2 hidden text-slate-300 sm:inline dark:text-zinc-700">·</span>
-            <span className="hidden text-xs text-slate-600 sm:inline dark:text-zinc-400">
-              Enjoying Payment Workbench? Support paybench.dev hosting via GitHub Sponsors or BanglaQR (BD).
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <BuyMeCoffeeButton variant="card" label="GitHub Sponsors" defaultTab="global" />
-            <BuyMeCoffeeButton
-              variant="pill"
-              label="BanglaQR (BD)"
-              defaultTab="bangladesh"
-              className="h-8 rounded-lg border-emerald-300 bg-emerald-50 px-3 text-xs text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+      {/* Open-Source Support Showcase */}
+      <div className="border-b border-slate-200/75 bg-slate-50/55 dark:border-zinc-800/75 dark:bg-zinc-950">
+        <div className="mx-auto w-full max-w-400 px-3 py-4 sm:px-6 sm:py-5 lg:px-8 xl:px-10">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200/75 bg-white/95 p-4 sm:px-6 sm:py-5 shadow-xs dark:border-zinc-800/80 dark:bg-zinc-900/75">
+            {/* Subtle Ambient Corner Glows */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 -left-10 h-32 w-56 rounded-full bg-pink-500/8 blur-2xl dark:bg-pink-500/12"
             />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-12 -right-10 h-32 w-56 rounded-full bg-emerald-500/8 blur-2xl dark:bg-emerald-500/12"
+            />
+
+            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              {/* Left: Emblem + Copy + Trust Pills */}
+              <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-pink-200/70 bg-linear-to-br from-pink-50 to-rose-100/80 text-pink-600 shadow-2xs dark:border-pink-900/50 dark:from-pink-950/60 dark:to-rose-950/40 dark:text-pink-400">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </div>
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-pink-200/80 bg-pink-50 px-2 py-0.5 text-[10px] font-bold tracking-tight text-pink-700 dark:border-pink-900/60 dark:bg-pink-950/40 dark:text-pink-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-pink-500" />
+                      Open-Source &amp; Free Forever
+                    </span>
+                    <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      Zero Ads
+                    </span>
+                    <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-zinc-700/70 dark:bg-zinc-800/80 dark:text-zinc-300">
+                      100% Client-Side Crypto
+                    </span>
+                  </div>
+
+                  <p className="mt-1.5 text-xs sm:text-[13px] font-medium leading-relaxed text-slate-600 dark:text-zinc-300">
+                    Enjoying <strong className="font-bold text-slate-900 dark:text-white">Payment Workbench</strong>? Help keep{' '}
+                    <span className="font-mono text-[11.5px] font-semibold text-blue-600 dark:text-cyan-400">paybench.dev</span>{' '}
+                    hosted and maintained via GitHub Sponsors or BanglaQR (BD).
+                  </p>
+                </div>
+              </div>
+
+              {/* Right: Clean Symmetrical Support CTAs */}
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openSupport('global')}
+                  className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 sm:px-4 text-xs font-bold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                >
+                  <svg className="h-3.5 w-3.5 shrink-0 text-pink-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                  <span className="truncate">GitHub Sponsors</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openSupport('bangladesh')}
+                  className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-xl border border-emerald-300/80 bg-emerald-50 px-3.5 sm:px-4 text-xs font-bold text-emerald-800 transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                >
+                  <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.2" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.2" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.2" />
+                    <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span className="truncate">BanglaQR (BD)</span>
+                </button>
+
+                <a
+                  href="https://github.com/mahabub-bd/paymentstools"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="col-span-2 sm:col-span-1 inline-flex h-9 sm:h-9.5 items-center justify-center gap-1.5 rounded-xl border border-slate-200/85 bg-slate-50/80 px-3.5 text-xs font-semibold text-slate-700 transition-all hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950 dark:border-zinc-700/80 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  <svg className="h-3.5 w-3.5 shrink-0 text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  </svg>
+                  <span>Star on GitHub</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Category Hubs Navigation Strip (SEO + Quick Directory) */}
+      <SupportModal isOpen={supportOpen} onClose={() => setSupportOpen(false)} defaultTab={supportTab} />
+
+      {/* Category Hubs Navigation Strip (1-row scroll on mobile) */}
       <nav
         aria-label="Payment tool categories"
         className="border-b border-slate-200/70 bg-white dark:border-zinc-800/70 dark:bg-zinc-950"
       >
-        <div className="mx-auto flex w-full max-w-400 flex-wrap items-center justify-center sm:justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8 xl:px-10 text-xs">
-          <span className="font-bold text-slate-500 dark:text-zinc-400">Tool Categories:</span>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+        <div className="mx-auto flex w-full max-w-400 items-center justify-between gap-2.5 px-3 py-2 sm:px-6 sm:py-2.5 lg:px-8 xl:px-10 text-[11px] sm:text-xs">
+          <span className="shrink-0 font-bold text-slate-500 dark:text-zinc-400">Categories:</span>
+          <div className="no-scrollbar flex flex-nowrap sm:flex-wrap items-center gap-x-3.5 sm:gap-x-4 gap-y-1 overflow-x-auto">
             {Object.entries(TOOL_CATEGORIES).map(([catId, cat]) => (
               <Link
                 key={catId}
                 href={`/category/${catId}`}
-                className="font-semibold text-slate-600 transition-colors hover:text-blue-600 dark:text-zinc-300 dark:hover:text-cyan-400"
+                className="shrink-0 whitespace-nowrap font-semibold text-slate-600 transition-colors hover:text-blue-600 dark:text-zinc-300 dark:hover:text-cyan-400"
               >
                 {cat.label}
               </Link>
@@ -68,9 +143,9 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout, onOp
         </div>
       </nav>
 
-      <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6 lg:px-8 xl:px-10">
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
-          <BrandLogo className="h-7 w-auto" />
+      <div className="mx-auto flex w-full max-w-400 flex-col items-center justify-between gap-3 px-3 py-4 sm:flex-row sm:px-6 sm:py-5 lg:px-8 xl:px-10">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 sm:justify-start">
+          <BrandLogo className="h-6.5 sm:h-7 w-auto" />
           <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
             v{APP_VERSION}
           </span>
@@ -81,7 +156,7 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout, onOp
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-600 dark:text-zinc-300">
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 sm:gap-3 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300">
           <Link
             href={`/app/${primaryToolId}`}
             className="transition-colors hover:text-slate-900 dark:hover:text-zinc-100"

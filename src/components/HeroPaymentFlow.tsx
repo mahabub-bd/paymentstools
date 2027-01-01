@@ -6,7 +6,7 @@ interface HeroPaymentFlowProps {
 
 export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
   return (
-    <div className="mt-6 sm:mt-8">
+    <div className="mt-4 sm:mt-8">
       <style>{`
         @keyframes pw-float-card {
           0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
@@ -55,20 +55,23 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
         }
       `}</style>
 
-      <div className="relative rounded-2xl border border-slate-200/85 bg-white/85 p-3 sm:p-4 shadow-xs backdrop-blur-md dark:border-zinc-800/90 dark:bg-zinc-900/60">
-        <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-center gap-2.5 sm:gap-3">
+      <div className="relative rounded-2xl border border-slate-200/85 bg-white/85 p-2 sm:p-4 shadow-xs backdrop-blur-md dark:border-zinc-800/90 dark:bg-zinc-900/60">
+        <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-stretch lg:items-center gap-2 sm:gap-3">
           {/* 1. EMV Smart Card */}
           <button
             type="button"
             onClick={() => onOpenTool('cardgen')}
-            className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-blue-200/75 bg-blue-50/55 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md hover:shadow-blue-500/10 dark:border-blue-900/60 dark:bg-blue-950/30 dark:hover:border-blue-700"
+            className="group relative flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl border border-blue-200/75 bg-blue-50/55 p-2.5 sm:px-3 sm:py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md hover:shadow-blue-500/10 dark:border-blue-900/60 dark:bg-blue-950/30 dark:hover:border-blue-700"
           >
             <span
               aria-hidden="true"
               className="pw-anim-sheen pointer-events-none absolute inset-y-0 left-0 w-10 bg-linear-to-r from-transparent via-white/45 to-transparent dark:via-white/10"
             />
-            <div className="pw-anim-card flex h-11 w-14 shrink-0 items-center justify-center">
-              <svg viewBox="0 0 64 44" className="h-10 w-14 drop-shadow-xs" fill="none" aria-hidden="true">
+            <span className="sm:hidden absolute top-2 right-2 rounded bg-blue-100 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
+              NFC
+            </span>
+            <div className="pw-anim-card flex h-8 w-11 sm:h-11 sm:w-14 shrink-0 items-center justify-center">
+              <svg viewBox="0 0 64 44" className="h-8 w-11 sm:h-10 sm:w-14 drop-shadow-xs" fill="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="pwCardGrad" x1="0" y1="0" x2="64" y2="44" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#2563EB" />
@@ -108,16 +111,16 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
                 <circle cx="54.5" cy="32" r="3.2" fill="#FACC15" fillOpacity="0.85" />
               </svg>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 w-full">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-xs sm:text-[13px] font-bold text-slate-950 dark:text-white">
                   EMV Card
                 </span>
-                <span className="rounded bg-blue-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
+                <span className="hidden sm:inline-block rounded bg-blue-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
                   NFC
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[10.5px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
                 PAN · Track 1/2 · DE 55
               </p>
             </div>
@@ -134,10 +137,13 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
           <button
             type="button"
             onClick={() => onOpenTool('posentry')}
-            className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-emerald-200/75 bg-emerald-50/55 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md hover:shadow-emerald-500/10 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:hover:border-emerald-700"
+            className="group relative flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl border border-emerald-200/75 bg-emerald-50/55 p-2.5 sm:px-3 sm:py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md hover:shadow-emerald-500/10 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:hover:border-emerald-700"
           >
-            <div className="flex h-11 w-12 shrink-0 items-center justify-center">
-              <svg viewBox="0 0 52 54" className="h-11 w-11 drop-shadow-xs" fill="none" aria-hidden="true">
+            <span className="sm:hidden absolute top-2 right-2 rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+              DE 22
+            </span>
+            <div className="flex h-8 w-8 sm:h-11 sm:w-12 shrink-0 items-center justify-center">
+              <svg viewBox="0 0 52 54" className="h-8 w-8 sm:h-11 sm:w-11 drop-shadow-xs" fill="none" aria-hidden="true">
                 {/* Sliding Receipt Paper */}
                 <g className="pw-anim-receipt">
                   <path d="M16 11V3L19 5L22 3L25 5L28 3L31 5L34 3V11H16Z" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1" />
@@ -165,16 +171,16 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
                 <rect x="31" y="42" width="5" height="3.2" rx="0.8" fill="#10B981" />
               </svg>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 w-full">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-xs sm:text-[13px] font-bold text-slate-950 dark:text-white">
                   POS Terminal
                 </span>
-                <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                <span className="hidden sm:inline-block rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
                   DE 22
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[10.5px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
                 Entry Mode · QR · 9F33
               </p>
             </div>
@@ -194,10 +200,13 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
           <button
             type="button"
             onClick={() => onOpenTool('ndcparser')}
-            className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-violet-200/75 bg-violet-50/55 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md hover:shadow-violet-500/10 dark:border-violet-900/60 dark:bg-violet-950/30 dark:hover:border-violet-700"
+            className="group relative flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl border border-violet-200/75 bg-violet-50/55 p-2.5 sm:px-3 sm:py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md hover:shadow-violet-500/10 dark:border-violet-900/60 dark:bg-violet-950/30 dark:hover:border-violet-700"
           >
-            <div className="flex h-11 w-12 shrink-0 items-center justify-center">
-              <svg viewBox="0 0 54 54" className="h-11 w-11 drop-shadow-xs" fill="none" aria-hidden="true">
+            <span className="sm:hidden absolute top-2 right-2 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-violet-700 dark:bg-violet-900/60 dark:text-violet-300">
+              PIN
+            </span>
+            <div className="flex h-8 w-8 sm:h-11 sm:w-12 shrink-0 items-center justify-center">
+              <svg viewBox="0 0 54 54" className="h-8 w-8 sm:h-11 sm:w-11 drop-shadow-xs" fill="none" aria-hidden="true">
                 {/* ATM Kiosk Frame */}
                 <rect x="6" y="4" width="42" height="46" rx="6" fill="#1E1B4B" />
                 <rect x="6.5" y="4.5" width="41" height="45" rx="5.5" stroke="#4338CA" strokeOpacity="0.6" />
@@ -225,16 +234,16 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
                 </g>
               </svg>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 w-full">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-xs sm:text-[13px] font-bold text-slate-950 dark:text-white">
                   ATM / NDC+
                 </span>
-                <span className="rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-violet-700 dark:bg-violet-900/60 dark:text-violet-300">
+                <span className="hidden sm:inline-block rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-violet-700 dark:bg-violet-900/60 dark:text-violet-300">
                   PIN
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[10.5px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
                 NDC+ · PIN Block · PVV
               </p>
             </div>
@@ -254,10 +263,13 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
           <button
             type="button"
             onClick={() => onOpenTool('parser')}
-            className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-amber-200/75 bg-amber-50/55 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md hover:shadow-amber-500/10 dark:border-amber-900/60 dark:bg-amber-950/30 dark:hover:border-amber-700"
+            className="group relative flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl border border-amber-200/75 bg-amber-50/55 p-2.5 sm:px-3 sm:py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md hover:shadow-amber-500/10 dark:border-amber-900/60 dark:bg-amber-950/30 dark:hover:border-amber-700"
           >
-            <div className="flex h-11 w-12 shrink-0 items-center justify-center">
-              <svg viewBox="0 0 54 54" className="h-11 w-11 drop-shadow-xs" fill="none" aria-hidden="true">
+            <span className="sm:hidden absolute top-2 right-2 rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+              0100
+            </span>
+            <div className="flex h-8 w-8 sm:h-11 sm:w-12 shrink-0 items-center justify-center">
+              <svg viewBox="0 0 54 54" className="h-8 w-8 sm:h-11 sm:w-11 drop-shadow-xs" fill="none" aria-hidden="true">
                 {/* HSM / Switch Rack Units */}
                 <rect x="6" y="7" width="42" height="16" rx="4" fill="#0F172A" stroke="#334155" />
                 <circle cx="13" cy="15" r="2" fill="#22C55E" className="pw-anim-led" />
@@ -283,16 +295,16 @@ export const HeroPaymentFlow = ({ onOpenTool }: HeroPaymentFlowProps) => {
                 />
               </svg>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 w-full">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-xs sm:text-[13px] font-bold text-slate-950 dark:text-white">
                   Switch &amp; HSM
                 </span>
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+                <span className="hidden sm:inline-block rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
                   0100
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[10.5px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-zinc-400">
                 ISO 8583 · DUKPT · TR-31
               </p>
             </div>

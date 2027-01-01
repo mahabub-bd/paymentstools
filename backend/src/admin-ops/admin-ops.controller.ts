@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   NotFoundException,
   Param,
   Patch,
@@ -184,63 +185,132 @@ export class AdminOpsController {
     return { deleted: true };
   }
 
-  // Admin: Analytics Breakdown (Top Pages, Devices, Browsers, OS, 14-day Daily Trend)
+  // Admin: Analytics Breakdown (Top Pages, Referrers, Devices, Browsers, OS, N-day Daily Trend)
   @UseGuards(AdminAuthGuard)
   @Get('admin/analytics')
-  async getAnalytics() {
-    const [topPaths, devices, browsers, osList, dailyTrend, reportsByTool] = await Promise.all([
-      this.visitorRepo
-        .createQueryBuilder('v')
-        .select('v.path', 'label')
-        .addSelect('COUNT(*)', 'count')
-        .groupBy('v.path')
-        .orderBy('count', 'DESC')
-        .limit(10)
-        .getRawMany<{ label: string; count: string }>(),
-      this.visitorRepo
-        .createQueryBuilder('v')
-        .select('v.device', 'label')
-        .addSelect('COUNT(*)', 'count')
-        .groupBy('v.device')
-        .orderBy('count', 'DESC')
-        .getRawMany<{ label: string; count: string }>(),
-      this.visitorRepo
-        .createQueryBuilder('v')
-        .select('v.browser', 'label')
-        .addSelect('COUNT(*)', 'count')
-        .groupBy('v.browser')
-        .orderBy('count', 'DESC')
-        .limit(8)
-        .getRawMany<{ label: string; count: string }>(),
-      this.visitorRepo
-        .createQueryBuilder('v')
-        .select('v.os', 'label')
-        .addSelect('COUNT(*)', 'count')
-        .groupBy('v.os')
-        .orderBy('count', 'DESC')
-        .limit(8)
-        .getRawMany<{ label: string; count: string }>(),
-      this.dailyRepo.find({ order: { day: 'ASC' }, take: 14 }),
-      this.reportRepo
-        .createQueryBuilder('r')
-        .select("COALESCE(r.toolId, 'general')", 'label')
-        .addSelect('COUNT(*)', 'count')
-        .groupBy("COALESCE(r.toolId, 'general')")
-        .orderBy('count', 'DESC')
-        .limit(8)
-        .getRawMany<{ label: string; count: string }>(),
-    ]);
+  async getAnalytics(@Query('days') daysRaw?: string) {
+    const days = Math.max(7, Math.min(90, Number(daysRaw) || 14));
+    const [topPaths, topReferrers, devices, browsers, osList, dailyTrendDesc, reportsByTool, emailCounts] =
+      await Promise.all([
+        this.visitorRepo
+          .createQueryBuilder('v')
+          .select('v.path', 'label')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy('v.path')
+          .orderBy('count', 'DESC')
+          .limit(10)
+          .getRawMany<{ label: string; count: string }>(),
+        this.visitorRepo
+          .createQueryBuilder('v')
+          .select("COALESCE(NULLIF(TRIM(v.referrer), ''), 'Direct')", 'label')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy("COALESCE(NULLIF(TRIM(v.referrer), ''), 'Direct')")
+          .orderBy('count', 'DESC')
+          .limit(8)
+          .getRawMany<{ label: string; count: string }>(),
+        this.visitorRepo
+          .createQueryBuilder('v')
+          .select('v.device', 'label')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy('v.device')
+          .orderBy('count', 'DESC')
+          .getRawMany<{ label: string; count: string }>(),
+        this.visitorRepo
+          .createQueryBuilder('v')
+          .select('v.browser', 'label')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy('v.browser')
+          .orderBy('count', 'DESC')
+          .limit(8)
+          .getRawMany<{ label: string; count: string }>(),
+        this.visitorRepo
+          .createQueryBuilder('v')
+          .select('v.os', 'label')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy('v.os')
+          .orderBy('count', 'DESC')
+          .limit(8)
+          .getRawMany<{ label: string; count: string }>(),
+        this.dailyRepo.find({ order: { day: 'DESC' }, take: days }),
+        this.reportRepo
+          .createQueryBuilder('r')
+          .select("COALESCE(r.toolId, 'general')", 'label')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy("COALESCE(r.toolId, 'general')")
+          .orderBy('count', 'DESC')
+          .limit(8)
+          .getRawMany<{ label: string; count: string }>(),
+        this.emailLogRepo
+          .createQueryBuilder('e')
+          .select('e.status', 'status')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy('e.status')
+          .getRawMany<{ status: string; count: string }>(),
+      ]);
 
     const toNums = (arr: { label: string; count: string }[]) =>
       arr.map((x) => ({ label: x.label, count: Number(x.count) }));
 
+    const emailSummary = { sent: 0, failed: 0, skipped: 0 };
+    for (const row of emailCounts) {
+      if (row.status === 'sent' || row.status === 'failed' || row.status === 'skipped') {
+        emailSummary[row.status] = Number(row.count);
+      }
+    }
+
     return {
+      days,
       topPaths: toNums(topPaths),
+      topReferrers: toNums(topReferrers),
       devices: toNums(devices),
       browsers: toNums(browsers),
       os: toNums(osList),
       reportsByTool: toNums(reportsByTool),
-      dailyTrend,
+      emailSummary,
+      dailyTrend: [...dailyTrendDesc].reverse(),
+    };
+  }
+
+  // Admin: Full JSON Backup Snapshot
+  @UseGuards(AdminAuthGuard)
+  @Get('admin/backup')
+  async exportBackup(@Req() req: AuthenticatedRequest) {
+    const [reports, subscribers, announcements, dailyVisits, emailLogs, auditLogs] = await Promise.all([
+      this.reportRepo.find({ order: { createdAt: 'DESC' }, take: 2000 }),
+      this.subRepo.find({ order: { createdAt: 'DESC' }, take: 5000 }),
+      this.annRepo.find({ order: { createdAt: 'DESC' }, take: 200 }),
+      this.dailyRepo.find({ order: { day: 'DESC' }, take: 365 }),
+      this.emailLogRepo.find({ order: { createdAt: 'DESC' }, take: 1000 }),
+      this.auditService.findRecent(500, 1),
+    ]);
+
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'EXPORT_BACKUP',
+      target: 'Full JSON Snapshot',
+      details: `reports=${reports.length}, subs=${subscribers.length}, announcements=${announcements.length}`,
+      ip: req.ip,
+    });
+
+    return {
+      exportedAt: new Date().toISOString(),
+      exportedBy: req.admin!.email,
+      counts: {
+        reports: reports.length,
+        subscribers: subscribers.length,
+        announcements: announcements.length,
+        dailyVisits: dailyVisits.length,
+        emailLogs: emailLogs.length,
+        auditLogs: auditLogs.items.length,
+      },
+      data: {
+        reports,
+        subscribers,
+        announcements,
+        dailyVisits,
+        emailLogs,
+        auditLogs: auditLogs.items,
+      },
     };
   }
 
@@ -285,17 +355,58 @@ export class AdminOpsController {
   // Admin: Email Delivery Logs
   @UseGuards(AdminAuthGuard)
   @Get('admin/email-logs')
-  getEmailLogs(@Query('page') page?: string, @Query('pageSize') pageSize?: string) {
-    return this.mailService.listLogs(page ? Number(page) : 1, pageSize ? Number(pageSize) : 25);
+  getEmailLogs(
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('status') status?: string,
+    @Query('kind') kind?: string,
+    @Query('search') search?: string
+  ) {
+    return this.mailService.listLogs({
+      page: page ? Number(page) : 1,
+      pageSize: pageSize ? Number(pageSize) : 25,
+      status,
+      kind,
+      search,
+    });
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Delete('admin/email-logs/purge')
+  async purgeEmailLogs(@Req() req: AuthenticatedRequest, @Query('days') days?: string) {
+    const n = days !== undefined ? Number(days) : 30;
+    const res = await this.mailService.purgeLogs(Number.isNaN(n) ? 30 : n);
+    await this.auditService.log({
+      adminEmail: req.admin!.email,
+      action: 'PURGE_EMAIL_LOGS',
+      target: n <= 0 ? 'all email logs' : `older than ${n} days`,
+      details: `deleted=${res.deleted}`,
+      ip: req.ip,
+    });
+    return res;
   }
 
   // Admin: Audit Logs
   @UseGuards(AdminAuthGuard)
   @Get('admin/audit-logs')
-  getAuditLogs(@Query('limit') limit?: string, @Query('page') page?: string, @Query('pageSize') pageSize?: string) {
+  getAuditLogs(
+    @Query('limit') limit?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('search') search?: string
+  ) {
     return this.auditService.findRecent(
       pageSize ? Number(pageSize) : limit ? Number(limit) : 30,
-      page ? Number(page) : 1
+      page ? Number(page) : 1,
+      search
     );
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Get('admin/audit-logs/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="paymentstools-audit-logs.csv"')
+  exportAuditCsv() {
+    return this.auditService.exportCsv();
   }
 }

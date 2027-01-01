@@ -95,7 +95,7 @@ const HomePage = () => {
 
         <section
           ref={toolsSectionRef}
-          className="mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-8 scroll-mt-14"
+          className="mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-8 scroll-mt-12 sm:scroll-mt-14"
         >
           <HomePageTools
             menuItems={menuItems}

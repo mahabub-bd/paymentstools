@@ -27,8 +27,8 @@ export const HomePageHeader = ({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/75 bg-white/80 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/80">
-      <div className="mx-auto flex h-14 w-full max-w-400 items-center justify-between gap-2 lg:gap-3 px-3 sm:px-6 lg:px-8 xl:px-10">
+    <header className="sticky top-0 z-40 border-b border-slate-200/75 bg-white/85 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/85">
+      <div className="mx-auto flex h-12 sm:h-14 w-full max-w-400 items-center justify-between gap-2 lg:gap-3 px-3 sm:px-6 lg:px-8 xl:px-10">
         {/* Left: Brand & Tool Count */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <Link href="/" className="flex items-center shrink-0">
@@ -92,10 +92,11 @@ export const HomePageHeader = ({
 
           <Link
             href={`/app/${primaryToolId}`}
-            className="hidden sm:inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-3 text-xs font-bold text-white shadow-xs transition-all hover:from-blue-700 hover:to-cyan-700 dark:from-blue-500 dark:to-cyan-500"
+            className="inline-flex h-7.5 sm:h-8 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full bg-linear-to-r from-blue-600 to-cyan-600 px-2.5 sm:px-3 text-[11px] sm:text-xs font-bold text-white shadow-xs transition-all hover:from-blue-700 hover:to-cyan-700 dark:from-blue-500 dark:to-cyan-500"
           >
-            Workspace
-            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span className="sm:hidden">Tools</span>
+            <span className="hidden sm:inline">Workspace</span>
+            <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
             </svg>
           </Link>

@@ -80,6 +80,13 @@ export class BulkStatusReportDto {
   status: ReportStatus;
 }
 
+export class BulkDeleteReportsDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  ids: string[];
+}
+
 export class ReplyReportDto {
   @IsString()
   @MinLength(3)
