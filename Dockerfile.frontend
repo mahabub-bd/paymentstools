@@ -7,12 +7,24 @@ FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-# Enable pnpm via Corepack for reproducible lockfile installs
-RUN corepack enable && corepack prepare pnpm@latest --activate
+ARG PNPM_VERSION=12.31.0
+ENV PNPM_CONFIG_STORE_DIR=/pnpm/store \
+    NEXT_TELEMETRY_DISABLED=1
 
-# Install dependencies first for optimal Docker layer caching
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+# Pin pnpm and pre-warm its Linux binary in an early cached layer
+RUN corepack enable \
+  && corepack prepare pnpm@${PNPM_VERSION} --activate \
+  && pnpm --version
+
+# Fetch tarballs from lockfile first (script-only package.json edits won't bust this layer)
+COPY pnpm-lock.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm fetch
+
+# Install dependencies using the persistent BuildKit pnpm store cache
+COPY package.json ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --prefer-offline
 
 # Copy Next.js config, public assets, and application source
 COPY next.config.mjs tsconfig.json postcss.config.js tailwind.config.js ./
@@ -27,10 +39,11 @@ ARG NEXT_PUBLIC_SITE_URL="https://paybench.dev"
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
     VITE_API_BASE_URL=$VITE_API_BASE_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_OUTPUT_STANDALONE=1 \
-    NEXT_TELEMETRY_DISABLED=1
+    NEXT_OUTPUT_STANDALONE=1
 
-RUN pnpm run build
+# Reuse Next.js / Turbopack build cache across deployments
+RUN --mount=type=cache,id=next-cache,target=/app/.next/cache \
+    pnpm run build
 
 # -----------------------------------------------------------------------------
 # Stage 2: Production Next.js standalone runtime (SSR + Static SEO pages)

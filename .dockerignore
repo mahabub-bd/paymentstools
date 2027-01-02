@@ -28,3 +28,7 @@ npm-debug.log*
 # Misc
 README.md
 docker-compose.yml
+*.xlsx
+*.tsbuildinfo
+**/*.tsbuildinfo
+scripts
