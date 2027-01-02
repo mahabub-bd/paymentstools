@@ -15,7 +15,6 @@ import { AppHeader } from './AppHeader';
 import { AppSidebar } from './AppSidebar';
 import { CommandPalette } from './CommandPalette';
 import { FeedbackBugModal } from './FeedbackBugModal';
-import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { ToolTheoryCard } from './ToolTheoryCard';
 
 const ToolFallback = () => (
@@ -101,7 +100,6 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -229,43 +227,18 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
   const activeItem = menuItems.find((item) => item.id === activeMenu);
   const ActiveToolComponent = TOOL_COMPONENTS[activeMenu] || TOOL_COMPONENTS.bitmap;
 
-  // Keyboard shortcuts
+  // Command palette shortcut (Ctrl+K / Cmd+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setShowKeyboardShortcuts(false);
         setShowCommandPalette((prev) => !prev);
-        return;
-      }
-
-      if (showCommandPalette) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.ctrlKey || e.metaKey) return;
-      if (e.key === '?') {
-        e.preventDefault();
-        setShowKeyboardShortcuts((prev) => !prev);
-        return;
-      }
-      if (e.key === '[') {
-        e.preventDefault();
-        setSidebarOpen((prev) => !prev);
-        return;
-      }
-      if (e.key === 'Escape' && showKeyboardShortcuts) {
-        setShowKeyboardShortcuts(false);
-        return;
-      }
-      const shortcutItem = menuItems.find((item) => item.shortcut && item.shortcut === e.key.toLowerCase());
-      if (shortcutItem) {
-        e.preventDefault();
-        handleMenuChange(shortcutItem.id);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showKeyboardShortcuts, showCommandPalette, handleMenuChange]);
+  }, []);
 
   const getCategoryColor = (color: string) => {
     const colors: Record<string, string> = {
@@ -302,7 +275,6 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
           onClearRecent={handleClearRecent}
           onOpenPalette={() => setShowCommandPalette(true)}
           onToggleDarkMode={toggleTheme}
-          onShowShortcuts={() => setShowKeyboardShortcuts(true)}
           darkMode={theme === 'dark'}
           isMobile={false}
         />
@@ -328,7 +300,6 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
         onClearRecent={clearRecent}
         onOpenPalette={() => setShowCommandPalette(true)}
         onToggleDarkMode={toggleTheme}
-        onShowShortcuts={() => setShowKeyboardShortcuts(true)}
         darkMode={theme === 'dark'}
         isMobile={true}
       />
@@ -345,8 +316,6 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
           darkMode={theme === 'dark'}
           onToggleDarkMode={toggleTheme}
           onOpenPalette={() => setShowCommandPalette(true)}
-          onShortcutsClick={() => setShowKeyboardShortcuts(true)}
-          onAboutClick={() => setShowAbout(true)}
           onMobileMenuClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
           showMobileMenu={mobileSidebarOpen}
         />
@@ -397,13 +366,6 @@ const Dashboard = ({ initialToolId = 'bitmap' }: DashboardProps) => {
         recentTools={recentTools}
         onSelectTool={handleMenuChange}
         onToggleFavorite={handleToggleFavorite}
-      />
-
-      {/* Keyboard Shortcuts Modal */}
-      <KeyboardShortcutsModal
-        isOpen={showKeyboardShortcuts}
-        onClose={() => setShowKeyboardShortcuts(false)}
-        menuItems={menuItems}
       />
 
       {/* Animation Styles */}

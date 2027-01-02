@@ -12,6 +12,7 @@
     "build:backend": "pnpm --filter paymentstools-backend build",
     "build:all": "pnpm run build:backend && pnpm run build",
     "test": "node scripts/test-all-tools.mjs",
+    "test:report": "node scripts/generate-test-excel.mjs",
     "db:up": "docker compose -f backend/docker-compose.postgres.yml up -d",
     "db:down": "docker compose -f backend/docker-compose.postgres.yml down",
     "preview": "next start -p 3000",

@@ -90,6 +90,11 @@ export const CommandPalette = ({
     [sections]
   );
 
+  const uniqueToolCount = useMemo(
+    () => new Set(flatItems.map((item) => item.id)).size,
+    [flatItems]
+  );
+
   useEffect(() => {
     if (isOpen) {
       setQuery('');
@@ -289,17 +294,6 @@ export const CommandPalette = ({
                               />
                             </svg>
                           </button>
-                          {item.shortcut && (
-                            <kbd
-                              className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
-                                isSelected
-                                  ? 'border-slate-700 bg-slate-800 text-slate-200 dark:border-zinc-300 dark:bg-zinc-200 dark:text-zinc-800'
-                                  : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400'
-                              }`}
-                            >
-                              {item.shortcut}
-                            </kbd>
-                          )}
                         </div>
                       </div>
                     );
@@ -323,7 +317,9 @@ export const CommandPalette = ({
               Open
             </span>
           </div>
-          <span className="font-mono">{flatItems.length} tools</span>
+          <span className="font-mono">
+            {uniqueToolCount} {uniqueToolCount === 1 ? 'tool' : 'tools'}
+          </span>
         </div>
       </div>
     </div>

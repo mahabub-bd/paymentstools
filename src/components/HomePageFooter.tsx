@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useState } from 'react';
 import { TOOL_CATEGORIES } from '../data';
@@ -33,8 +34,14 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout, onOp
 
       {/* Open-Source Support Showcase */}
       <div className="border-b border-slate-200/75 bg-slate-50/55 dark:border-zinc-800/75 dark:bg-zinc-950">
-        <div className="mx-auto w-full max-w-400 px-3 py-4 sm:px-6 sm:py-5 lg:px-8 xl:px-10">
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200/75 bg-white/95 p-4 sm:px-6 sm:py-5 shadow-xs dark:border-zinc-800/80 dark:bg-zinc-900/75">
+        <div className="mx-auto w-full max-w-400 px-3 py-2.5 sm:px-6 sm:py-5 lg:px-8 xl:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-slate-200/75 bg-white/95 p-3 sm:px-6 sm:py-5 shadow-xs dark:border-zinc-800/80 dark:bg-zinc-900/75"
+          >
             {/* Subtle Ambient Corner Glows */}
             <div
               aria-hidden="true"
@@ -45,22 +52,23 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout, onOp
               className="pointer-events-none absolute -bottom-12 -right-10 h-32 w-56 rounded-full bg-emerald-500/8 blur-2xl dark:bg-emerald-500/12"
             />
 
-            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative flex flex-col gap-2.5 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
               {/* Left: Emblem + Copy + Trust Pills */}
-              <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
-                <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-pink-200/70 bg-linear-to-br from-pink-50 to-rose-100/80 text-pink-600 shadow-2xs dark:border-pink-900/50 dark:from-pink-950/60 dark:to-rose-950/40 dark:text-pink-400">
-                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <div className="flex items-center sm:items-start gap-2.5 sm:gap-3.5 min-w-0">
+                <div className="flex h-8 w-8 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-pink-200/70 bg-linear-to-br from-pink-50 to-rose-100/80 text-pink-600 shadow-2xs dark:border-pink-900/50 dark:from-pink-950/60 dark:to-rose-950/40 dark:text-pink-400">
+                  <svg className="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                   </svg>
                 </div>
 
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-pink-200/80 bg-pink-50 px-2 py-0.5 text-[10px] font-bold tracking-tight text-pink-700 dark:border-pink-900/60 dark:bg-pink-950/40 dark:text-pink-300">
+                  <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-pink-200/80 bg-pink-50 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold tracking-tight text-pink-700 dark:border-pink-900/60 dark:bg-pink-950/40 dark:text-pink-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-pink-500" />
-                      Open-Source &amp; Free Forever
+                      Open-Source &amp; Free
+                      <span className="hidden sm:inline">Forever</span>
                     </span>
-                    <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
                       Zero Ads
                     </span>
                     <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-zinc-700/70 dark:bg-zinc-800/80 dark:text-zinc-300">
@@ -68,55 +76,70 @@ export const HomePageFooter = ({ primaryToolId, onOpenPalette, onOpenAbout, onOp
                     </span>
                   </div>
 
-                  <p className="mt-1.5 text-xs sm:text-[13px] font-medium leading-relaxed text-slate-600 dark:text-zinc-300">
-                    Enjoying <strong className="font-bold text-slate-900 dark:text-white">Payment Workbench</strong>? Help keep{' '}
-                    <span className="font-mono text-[11.5px] font-semibold text-blue-600 dark:text-cyan-400">paybench.dev</span>{' '}
-                    hosted and maintained via GitHub Sponsors or BanglaQR (BD).
+                  <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-[13px] font-medium leading-snug sm:leading-relaxed text-slate-600 dark:text-zinc-300">
+                    <span className="sm:hidden">
+                      Help keep <span className="font-mono font-semibold text-blue-600 dark:text-cyan-400">paybench.dev</span> hosted &amp; maintained.
+                    </span>
+                    <span className="hidden sm:inline">
+                      Enjoying <strong className="font-bold text-slate-900 dark:text-white">Payment Workbench</strong>? Help keep{' '}
+                      <span className="font-mono text-[11.5px] font-semibold text-blue-600 dark:text-cyan-400">paybench.dev</span>{' '}
+                      hosted and maintained via GitHub Sponsors or BanglaQR (BD).
+                    </span>
                   </p>
                 </div>
               </div>
 
-              {/* Right: Clean Symmetrical Support CTAs */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
-                <button
+              {/* Right: Equal-width 3-column CTAs */}
+              <div className="grid grid-cols-3 items-center gap-1.5 sm:gap-2 shrink-0">
+                <motion.button
                   type="button"
+                  whileHover={{ y: -1.5 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => openSupport('global')}
-                  className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 sm:px-4 text-xs font-bold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  className="inline-flex h-8 sm:h-9.5 w-full items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg sm:rounded-xl bg-slate-900 px-2 sm:px-4 text-[11px] sm:text-xs font-bold text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                 >
-                  <svg className="h-3.5 w-3.5 shrink-0 text-pink-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-pink-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                   </svg>
-                  <span className="truncate">GitHub Sponsors</span>
-                </button>
+                  <span className="sm:hidden truncate">Sponsor</span>
+                  <span className="hidden sm:inline truncate">GitHub Sponsors</span>
+                </motion.button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ y: -1.5 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => openSupport('bangladesh')}
-                  className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-xl border border-emerald-300/80 bg-emerald-50 px-3.5 sm:px-4 text-xs font-bold text-emerald-800 transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                  className="inline-flex h-8 sm:h-9.5 w-full items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg sm:rounded-xl border border-emerald-300/80 bg-emerald-50 px-2 sm:px-4 text-[11px] sm:text-xs font-bold text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
                 >
-                  <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <rect x="3" y="3" width="7" height="7" rx="1.2" />
                     <rect x="14" y="3" width="7" height="7" rx="1.2" />
                     <rect x="3" y="14" width="7" height="7" rx="1.2" />
                     <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none" />
                   </svg>
-                  <span className="truncate">BanglaQR (BD)</span>
-                </button>
+                  <span className="sm:hidden truncate">BanglaQR</span>
+                  <span className="hidden sm:inline truncate">BanglaQR (BD)</span>
+                </motion.button>
 
-                <a
+                <motion.a
                   href="https://github.com/mahabub-bd/paymentstools"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="col-span-2 sm:col-span-1 inline-flex h-9 sm:h-9.5 items-center justify-center gap-1.5 rounded-xl border border-slate-200/85 bg-slate-50/80 px-3.5 text-xs font-semibold text-slate-700 transition-all hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950 dark:border-zinc-700/80 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  whileHover={{ y: -1.5 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="inline-flex h-8 sm:h-9.5 w-full items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg sm:rounded-xl border border-slate-200/85 bg-slate-50/80 px-2 sm:px-4 text-[11px] sm:text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950 dark:border-zinc-700/80 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  aria-label="Star on GitHub"
                 >
-                  <svg className="h-3.5 w-3.5 shrink-0 text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
-                  <span>Star on GitHub</span>
-                </a>
+                  <span className="sm:hidden truncate">Star</span>
+                  <span className="hidden sm:inline truncate">Star on GitHub</span>
+                </motion.a>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useMemo, useState, type RefObject } from 'react';
 import type { MenuItem } from '../data';
@@ -133,18 +134,25 @@ export const HomePageTools = ({
       ? 'grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6'
       : 'grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6';
 
-  const renderCard = (item: MenuItem) => {
+  const renderCard = (item: MenuItem, index = 0) => {
     const isPinned = favorites.includes(item.id);
     const cat = TOOL_CATEGORIES[item.category];
     const iconBadgeClass = CATEGORY_ICON_BADGE[cat.color] || CATEGORY_ICON_BADGE.slate;
     const cardSurface = CATEGORY_CARD_SURFACE[cat.color] || CATEGORY_CARD_SURFACE.slate;
     const glowClass = CATEGORY_GLOW[cat.color] || CATEGORY_GLOW.slate;
     const pillClass = CATEGORY_PILL[cat.color] || CATEGORY_PILL.slate;
+    const cardDelay = Math.min(index * 0.022, 0.24);
 
     if (density === 'compact') {
       return (
-        <div
+        <motion.div
           key={item.id}
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.05 }}
+          transition={{ duration: 0.3, delay: cardDelay, ease: [0.22, 1, 0.36, 1] }}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.985 }}
           role="button"
           tabIndex={0}
           onClick={() => onOpenTool(item.id)}
@@ -154,7 +162,7 @@ export const HomePageTools = ({
               onOpenTool(item.id);
             }
           }}
-          className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${cardSurface}`}
+          className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition-colors duration-150 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${cardSurface}`}
           title={item.description}
         >
           <div className="flex min-w-0 items-center gap-2">
@@ -192,19 +200,20 @@ export const HomePageTools = ({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
               </svg>
             </button>
-            {item.shortcut && (
-              <kbd className="hidden sm:inline-block rounded border border-slate-200/90 bg-white/80 px-1 py-0.5 font-mono text-[10px] font-semibold leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
-                {item.shortcut}
-              </kbd>
-            )}
           </div>
-        </div>
+        </motion.div>
       );
     }
 
     return (
-      <div
+      <motion.div
         key={item.id}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.05 }}
+        transition={{ duration: 0.32, delay: cardDelay, ease: [0.22, 1, 0.36, 1] }}
+        whileHover={{ y: -3 }}
+        whileTap={{ scale: 0.985 }}
         role="button"
         tabIndex={0}
         onClick={() => onOpenTool(item.id)}
@@ -214,7 +223,7 @@ export const HomePageTools = ({
             onOpenTool(item.id);
           }
         }}
-        className={`group relative flex min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-2.5 sm:p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:hover:shadow-black/30 ${cardSurface}`}
+        className={`group relative flex min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-2.5 sm:p-3.5 transition-shadow duration-150 hover:shadow-md hover:shadow-slate-900/5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:hover:shadow-black/30 ${cardSurface}`}
       >
         {/* Subtle Ambient Corner Glow */}
         <span
@@ -276,11 +285,6 @@ export const HomePageTools = ({
                   />
                 </svg>
               </button>
-              {item.shortcut && (
-                <kbd className="hidden sm:inline-block rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
-                  {item.shortcut}
-                </kbd>
-              )}
             </div>
           </div>
 
@@ -298,7 +302,7 @@ export const HomePageTools = ({
             </svg>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   };
 
@@ -366,26 +370,40 @@ export const HomePageTools = ({
                 <button
                   type="button"
                   onClick={() => setDensity('comfortable')}
-                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
+                  className={`relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                     density === 'comfortable'
-                      ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
+                      ? 'text-slate-950 dark:text-white'
                       : 'text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   }`}
                   title="Card view"
                 >
-                  Cards
+                  {density === 'comfortable' && (
+                    <motion.span
+                      layoutId="home-tools-density-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white shadow-2xs dark:bg-zinc-800"
+                    />
+                  )}
+                  <span className="relative z-10">Cards</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setDensity('compact')}
-                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
+                  className={`relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                     density === 'compact'
-                      ? 'bg-white text-slate-950 shadow-2xs dark:bg-zinc-800 dark:text-white'
+                      ? 'text-slate-950 dark:text-white'
                       : 'text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   }`}
                   title="Compact view"
                 >
-                  Compact
+                  {density === 'compact' && (
+                    <motion.span
+                      layoutId="home-tools-density-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white shadow-2xs dark:bg-zinc-800"
+                    />
+                  )}
+                  <span className="relative z-10">Compact</span>
                 </button>
               </div>
             </div>
@@ -393,8 +411,9 @@ export const HomePageTools = ({
 
           {/* Category Filter Pills */}
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
               onClick={() => onCategoryChange('all')}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                 activeCategory === 'all'
@@ -404,11 +423,12 @@ export const HomePageTools = ({
             >
               All
               <span className="font-mono text-[10px] opacity-80">{menuItems.length}</span>
-            </button>
+            </motion.button>
 
             {favorites.length > 0 && (
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() => onCategoryChange('pinned')}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                   activeCategory === 'pinned'
@@ -419,7 +439,7 @@ export const HomePageTools = ({
                 <span className={activeCategory === 'pinned' ? 'text-white' : 'text-amber-500'}>★</span>
                 Pinned
                 <span className="font-mono text-[10px] opacity-80">{favorites.length}</span>
-              </button>
+              </motion.button>
             )}
 
             {Object.entries(TOOL_CATEGORIES).map(([catId, category]) => {
@@ -427,9 +447,10 @@ export const HomePageTools = ({
               const dotClass = CATEGORY_DOT[category.color] || CATEGORY_DOT.slate;
 
               return (
-                <button
+                <motion.button
                   key={catId}
                   type="button"
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => onCategoryChange(catId as keyof typeof TOOL_CATEGORIES)}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                     isActive
@@ -440,7 +461,7 @@ export const HomePageTools = ({
                   <span className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-white' : dotClass}`} />
                   {category.label}
                   <span className="font-mono text-[10px] opacity-80">{categoryCounts[catId] || 0}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -527,7 +548,13 @@ export const HomePageTools = ({
 
             return (
               <div key={catId}>
-                <div className="mb-2 sm:mb-3 flex items-center gap-2">
+                <motion.div
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="mb-2 sm:mb-3 flex items-center gap-2"
+                >
                   <span className={`h-2 w-2 rounded-full ${dotClass}`} />
                   <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                     {category.label}
@@ -536,14 +563,22 @@ export const HomePageTools = ({
                     {catItems.length}
                   </span>
                   <div className="h-px flex-1 bg-slate-200/80 dark:bg-zinc-800" />
-                </div>
-                <div className={gridClass}>{catItems.map(renderCard)}</div>
+                </motion.div>
+                <div className={gridClass}>{catItems.map((item, idx) => renderCard(item, idx))}</div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className={gridClass}>{filteredItems.map(renderCard)}</div>
+        <motion.div
+          key={`${activeCategory}-${density}`}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className={gridClass}
+        >
+          {filteredItems.map((item, idx) => renderCard(item, idx))}
+        </motion.div>
       )}
     </div>
   );

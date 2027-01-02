@@ -1,5 +1,6 @@
 'use client';
 
+import { MotionConfig } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '../contexts/ToastContext';
@@ -89,14 +90,14 @@ const HomePage = () => {
   const primaryToolId = recentTools[0] || favorites[0] || 'bitmap';
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-white text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-150">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-white text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-150">
       <HomePageHeader
         totalTools={menuItems.length}
         primaryToolId={primaryToolId}
         activeCategory={activeCategory}
         onSelectCategory={handleJumpCategory}
         onOpenPalette={() => setPaletteOpen(true)}
-        onOpenAbout={() => setAboutOpen(true)}
       />
 
       <AnnouncementBanner />
@@ -166,7 +167,8 @@ const HomePage = () => {
         onSelectTool={handleOpenTool}
         onToggleFavorite={handleToggleFavorite}
       />
-    </div>
+      </div>
+    </MotionConfig>
   );
 };
 

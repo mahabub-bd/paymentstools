@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { BuyMeCoffeeButton } from './BuyMeCoffeeButton';
 
 interface CategoryType {
   id: string;
@@ -23,8 +22,6 @@ interface AppHeaderProps {
   darkMode?: boolean;
   onToggleDarkMode?: () => void;
   onOpenPalette: () => void;
-  onShortcutsClick: () => void;
-  onAboutClick?: () => void;
   onMobileMenuClick?: () => void;
   showMobileMenu?: boolean;
 }
@@ -38,8 +35,6 @@ export const AppHeader = ({
   darkMode = false,
   onToggleDarkMode,
   onOpenPalette,
-  onShortcutsClick,
-  onAboutClick,
   onMobileMenuClick,
   showMobileMenu,
 }: AppHeaderProps) => {
@@ -121,8 +116,6 @@ export const AppHeader = ({
             </button>
           )}
 
-          <BuyMeCoffeeButton variant="compact" label="Support" className="hidden xs:inline-flex" />
-
           <button
             type="button"
             onClick={onOpenPalette}
@@ -158,30 +151,6 @@ export const AppHeader = ({
               )}
             </button>
           )}
-
-          {onAboutClick && (
-            <button
-              type="button"
-              onClick={onAboutClick}
-              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-              title="About Payment Workbench"
-              aria-label="About Payment Workbench"
-            >
-              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onShortcutsClick}
-            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-            title="Keyboard shortcuts (?)"
-            aria-label="Keyboard shortcuts"
-          >
-            <span className="font-mono text-xs font-semibold">?</span>
-          </button>
         </div>
       </div>
     </header>

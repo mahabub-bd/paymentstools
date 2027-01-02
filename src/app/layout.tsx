@@ -82,7 +82,7 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');i
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={quicksand.variable} suppressHydrationWarning>
+    <html lang="en" className={quicksand.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

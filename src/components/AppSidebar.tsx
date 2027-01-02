@@ -40,7 +40,6 @@ interface AppSidebarProps {
   onClearRecent: () => void;
   onOpenPalette: () => void;
   onToggleDarkMode: () => void;
-  onShowShortcuts: () => void;
   darkMode: boolean;
   isMobile?: boolean;
 }
@@ -73,7 +72,6 @@ export const AppSidebar = ({
   onClearRecent,
   onOpenPalette,
   onToggleDarkMode,
-  onShowShortcuts,
   darkMode,
   isMobile = false,
 }: AppSidebarProps) => {
@@ -155,7 +153,7 @@ export const AppSidebar = ({
               ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
               : 'text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-900'
           }`}
-          title={`${item.label} (${item.shortcut}) — ${item.description}`}
+          title={`${item.label} — ${item.description}`}
           aria-label={item.label}
         >
           <span className="leading-none">{item.icon}</span>
@@ -180,7 +178,7 @@ export const AppSidebar = ({
           type="button"
           onClick={() => handleMenuClick(item.id)}
           className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-2.5 pr-1 text-left"
-          title={`${item.label} (${item.shortcut}) — ${item.description}`}
+          title={`${item.label} — ${item.description}`}
         >
           <span className="w-4 shrink-0 text-center text-xs leading-none">{item.icon}</span>
           <span className={`truncate text-[13px] ${isActive ? 'font-semibold' : 'font-medium'}`}>
@@ -217,18 +215,6 @@ export const AppSidebar = ({
               />
             </svg>
           </button>
-
-          {!isMobile && item.shortcut && (
-            <kbd
-              className={`rounded border px-1 py-0.2 font-mono text-[10px] leading-4 ${
-                isActive
-                  ? 'border-slate-300 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300'
-                  : 'border-slate-200/80 bg-slate-50 text-slate-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-500'
-              }`}
-            >
-              {item.shortcut}
-            </kbd>
-          )}
         </div>
       </div>
     );
@@ -564,18 +550,6 @@ export const AppSidebar = ({
               </Link>
 
               <div className="flex items-center gap-1">
-                {!isMobile && (
-                  <button
-                    type="button"
-                    onClick={onShowShortcuts}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                    title="Keyboard shortcuts (?)"
-                    aria-label="Keyboard shortcuts"
-                  >
-                    <span className="font-mono text-xs font-semibold">?</span>
-                  </button>
-                )}
-
                 <a
                   href="https://github.com/mahabub-bd/paymentstools"
                   target="_blank"
@@ -610,15 +584,6 @@ export const AppSidebar = ({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-1">
-              <button
-                type="button"
-                onClick={onShowShortcuts}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-                title="Keyboard shortcuts (?)"
-                aria-label="Keyboard shortcuts"
-              >
-                <span className="font-mono text-xs font-semibold">?</span>
-              </button>
               <button
                 type="button"
                 onClick={onToggleDarkMode}

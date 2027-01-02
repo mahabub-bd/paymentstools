@@ -1,5 +1,7 @@
 'use client';
 
+import { motion } from 'framer-motion';
+
 interface HomePageSchemesProps {
   onOpenTool: (toolId: string) => void;
 }
@@ -106,7 +108,13 @@ export const HomePageSchemes = ({ onOpenTool }: HomePageSchemesProps) => {
         }
       `}</style>
 
-      <div className="mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="mx-auto w-full max-w-400 px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5"
+      >
         <div className="mb-2 sm:mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 shrink-0 rounded-full bg-blue-500 animate-pulse" />
@@ -163,7 +171,7 @@ export const HomePageSchemes = ({ onOpenTool }: HomePageSchemesProps) => {
             ))}
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };

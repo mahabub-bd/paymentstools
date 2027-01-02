@@ -127,3 +127,53 @@ html.dark .pt-workbench select:focus {
     transform: scaleX(0);
   }
 }
+
+@keyframes paybench-orb-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-14px, 12px, 0) scale(0.96);
+  }
+}
+
+@keyframes paybench-gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.paybench-orb {
+  will-change: transform;
+  animation: paybench-orb-drift 14s ease-in-out infinite;
+}
+
+.paybench-orb-slow {
+  will-change: transform;
+  animation: paybench-orb-drift 18s ease-in-out infinite reverse;
+}
+
+.paybench-orb-delayed {
+  will-change: transform;
+  animation: paybench-orb-drift 16s ease-in-out -5s infinite;
+}
+
+.paybench-gradient-text {
+  background-size: 200% auto;
+  animation: paybench-gradient-shift 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paybench-orb,
+  .paybench-orb-slow,
+  .paybench-orb-delayed,
+  .paybench-gradient-text {
+    animation: none !important;
+  }
+}
